@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="rush-d4-version" content="0.2.0">
+<meta name="rush-d4-version" content="0.2.1">
 <title>Rush D4</title>
 <style>
 :root{--bg:#110d0d;--side:#170f0f;--card:#181111;--card2:#221818;--line:#2c1d1d;--txt:#ede4da;--mut:#b9ada1;--acc:#e8735f;--acc2:#f39a88;--sel:#2a1515;--on:#3a1a16}
@@ -133,6 +133,16 @@ function kindOf(id,it){
   if(/Legendary/i.test(id))return"Lendário";
   return"Item";
 }
+function aspIds(it){
+  const src=[].concat(it.aspects||[],it.aspect||[],it.legendaryAspect||[],it.legendary||[],it.power&&typeof it.power==="object"?it.power:[]);
+  const out=[];
+  for(const a of src){
+    if(a==null||a==="")continue;
+    const v=typeof a==="object"?(a.nid??a.id??a.snoId??a.sno??a.aspect):a;
+    if(v!=null&&v!==""&&!out.includes(String(v)))out.push(String(v));
+  }
+  return out;
+}
 function normaliseMaxroll(raw,url){
   const d=raw.data||{},items=d.items||{};
   const profiles=(d.profiles||[]).filter(Boolean).map((p,i)=>{
@@ -140,12 +150,12 @@ function normaliseMaxroll(raw,url){
     for(const k of SLOT_ORDER){
       const ref=(p.items||{})[k];if(ref==null)continue;
       const it=items[String(ref)];if(!it||!it.id)continue;
-      its.push({slot:k,id:it.id,kind:kindOf(it.id,it),aspects:(it.aspects||[]).filter(Boolean).map(a=>String(a.nid)),explicits:(it.explicits||[]).filter(Boolean).map(a=>({nid:String(a.nid),values:a.values||[],greater:!!a.greater})),tempered:(it.tempered||[]).filter(Boolean).map(a=>({nid:String(a.nid),values:a.values||[]})),sockets:(it.sockets||[]).filter(Boolean)});
+      its.push({slot:k,id:it.id,kind:kindOf(it.id,it),aspects:aspIds(it),explicits:(it.explicits||[]).filter(Boolean).map(a=>({nid:String(a.nid),values:a.values||[],greater:!!a.greater})),tempered:(it.tempered||[]).filter(Boolean).map(a=>({nid:String(a.nid),values:a.values||[]})),sockets:(it.sockets||[]).filter(Boolean)});
     }
     const steps=((p.paragon&&p.paragon.steps)||[]).filter(Boolean).map((st,j)=>({name:st.name||("Etapa "+(j+1)),boards:(st.data||[]).filter(Boolean).map(b=>({id:b.id,glyph:b.glyph||"",glyphLevel:+b.glyphLevel||0,n:Object.keys(b.nodes||{}).length}))}));
     return{name:String(p.name||("Versão "+(i+1))),level:+p.level||0,items:its,bar:(p.skillBar||[]).slice(0,6),paragon:{steps,position:+(p.paragon&&p.paragon.position)||0}};
   });
-  return{id:String(raw.id||""),src:"maxroll",url:url||("https://maxroll.gg/d4/planner/"+raw.id),name:String(raw.name||"Build"),cls:String(raw.class||""),season:raw.season||null,date:raw.date||"",profiles,imported:new Date().toISOString()};
+  return{pv:2,id:String(raw.id||""),src:"maxroll",url:url||("https://maxroll.gg/d4/planner/"+raw.id),name:String(raw.name||"Build"),cls:String(raw.class||""),season:raw.season||null,date:raw.date||"",profiles,imported:new Date().toISOString()};
 }
 const isLev=p=>/level|lvl|leveling|campaign|campanha|starter|inicial|1-\d|\b[1-5]?\d\s*-\s*[1-6]0\b/i.test(p.name)||(p.level>0&&p.level<60);
 
@@ -154,8 +164,12 @@ function itemName(it,l){
   const T=l||L();
   if(T.u[it.id])return T.u[it.id][0];
   if(it.aspects.length&&T.a[it.aspects[0]])return T.a[it.aspects[0]][0];
+  if(it.aspects.length)return baseName(it)+" com aspecto novo (ainda sem nome no app)";
+  if(it.kind==="Lendário")return baseName(it)+" lendário, qualquer aspecto";
   return humanize(it.id);
 }
+const BASES=[[/^2HSword/,"Espada de duas mãos"],[/^1HSword|^Sword/,"Espada"],[/^2HAxe/,"Machado de duas mãos"],[/^1HAxe|^Axe/,"Machado"],[/^2HMace/,"Maça de duas mãos"],[/^1HMace|^Mace/,"Maça"],[/^2HScythe/,"Gadanha de duas mãos"],[/^1HScythe|^Scythe/,"Gadanha"],[/^2HPolearm|^Polearm/,"Arma de haste"],[/^2HStaff|^Staff/,"Cajado"],[/^2HGlaive|^Glaive/,"Glaive"],[/^2HQuarterstaff|^Quarterstaff/,"Bastão"],[/^1HDagger|^Dagger/,"Adaga"],[/^1HWand|^Wand/,"Varinha"],[/^1HFocus|^Focus|^OffHandFocus/,"Foco"],[/^1HTotem|^Totem/,"Totem"],[/^1HShield|^Shield/,"Escudo"],[/^Bow/,"Arco"],[/^Crossbow|^2HCrossbow/,"Besta"],[/^Helm/,"Elmo"],[/^Chest/,"Peitoral"],[/^Gloves/,"Luvas"],[/^Pants|^Legs/,"Calças"],[/^Boots/,"Botas"],[/^Ring/,"Anel"],[/^Amulet/,"Amuleto"]];
+function baseName(it){for(const[r,n]of BASES)if(r.test(it.id))return n;return SLOTS[it.slot]||"Item"}
 const aspName=(nid,l)=>{const T=l||L();return T.a[nid]?T.a[nid][0]:"Aspecto "+nid};
 const runeName=(id,l)=>{const T=l||L();const k=String(id).replace(/^Item_/,"");return T.r[k]?T.r[k][0]:(/^Gem_/.test(id)?humanize(id.replace(/_\d+$/,"")):humanize(id))};
 const boardName=(id,l)=>{const T=l||L();return T.b[id]||humanize(id)};
@@ -172,6 +186,7 @@ function whereDrops(it){
   if(it.kind==="Único")return"Chefes do Ladder (cada um tem uma lista) e drops gerais em Tormento. Tabela da temporada: em breve no app.";
   if(it.kind==="Palavra de runa")return"Monte com as runas: as runas caem em atividades de endgame e podem ser trocadas no vendedor de runas.";
   if(it.aspects.length)return"Codex de Poder: complete a masmorra do aspecto uma vez. Ou extraia de um lendário no Ocultista.";
+  if(it.kind==="Lendário")return"Use o lendário que tiver neste espaço; a build não marcou um aspecto aqui. Priorize os atributos da lista.";
   return"Qualquer item raro ou lendário da base certa.";
 }
 
@@ -191,7 +206,7 @@ function noBuild(){return `${header()}<div class="card empty-state"><h2>Nenhuma 
 
 function vBuilds(){
   const rows=S.builds.map(b=>`<li class="row" style="align-items:center"><div style="flex:1">${S.active===b.id?'<span class="tag" style="margin-right:6px">Em uso</span>':""}<b>${esc(b.name)}</b><span class="en">${esc(b.cls)} · ${b.profiles.length} versões · importada em ${esc(new Date(b.imported).toLocaleDateString("pt-BR"))}</span></div>
-   <button class="btn ghost" data-use="${esc(b.id)}">Usar</button><button class="btn ghost" data-upd="${esc(b.id)}">Atualizar</button><a class="btn ghost" href="${esc(b.url)}" target="_blank" rel="noopener" style="text-decoration:none">Planner</a><button class="btn ghost" data-del="${esc(b.id)}" aria-label="Apagar ${esc(b.name)}">Apagar</button></li>`).join("");
+   <button class="btn ghost" data-use="${esc(b.id)}">Usar</button><button class="btn ghost" data-upd="${esc(b.id)}">Atualizar</button><a class="btn ghost" href="${esc(b.url)}" target="_blank" rel="noopener" style="text-decoration:none">Planner</a><button class="btn ghost" data-raw="${esc(b.id)}" title="Salva os dados da Maxroll num arquivo para mandar na conversa">Salvar dados</button><button class="btn ghost" data-del="${esc(b.id)}" aria-label="Apagar ${esc(b.name)}">Apagar</button></li>`).join("");
   return `${header()}<div class="grid2"><section class="card"><h2>Importar build da Maxroll</h2>
    <label class="mut" for="impUrl">Cole o link do Planner (por exemplo https://maxroll.gg/d4/planner/6b83z10i#2)</label>
    <div style="display:flex;gap:8px;flex-wrap:wrap"><input type="text" id="impUrl" style="flex:1;min-width:260px" placeholder="https://maxroll.gg/d4/planner/..."><button class="btn" id="impGo">Importar</button></div>
@@ -339,6 +354,7 @@ document.addEventListener("click",async ev=>{
   if(t.dataset.pstep!=null){const b=B();const e=endSel(b);S.pstep[b.id+"|"+e.i]=+t.dataset.pstep;save();render();return}
   if(t.dataset.use){S.active=t.dataset.use;save();render();return}
   if(t.dataset.del){if(!confirm("Apagar esta build do programa?"))return;S.builds=S.builds.filter(b=>b.id!==t.dataset.del);if(S.active===t.dataset.del)S.active=S.builds[0]?S.builds[0].id:null;save();render();return}
+  if(t.dataset.raw){const old=t.textContent;t.disabled=true;t.textContent="Salvando...";try{const raw=await fetchMaxroll(t.dataset.raw);const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(raw)],{type:"application/json"}));a.download="rush-d4-build-"+t.dataset.raw+".json";document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000)}catch(e){alert("Não consegui salvar: "+e.message)}finally{t.disabled=false;t.textContent=old}return}
   if(t.dataset.upd){const b=S.builds.find(x=>x.id===t.dataset.upd);try{const raw=await fetchMaxroll(b.id);const nb=normaliseMaxroll(raw,b.url);S.builds=S.builds.map(x=>x.id===b.id?nb:x);save();render()}catch(e){alert("Não consegui atualizar: "+e.message)}return}
   if(t.id==="impGo"){
     const msg=$("#impMsg");const p=parseMaxrollUrl($("#impUrl").value);
@@ -397,6 +413,7 @@ document.addEventListener("click",async ev=>{
 });
 showVer();
 render();
+(async()=>{for(const b of S.builds.filter(x=>x.src==="maxroll"&&(x.pv||1)<2)){try{const nb=normaliseMaxroll(await fetchMaxroll(b.id),b.url);nb.id=b.id;S.builds=S.builds.map(x=>x.id===b.id?nb:x);save();render()}catch(e){}}})();
 </script>
 </body>
 </html>

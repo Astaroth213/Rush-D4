@@ -1,10 +1,11 @@
 {
-  "version": "0.2.0",
+  "version": "0.2.1",
   "data": "2026-11-30",
   "dados": "2026-11-30",
   "notas": [
-    "Instalador próprio: baixe o Rush-D4-Instalador.exe e instale com dois cliques, sem precisar do GERAR_EXE.bat",
-    "Quando sair um programa novo, o botão \"Instalar a versão nova\" baixa e abre o instalador sozinho"
+    "Itens lendários sem aspecto marcado agora aparecem como \"Elmo lendário, qualquer aspecto\" (antes saía o código do item)",
+    "Lê mais formatos de aspecto da Maxroll; suas builds são reimportadas sozinhas",
+    "Botão \"Salvar dados\" em Minhas builds, para mandar a build na conversa"
   ],
   "exe_minimo": "0.1.0"
 }
