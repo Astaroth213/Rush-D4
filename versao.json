@@ -1,11 +1,10 @@
 {
-  "version": "0.1.0",
+  "version": "0.2.0",
   "data": "2026-11-30",
   "dados": "2026-11-30",
   "notas": [
-    "Primeira versão: importar build pelo Planner da Maxroll",
-    "Leveling em linha do tempo e endgame em abas",
-    "Nomes oficiais em 14 idiomas, com o inglês embaixo"
+    "Instalador próprio: baixe o Rush-D4-Instalador.exe e instale com dois cliques, sem precisar do GERAR_EXE.bat",
+    "Quando sair um programa novo, o botão \"Instalar a versão nova\" baixa e abre o instalador sozinho"
   ],
   "exe_minimo": "0.1.0"
 }

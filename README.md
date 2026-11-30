@@ -6,6 +6,8 @@ nomes oficiais no idioma do seu jogo (14 idiomas).
 
 Criado por Astaroth213.
 
+**Instalar:** baixe o `Rush-D4-Instalador.exe` na [página de downloads](https://github.com/Astaroth213/Rush-D4/releases/latest) e dê dois cliques.
+
 - Não lê a memória nem os arquivos do jogo, não desenha por cima do jogo e não usa macros.
 - Atualização automática: o programa lê `versao.json` deste repositório ao abrir, a cada 6 horas
   e no botão "Procurar atualização".

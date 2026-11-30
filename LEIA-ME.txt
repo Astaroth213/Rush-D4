@@ -1,11 +1,17 @@
-RUSH D4 - COMO GERAR O PROGRAMA (.exe)          versao 0.1.0
+RUSH D4 - COMO INSTALAR                          versao 0.2.0
 
-1. Instale o Node.js em https://nodejs.org (de preferencia a versao LTS).
-2. Extraia esta pasta FORA do OneDrive (ex.: C:\Rush D4).
-3. De dois cliques em GERAR_EXE.bat e espere terminar.
-4. O programa fica em dist\Rush D4-win32-x64\Rush D4.exe
-   - Atalho: botao direito no .exe > Enviar para > Area de trabalho.
-   - Nao tire o .exe de dentro da pasta dele.
+1. Abra github.com/Astaroth213/Rush-D4/releases/latest
+2. Baixe o arquivo Rush-D4-Instalador.exe e de dois cliques.
+3. Siga o instalador (pode escolher a pasta). No fim ele pergunta se cria
+   o atalho na Area de trabalho e ja abre o programa.
+4. Para desinstalar: Configuracoes do Windows > Aplicativos > Rush D4.
+   Suas builds e seu progresso ficam guardados.
+
+Se o Windows mostrar "O Windows protegeu o computador", clique em
+"Mais informacoes" > "Executar assim mesmo". Isso aparece porque o
+instalador nao tem assinatura paga da Microsoft.
+
+(Alternativa antiga, para quem tem o Node.js: GERAR_EXE.bat.)
 
 COMO USAR
 - Minhas builds: cole o link do Planner da Maxroll (ex.: https://maxroll.gg/d4/planner/6b83z10i#2)
@@ -20,6 +26,8 @@ ATUALIZACAO AUTOMATICA
 - Ao abrir, a cada 6 horas e no botao "Procurar atualizacao", o programa olha o
   repositorio github.com/Astaroth213/Rush-D4. Se tiver versao nova, baixa sozinho e
   aparece o aviso verde com o botao "Recarregar agora".
+- Quando sair um programa novo (instalador novo), aparece o botao
+  "Instalar a versao nova": ele baixa o instalador, abre e fecha o Rush D4.
 
 SEGURANCA
 - O programa NAO le a memoria nem os arquivos do jogo, NAO desenha por cima do jogo e

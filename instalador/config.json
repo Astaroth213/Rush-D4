@@ -1,0 +1,52 @@
+{
+  "appId": "com.astaroth213.rushd4",
+  "productName": "Rush D4",
+  "copyright": "Copyright (c) 2026 Astaroth213",
+  "directories": {
+    "output": "dist-instalador",
+    "buildResources": "instalador"
+  },
+  "files": [
+    "main.js",
+    "preload.js",
+    "index.html",
+    "data/*.json",
+    "icon.ico",
+    "package.json",
+    "LEIA-ME.txt",
+    "LICENCA.txt"
+  ],
+  "win": {
+    "target": [
+      {
+        "target": "nsis",
+        "arch": [
+          "x64"
+        ]
+      }
+    ],
+    "icon": "icon.ico"
+  },
+  "nsis": {
+    "oneClick": false,
+    "perMachine": false,
+    "allowElevation": true,
+    "allowToChangeInstallationDirectory": true,
+    "createDesktopShortcut": false,
+    "createStartMenuShortcut": true,
+    "shortcutName": "Rush D4",
+    "installerIcon": "icon.ico",
+    "uninstallerIcon": "icon.ico",
+    "installerHeaderIcon": "icon.ico",
+    "language": "1046",
+    "installerLanguages": [
+      "pt_BR"
+    ],
+    "include": "instalador/instalador.nsh",
+    "runAfterFinish": true,
+    "deleteAppDataOnUninstall": false,
+    "artifactName": "Rush-D4-Instalador.exe",
+    "uninstallDisplayName": "Rush D4",
+    "license": "LICENCA.txt"
+  }
+}

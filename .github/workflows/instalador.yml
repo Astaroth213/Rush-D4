@@ -1,0 +1,64 @@
+name: Gerar instalador
+
+# Gera o Rush-D4-Instalador.exe no Windows do GitHub e publica na página de downloads (Releases).
+# Roda sozinho quando a versão do programa (package.json) muda, ou pelo botão "Run workflow".
+on:
+  push:
+    branches: [main]
+    paths: [package.json, main.js, preload.js, instalador/**, .github/workflows/instalador.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  instalador:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Ver se o programa mudou de versão
+        id: ver
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          V=$(node -p "require('./package.json').version")
+          echo "v=$V" >> "$GITHUB_OUTPUT"
+          if gh release view "v$V" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 && [ "${{ github.event_name }}" != "workflow_dispatch" ]; then
+            echo "novo=nao" >> "$GITHUB_OUTPUT"
+          else
+            echo "novo=sim" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Conferir os arquivos do programa
+        if: steps.ver.outputs.novo == 'sim'
+        shell: bash
+        run: |
+          node -e "const fs=require('fs');const h=fs.readFileSync('index.html','utf8');if(!/<title>Rush D4<\/title>/.test(h))throw 'index.html sem título';for(const f of fs.readdirSync('data')){const d=JSON.parse(fs.readFileSync('data/'+f,'utf8'));if(Object.keys(d.u).length<100)throw 'dados incompletos '+f}console.log('ok')"
+
+      - name: Montar o instalador
+        if: steps.ver.outputs.novo == 'sim'
+        run: |
+          npm install --no-audit --no-fund
+          npx --yes electron-builder@25 --win nsis --x64 --config instalador/config.json --publish never
+
+      - name: Publicar na página de downloads (Releases)
+        if: steps.ver.outputs.novo == 'sim'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          V=${{ steps.ver.outputs.v }}
+          ARQ=dist-instalador/Rush-D4-Instalador.exe
+          SHA=$(sha256sum "$ARQ" | cut -d' ' -f1)
+          NOTAS=$(node -p "'Rush D4, criado por Astaroth213.\n\nO que mudou:\n'+require('./versao.json').notas.map(n=>'- '+n).join('\n')+'\n\nBaixe o arquivo Rush-D4-Instalador.exe abaixo e dê dois cliques.\n\nConferência do arquivo (SHA-256): $SHA'")
+          if gh release view "v$V" >/dev/null 2>&1; then
+            gh release upload "v$V" "$ARQ" --clobber
+          else
+            gh release create "v$V" "$ARQ" --title "Rush D4 $V" --notes "$NOTAS" --latest
+          fi

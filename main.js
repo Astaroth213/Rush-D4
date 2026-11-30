@@ -83,6 +83,36 @@ ipcMain.handle('check-update', () => procurarAtualizacao(true));
 ipcMain.on('app-version', (e) => { e.returnValue = app.getVersion(); });
 ipcMain.handle('open-releases', () => shell.openExternal('https://github.com/Astaroth213/Rush-D4/releases/latest'));
 
+/* ---------- Instalar a versão nova do programa (baixa o instalador da página de downloads e abre) ---------- */
+const INST_URL = 'https://github.com/Astaroth213/Rush-D4/releases/latest/download/Rush-D4-Instalador.exe';
+ipcMain.handle('install-update', async (e) => {
+  try {
+    const os = require('os');
+    const r = await net.fetch(INST_URL, { cache: 'no-store', headers: { 'User-Agent': 'RushD4/' + app.getVersion() + ' (+https://github.com/Astaroth213/Rush-D4)' } });
+    if (!r.ok) throw new Error('http ' + r.status);
+    const total = +r.headers.get('content-length') || 0;
+    const destino = path.join(os.tmpdir(), 'Rush-D4-Instalador.exe');
+    const out = fs.createWriteStream(destino);
+    const leitor = r.body.getReader();
+    let got = 0, ultimo = 0;
+    for (;;) {
+      const { done, value } = await leitor.read();
+      if (done) break;
+      got += value.length;
+      if (!out.write(Buffer.from(value))) await new Promise((ok) => out.once('drain', ok));
+      if (got - ultimo > 512 * 1024) { ultimo = got; e.sender.send('inst-prog', { got, total }); }
+    }
+    await new Promise((ok, falha) => out.end((err) => (err ? falha(err) : ok())));
+    if (got < 10 * 1024 * 1024 || (total && got !== total)) throw new Error('download incompleto');
+    const { spawn } = require('child_process');
+    spawn(destino, [], { detached: true, stdio: 'ignore' }).unref();
+    setTimeout(() => app.quit(), 800);
+    return { ok: true };
+  } catch (err) {
+    return { ok: false, erro: String(err.message || err) };
+  }
+});
+
 function criarJanela() {
   janela = new BrowserWindow({
     width: 1360, height: 860, minWidth: 900, minHeight: 600, backgroundColor: '#110d0d',

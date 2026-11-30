@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="rush-d4-version" content="0.1.0">
+<meta name="rush-d4-version" content="0.2.0">
 <title>Rush D4</title>
 <style>
 :root{--bg:#110d0d;--side:#170f0f;--card:#181111;--card2:#221818;--line:#2c1d1d;--txt:#ede4da;--mut:#b9ada1;--acc:#e8735f;--acc2:#f39a88;--sel:#2a1515;--on:#3a1a16}
@@ -372,7 +372,7 @@ function onUpdate(r){
   if(r.ok===false){banner(`Não consegui procurar atualização: ${esc(r.erro)}. Confira a internet e tente de novo.`,"err");return}
   const parts=[];
   if(r.nova){parts.push(`<b>Versão ${esc(r.version)} baixada.</b> ${r.pagina?"":"Dados do jogo atualizados."}`);if(r.notas&&r.notas.length)parts.push(`<span>${r.notas.map(esc).join(" · ")}</span>`);parts.push(`<button class="btn" id="updReload" style="margin-left:auto">Recarregar agora</button>`)}
-  if(r.precisaExe)parts.push(`<span>Esta atualização precisa da versão nova do programa.</span><button class="btn ghost" id="updExe">Baixar o programa novo</button>`);
+  if(r.precisaExe)parts.push(`<span>Esta atualização precisa da versão nova do programa.</span><button class="btn ghost" id="updExe">Instalar a versão nova</button>`);
   if(parts.length)banner(parts.join(" "),r.nova?"":"warn");
   else banner(`Você já está na versão mais nova (${esc(r.atual||PAGE_VER)}).`,"");
 }
@@ -385,7 +385,15 @@ document.addEventListener("click",async ev=>{
     try{onUpdate(await window.d4App.checkUpdate())}finally{t.disabled=false;t.textContent=old}
     return}
   if(t.id==="updReload"){window.d4App.reload();return}
-  if(t.id==="updExe"){window.d4App.openReleases();return}
+  if(t.id==="updExe"){
+    if(!window.d4App.installUpdate){window.d4App.openReleases();return}
+    t.disabled=true;t.textContent="Baixando o instalador...";
+    window.d4App.onInstProg&&window.d4App.onInstProg(p=>{t.textContent="Baixando o instalador... "+(p.total?Math.round(p.got*100/p.total)+"%":Math.round(p.got/1048576)+" MB")});
+    const r=await window.d4App.installUpdate();
+    if(r&&r.ok){banner("Abrindo o instalador. O Rush D4 vai fechar sozinho; siga o instalador e abra de novo.","");return}
+    t.disabled=false;t.textContent="Instalar a versão nova";
+    banner(`Não consegui baixar o instalador (${esc(r&&r.erro||"erro")}). <button class="btn ghost" id="updRel">Abrir a página de downloads</button>`,"err");return}
+  if(t.id==="updRel"){window.d4App.openReleases();return}
 });
 showVer();
 render();
