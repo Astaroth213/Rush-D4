@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="rush-d4-version" content="0.2.1">
+<meta name="rush-d4-version" content="0.2.2">
 <title>Rush D4</title>
 <style>
 :root{--bg:#110d0d;--side:#170f0f;--card:#181111;--card2:#221818;--line:#2c1d1d;--txt:#ede4da;--mut:#b9ada1;--acc:#e8735f;--acc2:#f39a88;--sel:#2a1515;--on:#3a1a16}
@@ -127,8 +127,12 @@ async function fetchMaxroll(id){
   return raw;
 }
 function kindOf(id,it){
-  if(it&&it.mythic||/Mythic/i.test(id))return"Mítico";
+  if(it&&it.mythic||(/Mythic/i.test(id)&&!/Talisman/i.test(id)))return"Mítico";
   if(/^Runeword_/i.test(id))return"Palavra de runa";
+  if(/Talisman_Seal/i.test(id))return/Mythic/i.test(id)?"Selo mítico":/Unique/i.test(id)?"Selo único":"Lendário";
+  if(/Talisman_Charm_Set/i.test(id))return"Talismã de conjunto";
+  if(/Talisman_Charm_Unique/i.test(id))return"Talismã único";
+  if(/Talisman_Charm/i.test(id))return"Talismã";
   if(/_Unique_|Charm_Unique|Unique/i.test(id))return"Único";
   if(/Legendary/i.test(id))return"Lendário";
   return"Item";
@@ -155,7 +159,12 @@ function normaliseMaxroll(raw,url){
     const steps=((p.paragon&&p.paragon.steps)||[]).filter(Boolean).map((st,j)=>({name:st.name||("Etapa "+(j+1)),boards:(st.data||[]).filter(Boolean).map(b=>({id:b.id,glyph:b.glyph||"",glyphLevel:+b.glyphLevel||0,n:Object.keys(b.nodes||{}).length}))}));
     return{name:String(p.name||("Versão "+(i+1))),level:+p.level||0,items:its,bar:(p.skillBar||[]).slice(0,6),paragon:{steps,position:+(p.paragon&&p.paragon.position)||0}};
   });
-  return{pv:2,id:String(raw.id||""),src:"maxroll",url:url||("https://maxroll.gg/d4/planner/"+raw.id),name:String(raw.name||"Build"),cls:String(raw.class||""),season:raw.season||null,date:raw.date||"",profiles,imported:new Date().toISOString()};
+  profiles.forEach((p,i)=>p.items.forEach(it=>{
+    if(it.aspects.length||it.kind!=="Lendário")return;
+    for(let j=i+1;j<profiles.length;j++){const o=profiles[j].items.find(x=>x.slot===it.slot&&x.id===it.id&&x.aspects.length);if(o){it.sug={asp:o.aspects[0],from:profiles[j].name.trim()};return}}
+    for(let j=0;j<profiles.length;j++){const o=profiles[j].items.find(x=>x.slot===it.slot&&x.aspects.length&&/Legendary/.test(x.id));if(o){it.sug={asp:o.aspects[0],from:profiles[j].name.trim()};return}}
+  }));
+  return{pv:3,id:String(raw.id||""),src:"maxroll",url:url||("https://maxroll.gg/d4/planner/"+raw.id),name:String(raw.name||"Build"),cls:String(raw.class||""),season:raw.season||null,date:raw.date||"",profiles,imported:new Date().toISOString()};
 }
 const isLev=p=>/level|lvl|leveling|campaign|campanha|starter|inicial|1-\d|\b[1-5]?\d\s*-\s*[1-6]0\b/i.test(p.name)||(p.level>0&&p.level<60);
 
@@ -164,11 +173,23 @@ function itemName(it,l){
   const T=l||L();
   if(T.u[it.id])return T.u[it.id][0];
   if(it.aspects.length&&T.a[it.aspects[0]])return T.a[it.aspects[0]][0];
-  if(it.aspects.length)return baseName(it)+" com aspecto novo (ainda sem nome no app)";
+  if(it.aspects.length&&!/Talisman|Runeword/.test(it.id))return baseName(it)+" com aspecto novo (ainda sem nome no app)";
+  const tn=talismanName(it.id);if(tn)return tn;
+  const rw=/^Runeword_(.+)$/.exec(it.id);if(rw)return"Palavra de runa "+humanize(rw[1]);
   if(it.kind==="Lendário")return baseName(it)+" lendário, qualquer aspecto";
   return humanize(it.id);
 }
 const BASES=[[/^2HSword/,"Espada de duas mãos"],[/^1HSword|^Sword/,"Espada"],[/^2HAxe/,"Machado de duas mãos"],[/^1HAxe|^Axe/,"Machado"],[/^2HMace/,"Maça de duas mãos"],[/^1HMace|^Mace/,"Maça"],[/^2HScythe/,"Gadanha de duas mãos"],[/^1HScythe|^Scythe/,"Gadanha"],[/^2HPolearm|^Polearm/,"Arma de haste"],[/^2HStaff|^Staff/,"Cajado"],[/^2HGlaive|^Glaive/,"Glaive"],[/^2HQuarterstaff|^Quarterstaff/,"Bastão"],[/^1HDagger|^Dagger/,"Adaga"],[/^1HWand|^Wand/,"Varinha"],[/^1HFocus|^Focus|^OffHandFocus/,"Foco"],[/^1HTotem|^Totem/,"Totem"],[/^1HShield|^Shield/,"Escudo"],[/^Bow/,"Arco"],[/^Crossbow|^2HCrossbow/,"Besta"],[/^Helm/,"Elmo"],[/^Chest/,"Peitoral"],[/^Gloves/,"Luvas"],[/^Pants|^Legs/,"Calças"],[/^Boots/,"Botas"],[/^Ring/,"Anel"],[/^Amulet/,"Amuleto"]];
+const CLS_PT={Warlock:"Warlock",Barb:"Bárbaro",Druid:"Druida",Necro:"Necromante",Rogue:"Renegada",Sorc:"Feiticeira",Spiritborn:"Natoespiritual",Paladin:"Paladino"};
+function talismanName(id){
+  let m=/Talisman_Charm_Set_Small_PreTorment_Generic0?(\d+)_0?(\d+)/.exec(id);if(m)return`Talismã de conjunto inicial (conjunto ${m[1]}, peça ${m[2]})`;
+  m=/Talisman_Charm_Set_([A-Za-z]+)_0?(\d+)_0?(\d+)/.exec(id);if(m)return`Talismã de conjunto ${m[1]==="Generic"?"geral":"do "+(CLS_PT[m[1]]||m[1])} (conjunto ${m[2]}, peça ${m[3]})`;
+  if(/Talisman_Charm_Magic/.test(id))return"Talismã mágico (qualquer um serve)";
+  m=/Talisman_Seal_MythicUnique_0?(\d+)/.exec(id);if(m)return"Selo mítico "+m[1];
+  if(/Talisman_Seal_Legendary/.test(id))return"Selo lendário";
+  if(/Talisman_Seal/.test(id))return"Selo";
+  return"";
+}
 function baseName(it){for(const[r,n]of BASES)if(r.test(it.id))return n;return SLOTS[it.slot]||"Item"}
 const aspName=(nid,l)=>{const T=l||L();return T.a[nid]?T.a[nid][0]:"Aspecto "+nid};
 const runeName=(id,l)=>{const T=l||L();const k=String(id).replace(/^Item_/,"");return T.r[k]?T.r[k][0]:(/^Gem_/.test(id)?humanize(id.replace(/_\d+$/,"")):humanize(id))};
@@ -184,8 +205,13 @@ function whereDrops(it){
   const known=DROPS[it.id];if(known)return known;
   if(it.kind==="Mítico")return"Chefes de topo e Belial (sorteio de míticos); também pode ser criado no Cubo Horádrico.";
   if(it.kind==="Único")return"Chefes do Ladder (cada um tem uma lista) e drops gerais em Tormento. Tabela da temporada: em breve no app.";
+  if(it.kind==="Talismã de conjunto")return"Talismã de conjunto: o número do conjunto e da peça vêm da Maxroll. Abra o Planner para ver o nome e o bônus do conjunto.";
+  if(it.kind==="Talismã")return"Qualquer talismã mágico serve nesta etapa; troque quando achar os de conjunto.";
+  if(it.kind==="Selo mítico")return"Selos míticos: sorteio de míticos nos chefes de topo.";
+  if(/^Selo/.test(it.kind))return"Qualquer selo lendário; confira os atributos na lista.";
   if(it.kind==="Palavra de runa")return"Monte com as runas: as runas caem em atividades de endgame e podem ser trocadas no vendedor de runas.";
   if(it.aspects.length)return"Codex de Poder: complete a masmorra do aspecto uma vez. Ou extraia de um lendário no Ocultista.";
+  if(it.kind==="Lendário"&&it.sug)return"Esta etapa não marca aspecto. Sugestão: o que a build usa depois ("+aspName(it.sug.asp)+"), pelo Codex de Poder ou extraindo no Ocultista.";
   if(it.kind==="Lendário")return"Use o lendário que tiver neste espaço; a build não marcou um aspecto aqui. Priorize os atributos da lista.";
   return"Qualquer item raro ou lendário da base certa.";
 }
@@ -227,8 +253,10 @@ function barHtml(bar){
 function itemRow(b,stageKey,it,showWhere){
   const k=dk(stageKey,"item",it.slot,it.id);const d=isDone(k);
   const ptn=itemName(it),enn=itemName(it,EN());
-  const asp=it.aspects.length&&L().u[it.id]?`<span class="en">+ ${esc(aspName(it.aspects[0]))}</span>`:"";
-  return `<li><label class="row${d?" done":""}"><input type="checkbox" data-done="${esc(k)}"${d?" checked":""}><span style="flex:1"><span class="mut" style="font-size:11px;text-transform:uppercase;letter-spacing:.05em">${esc(SLOTS[it.slot]||"")} · ${esc(it.kind)}</span><br>${dual(ptn,enn)}${asp}</span>${showWhere?`<span class="mut" style="max-width:260px;text-align:right">${esc(whereDrops(it))}</span>`:""}</label></li>`;
+  const asp=it.aspects.length&&L().u[it.id]?`<span class="en">+ ${esc(aspName(it.aspects[0]))}</span>`:(!it.aspects.length&&it.sug?`<span class="en">Aspecto sugerido: <b>${esc(aspName(it.sug.asp))}</b> (da versão ${esc(it.sug.from)})</span>`:"");
+  const afx=it.explicits.concat(it.tempered).map(a=>affixTxt(a)).filter(Boolean);
+  const det=afx.length?`<details><summary class="mut" style="cursor:pointer;font-size:12px">Atributos (${afx.length})</summary><ul class="msg" style="padding-left:18px;margin:4px 0">${afx.map(t=>`<li>${esc(t)}</li>`).join("")}</ul></details>`:"";
+  return `<li><label class="row${d?" done":""}"><input type="checkbox" data-done="${esc(k)}"${d?" checked":""}><span style="flex:1"><span class="mut" style="font-size:11px;text-transform:uppercase;letter-spacing:.05em">${esc(SLOTS[it.slot]||"")} · ${esc(it.kind)}</span><br>${dual(ptn,enn)}${asp}</span>${showWhere?`<span class="mut" style="max-width:260px;text-align:right">${esc(whereDrops(it))}</span>`:""}</label>${det?`<div style="padding:0 12px 8px 40px">${det}</div>`:""}</li>`;
 }
 
 function vLev(){
@@ -238,13 +266,14 @@ function vLev(){
   let cur=S.stage[b.id];if(cur==null||cur>=lev.length)cur=0;
   const st=lev[cur],p=st.p,sk="L"+st.i;
   const prev=cur>0?lev[cur-1].p:null;
-  const prevIds=new Set(prev?prev.items.map(x=>x.slot+"|"+x.id):[]);
-  const items=p.items.filter(x=>!prevIds.has(x.slot+"|"+x.id));
+  const ik=x=>x.slot+"|"+x.id+"|"+x.aspects.join(",");
+  const prevIds=new Set(prev?prev.items.map(ik):[]);
+  const items=p.items.filter(x=>!prevIds.has(ik(x)));
   const barKey=dk(sk,"bar");
   const tasks=items.map(it=>dk(sk,"item",it.slot,it.id)).concat([barKey]);
   const nd=tasks.filter(isDone).length;
   const tl=lev.map((o,j)=>{const keys=o.p.items.map(it=>dk("L"+o.i,"item",it.slot,it.id)).concat([dk("L"+o.i,"bar")]);const all=keys.length&&keys.every(isDone);
-    return `<li><button data-stage="${j}"${j===cur?' aria-current="step"':""}><span class="dot${j===cur?" now":all?" done":""}" aria-hidden="true"></span><span><b>${esc(o.p.name)}</b><span class="en">${o.p.level?"até o nível "+o.p.level:"etapa "+(j+1)}</span></span></button></li>`}).join("");
+    return `<li><button data-stage="${j}"${j===cur?' aria-current="step"':""}><span class="dot${j===cur?" now":all?" done":""}" aria-hidden="true"></span><span><b>${esc(o.p.name)}</b><span class="en">${o.p.level&&new Set(lev.map(x=>x.p.level)).size>1?"até o nível "+o.p.level:"etapa "+(j+1)}</span></span></button></li>`}).join("");
   const steps=p.paragon.steps;
   const par=steps.length?steps[Math.min(p.paragon.position,steps.length-1)].boards.map(bd=>`<li class="row"><span>${dual(boardName(bd.id),boardName(bd.id,EN()))}${bd.glyph?`<span class="en">Glifo: ${esc(glyphName(bd.glyph))}</span>`:""}</span></li>`).join(""):"";
   return `${header('<span class="chip on">Leveling</span>')}
@@ -413,7 +442,7 @@ document.addEventListener("click",async ev=>{
 });
 showVer();
 render();
-(async()=>{for(const b of S.builds.filter(x=>x.src==="maxroll"&&(x.pv||1)<2)){try{const nb=normaliseMaxroll(await fetchMaxroll(b.id),b.url);nb.id=b.id;S.builds=S.builds.map(x=>x.id===b.id?nb:x);save();render()}catch(e){}}})();
+(async()=>{for(const b of S.builds.filter(x=>x.src==="maxroll"&&(x.pv||1)<3)){try{const nb=normaliseMaxroll(await fetchMaxroll(b.id),b.url);nb.id=b.id;S.builds=S.builds.map(x=>x.id===b.id?nb:x);save();render()}catch(e){}}})();
 </script>
 </body>
 </html>

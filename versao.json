@@ -1,11 +1,13 @@
 {
-  "version": "0.2.1",
+  "version": "0.2.2",
   "data": "2026-11-30",
   "dados": "2026-11-30",
   "notas": [
-    "Itens lendários sem aspecto marcado agora aparecem como \"Elmo lendário, qualquer aspecto\" (antes saía o código do item)",
-    "Lê mais formatos de aspecto da Maxroll; suas builds são reimportadas sozinhas",
-    "Botão \"Salvar dados\" em Minhas builds, para mandar a build na conversa"
+    "Etapas de leveling sem aspecto agora sugerem o aspecto que a build usa depois, no mesmo espaço",
+    "Talismãs e selos com nome legível (ex.: \"Talismã de conjunto do Warlock, conjunto 5, peça 2\")",
+    "Atributos de cada item também no Leveling",
+    "A etapa Starter passa a mostrar os itens com aspecto como novos",
+    "Esconde \"até o nível 70\" quando todas as etapas têm o mesmo nível"
   ],
   "exe_minimo": "0.1.0"
 }
