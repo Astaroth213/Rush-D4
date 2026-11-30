@@ -1,0 +1,32 @@
+RUSH D4 - COMO GERAR O PROGRAMA (.exe)          versao 0.1.0
+
+1. Instale o Node.js em https://nodejs.org (de preferencia a versao LTS).
+2. Extraia esta pasta FORA do OneDrive (ex.: C:\Rush D4).
+3. De dois cliques em GERAR_EXE.bat e espere terminar.
+4. O programa fica em dist\Rush D4-win32-x64\Rush D4.exe
+   - Atalho: botao direito no .exe > Enviar para > Area de trabalho.
+   - Nao tire o .exe de dentro da pasta dele.
+
+COMO USAR
+- Minhas builds: cole o link do Planner da Maxroll (ex.: https://maxroll.gg/d4/planner/6b83z10i#2)
+  e clique em Importar. O programa busca a build so nesse momento e guarda uma copia.
+- Idioma do jogo (no topo): os nomes de itens, aspectos, unicos, runas, tabuleiros e
+  glifos aparecem no idioma do seu jogo, com o nome em ingles embaixo.
+- Leveling: as versoes de leveling do Planner viram etapas, com a barra de habilidades,
+  os itens novos de cada etapa e onde conseguir.
+- Endgame: Habilidades, Paragon (tabuleiros, glifos e niveis), Itens e drops e Farm.
+
+ATUALIZACAO AUTOMATICA
+- Ao abrir, a cada 6 horas e no botao "Procurar atualizacao", o programa olha o
+  repositorio github.com/Astaroth213/Rush-D4. Se tiver versao nova, baixa sozinho e
+  aparece o aviso verde com o botao "Recarregar agora".
+
+SEGURANCA
+- O programa NAO le a memoria nem os arquivos do jogo, NAO desenha por cima do jogo e
+  NAO usa macros. E uma janela separada, como um site aberto no navegador.
+
+O QUE AINDA FALTA (proximas versoes)
+- Pontos da arvore de habilidades (a Maxroll guarda numa numeracao propria do Planner).
+- Nomes das habilidades no seu idioma (por enquanto em ingles).
+- Tabela de drops dos chefes da temporada, atualizada sozinha.
+- Importar do Mobalytics e do D4Builds.

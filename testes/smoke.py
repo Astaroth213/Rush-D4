@@ -1,0 +1,36 @@
+import asyncio,json,http.server,threading,functools
+from playwright.async_api import async_playwright
+FIX=open('/home/claude/rush-d4/testes/fixture_maxroll.json').read()
+def serve():
+  h=functools.partial(http.server.SimpleHTTPRequestHandler,directory='/home/claude/rush-d4')
+  s=http.server.ThreadingHTTPServer(('127.0.0.1',8765),h); threading.Thread(target=s.serve_forever,daemon=True).start(); return s
+async def main():
+  srv=serve()
+  async with async_playwright() as p:
+    b=await p.chromium.launch(executable_path="/usr/bin/google-chrome",args=["--no-sandbox"])
+    c=await b.new_context(viewport={"width":1366,"height":900})
+    await c.add_init_script("window.d4App={get:async(u)=>{window.__lastUrl=u;return %s}};"%json.dumps(FIX))
+    pg=await c.new_page();err=[];pg.on("pageerror",lambda e:err.append(str(e)));pg.on("console",lambda m:m.type=="error" and err.append(m.text))
+    await pg.goto("http://127.0.0.1:8765/index.html");await pg.wait_for_timeout(500)
+    await pg.fill("#impUrl","https://maxroll.gg/d4/planner/teste01#3");await pg.click("#impGo");await pg.wait_for_timeout(800)
+    print("url",await pg.evaluate("window.__lastUrl"))
+    print("LEV:",(await pg.inner_text("main"))[:700].replace("\n"," | "))
+    await pg.screenshot(path="/tmp/d4_lev.png")
+    await pg.click("[data-stage='1']");await pg.wait_for_timeout(200)
+    await pg.check("[data-done*='bar']");await pg.wait_for_timeout(200)
+    print("stage2:",(await pg.inner_text("main"))[300:800].replace("\n"," | "))
+    await pg.click("nav [data-v=itens]");await pg.wait_for_timeout(300)
+    print("ITENS:",(await pg.inner_text("main"))[:900].replace("\n"," | "))
+    await pg.screenshot(path="/tmp/d4_itens.png")
+    await pg.select_option("#langSel","enUS");await pg.wait_for_timeout(400)
+    print("EN:",(await pg.inner_text("table"))[:300].replace("\n"," | "))
+    await pg.select_option("#langSel","ptBR");await pg.wait_for_timeout(300)
+    await pg.click("nav [data-v=par]");await pg.wait_for_timeout(300);print("PAR:",(await pg.inner_text("main"))[:400].replace("\n"," | "))
+    await pg.click("nav [data-v=hab]");await pg.wait_for_timeout(300);print("HAB:",(await pg.inner_text("main"))[:300].replace("\n"," | "))
+    await pg.click("nav [data-v=farm]");await pg.wait_for_timeout(300);print("FARM ok", "Masmorras" in await pg.inner_text("main"))
+    await pg.reload();await pg.wait_for_timeout(500);print("after reload view:",await pg.evaluate("localStorage.rd4View"))
+    await pg.click("nav [data-v=builds]");await pg.wait_for_timeout(300);print("BUILDS:",(await pg.inner_text("main"))[:300].replace("\n"," | "))
+    await pg.set_viewport_size({"width":900,"height":900});await pg.click("nav [data-v=lev]");await pg.wait_for_timeout(300);await pg.screenshot(path="/tmp/d4_narrow.png")
+    print("errors",err);await b.close()
+  srv.shutdown()
+asyncio.run(main())

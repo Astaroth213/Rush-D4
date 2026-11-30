@@ -1,0 +1,17 @@
+{
+  "name": "rush-d4",
+  "productName": "Rush D4",
+  "version": "0.1.0",
+  "description": "Rush D4 - guia para seguir builds do Diablo 4, criado por Astaroth213",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "build": "electron-packager . \"Rush D4\" --platform=win32 --arch=x64 --out=dist --overwrite --icon=icon.ico --ignore=^/dist --ignore=GERAR_EXE.bat --ignore=LEIA-ME.txt --ignore=testes"
+  },
+  "devDependencies": {
+    "@electron/packager": "^18.3.6",
+    "electron": "^33.2.1"
+  },
+  "author": "Astaroth213",
+  "license": "SEE LICENSE IN LICENCA.txt"
+}

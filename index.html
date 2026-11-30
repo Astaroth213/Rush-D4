@@ -1,0 +1,394 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="rush-d4-version" content="0.1.0">
+<title>Rush D4</title>
+<style>
+:root{--bg:#110d0d;--side:#170f0f;--card:#181111;--card2:#221818;--line:#2c1d1d;--txt:#ede4da;--mut:#b9ada1;--acc:#e8735f;--acc2:#f39a88;--sel:#2a1515;--on:#3a1a16}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--txt);font:15px/1.5 "Segoe UI",Inter,system-ui,sans-serif}
+a{color:var(--acc)}a:hover{color:var(--acc2)}
+button,select,input{font:inherit}
+.app{display:flex;min-height:100vh}
+nav{width:220px;flex-shrink:0;background:var(--side);border-right:1px solid var(--line);padding:22px 14px;display:flex;flex-direction:column;gap:4px}
+nav .logo{font-family:Georgia,serif;font-size:22px;font-weight:700;color:var(--acc);padding:0 10px 16px}
+nav button{all:unset;cursor:pointer;display:block;padding:10px 12px;border-radius:10px;color:#cfc3b6}
+nav button.sub{padding-left:24px;font-size:14px}
+nav button[aria-current=page]{background:var(--sel);color:var(--acc2);font-weight:600}
+nav button:focus-visible{outline:2px solid var(--acc)}
+nav .grp{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);padding:14px 12px 4px}
+nav .foot{font-size:12px;color:#9b8f84;padding:6px 12px}
+main{flex:1;min-width:0;padding:20px 26px;display:flex;flex-direction:column;gap:14px}
+header.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+h1{margin:0;font-family:Georgia,serif;font-size:24px;color:#f4d9c9}
+h2{margin:0;font-family:Georgia,serif;font-size:20px;color:#f4d9c9}
+.chip{font-size:12px;padding:5px 10px;border-radius:999px;background:#241a1a;color:#cfc3b6}
+.chip.on{background:var(--sel);color:var(--acc2);font-weight:600}
+.card{border-radius:14px;background:var(--card);border:1px solid var(--line);padding:16px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+@media (max-width:1000px){.grid2,.grid3{grid-template-columns:1fr}}
+.sec{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--acc);font-weight:700}
+.btn{cursor:pointer;padding:10px 14px;border-radius:10px;border:0;background:var(--acc);color:#1a0e0c;font-weight:600;min-height:44px}
+.btn.ghost{background:transparent;border:1px solid #5a3030;color:var(--txt);font-weight:500}
+.btn:focus-visible{outline:2px solid var(--acc2);outline-offset:2px}
+select,input[type=text]{padding:9px 10px;border-radius:8px;border:1px solid #3a2828;background:#1b1313;color:var(--txt);min-height:40px}
+input[type=checkbox]{width:18px;height:18px;accent-color:var(--acc);margin:2px 0 0;flex-shrink:0}
+.list{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px}
+.row{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border-radius:10px;background:var(--card2);font-size:14px}
+.row.done{opacity:.6}
+.en{display:block;font-size:12px;color:#d9b9ad}
+.mut{color:var(--mut);font-size:13px}
+.msg{margin:0;font-size:13px;color:var(--mut)}
+.err{color:#ffb4a6}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;color:var(--mut);font-size:12px;font-weight:500;padding:6px 8px}
+td{padding:9px 8px;border-top:1px solid var(--line);vertical-align:top}
+.tag{font-size:11px;padding:3px 8px;border-radius:999px;background:#2d1b1b;color:var(--acc2);white-space:nowrap}
+.tl{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:4px}
+.tl button{all:unset;cursor:pointer;display:flex;gap:12px;align-items:flex-start;padding:10px;border-radius:10px;width:100%;box-sizing:border-box}
+.tl button[aria-current=step]{background:var(--sel)}
+.tl .dot{flex-shrink:0;width:14px;height:14px;border-radius:999px;margin-top:4px;border:2px solid #4a3333}
+.tl .dot.done{background:var(--acc);border-color:var(--acc)}
+.tl .dot.now{border:3px solid var(--acc2)}
+.bar{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+.bar>div{padding:10px;border-radius:10px;background:var(--on);border:1px solid var(--acc);font-size:13px;min-height:64px}
+.bar>div.empty{background:#1f1616;border-color:#2f2222;color:#8f8379}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.empty-state{padding:30px;text-align:center}
+.sr{position:absolute;left:-9999px}
+nav button.updb{margin:0 0 6px;border:1px solid #5a3030;text-align:center;font-size:14px}
+#banner:empty{display:none}
+.banner{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 16px;border-radius:12px;background:#1d2a1c;border:1px solid #3d6b38;color:#d6f0cf}
+.banner.warn{background:#2a2216;border-color:#7a5a24;color:#f3e2c2}
+.banner.err{background:#2a1616;border-color:#7a2f2f;color:#ffd2c9}
+</style>
+</head>
+<body>
+<div class="app">
+  <nav aria-label="Menu">
+    <div class="logo">Rush D4</div>
+    <button data-v="builds">Minhas builds</button>
+    <button data-v="lev">Leveling</button>
+    <div class="grp">Endgame</div>
+    <button class="sub" data-v="hab">Habilidades</button>
+    <button class="sub" data-v="par">Paragon</button>
+    <button class="sub" data-v="itens">Itens e drops</button>
+    <button class="sub" data-v="farm">Farm</button>
+    <div style="flex:1"></div>
+    <button id="updBtn" class="updb">Procurar atualização</button>
+    <button data-v="cfg">Ajustes</button>
+    <div class="foot" id="ver">v0.1.0 · por Astaroth213</div>
+  </nav>
+  <main><div id="banner" role="status" aria-live="polite"></div><div id="main" style="display:flex;flex-direction:column;gap:14px"></div></main>
+</div>
+<script>
+"use strict";
+/* ================= Estado ================= */
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const LANGS=[["ptBR","Português (Brasil)"],["enUS","English"],["esMX","Español (Latinoamérica)"],["esES","Español (España)"],["frFR","Français"],["deDE","Deutsch"],["itIT","Italiano"],["plPL","Polski"],["ruRU","Русский"],["trTR","Türkçe"],["jaJP","日本語"],["koKR","한국어"],["zhCN","简体中文"],["zhTW","繁體中文"]];
+const S={view:LS.get("rd4View","builds"),lang:LS.get("rd4Lang","ptBR"),builds:LS.get("rd4Builds",[]),active:LS.get("rd4Active",null),done:LS.get("rd4Done",{}),stage:LS.get("rd4Stage",{}),endv:LS.get("rd4EndV",{}),pstep:LS.get("rd4PStep",{}),hideHave:LS.get("rd4Hide",false)};
+const save=()=>{LS.set("rd4View",S.view);LS.set("rd4Lang",S.lang);LS.set("rd4Builds",S.builds);LS.set("rd4Active",S.active);LS.set("rd4Done",S.done);LS.set("rd4Stage",S.stage);LS.set("rd4EndV",S.endv);LS.set("rd4PStep",S.pstep);LS.set("rd4Hide",S.hideHave)};
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const $=s=>document.querySelector(s);
+
+/* ================= Dados do jogo (nomes oficiais em 14 idiomas) ================= */
+const DATA={};
+async function loadLang(l){
+  if(DATA[l])return DATA[l];
+  let txt=null;
+  try{if(window.d4App&&window.d4App.data)txt=await window.d4App.data(l)}catch(e){}
+  if(!txt){const r=await fetch("data/"+l+".json");if(!r.ok)throw new Error("dados");txt=await r.text()}
+  DATA[l]=JSON.parse(txt);return DATA[l];
+}
+const L=()=>DATA[S.lang]||{u:{},a:{},b:{},g:{},r:{},f:{}};
+const EN=()=>DATA.enUS||{u:{},a:{},b:{},g:{},r:{},f:{}};
+const humanize=id=>String(id||"").replace(/^S\d+_/,"").replace(/^[A-Za-z]+_(?=[A-Z])/, "").replace(/_/g," ").replace(/([a-z])([A-Z])/g,"$1 $2").trim();
+
+/* ================= Maxroll ================= */
+const SLOTS={"4":"Elmo","5":"Peitoral","6":"Mão secundária","7":"Arma","8":"Arma de concussão","9":"Arma cortante","10":"Arma de longo alcance","11":"Arma (mão 1)","12":"Arma (mão 2)","13":"Luvas","14":"Calças","15":"Botas","16":"Anel 1","17":"Anel 2","18":"Amuleto","20":"Selo","21":"Talismã 1","22":"Talismã 2","23":"Talismã 3","24":"Talismã 4","25":"Talismã 5","26":"Talismã 6"};
+const SLOT_ORDER=["7","8","9","10","11","12","6","4","5","13","14","15","18","16","17","20","21","22","23","24","25","26"];
+function parseMaxrollUrl(s){
+  s=String(s||"").trim();
+  let m=s.match(/maxroll\.gg\/d4\/planner\/([a-z0-9]+)(?:#(\d+))?/i)||s.match(/planners\.maxroll\.gg\/profiles\/d4\/([a-z0-9]+)/i);
+  if(m)return{id:m[1],profile:m[2]?+m[2]:null};
+  if(/^[a-z0-9]{6,12}$/i.test(s))return{id:s,profile:null};
+  return null;
+}
+async function fetchMaxroll(id){
+  const url="https://planners.maxroll.gg/profiles/d4/"+id;
+  let txt;
+  if(window.d4App&&window.d4App.get)txt=await window.d4App.get(url);
+  else{const r=await fetch(url,{headers:{Accept:"application/json"}});if(!r.ok)throw new Error("http "+r.status);txt=await r.text()}
+  const raw=JSON.parse(txt);
+  if(typeof raw.data==="string")raw.data=JSON.parse(raw.data);
+  return raw;
+}
+function kindOf(id,it){
+  if(it&&it.mythic||/Mythic/i.test(id))return"Mítico";
+  if(/^Runeword_/i.test(id))return"Palavra de runa";
+  if(/_Unique_|Charm_Unique|Unique/i.test(id))return"Único";
+  if(/Legendary/i.test(id))return"Lendário";
+  return"Item";
+}
+function normaliseMaxroll(raw,url){
+  const d=raw.data||{},items=d.items||{};
+  const profiles=(d.profiles||[]).filter(Boolean).map((p,i)=>{
+    const its=[];
+    for(const k of SLOT_ORDER){
+      const ref=(p.items||{})[k];if(ref==null)continue;
+      const it=items[String(ref)];if(!it||!it.id)continue;
+      its.push({slot:k,id:it.id,kind:kindOf(it.id,it),aspects:(it.aspects||[]).filter(Boolean).map(a=>String(a.nid)),explicits:(it.explicits||[]).filter(Boolean).map(a=>({nid:String(a.nid),values:a.values||[],greater:!!a.greater})),tempered:(it.tempered||[]).filter(Boolean).map(a=>({nid:String(a.nid),values:a.values||[]})),sockets:(it.sockets||[]).filter(Boolean)});
+    }
+    const steps=((p.paragon&&p.paragon.steps)||[]).filter(Boolean).map((st,j)=>({name:st.name||("Etapa "+(j+1)),boards:(st.data||[]).filter(Boolean).map(b=>({id:b.id,glyph:b.glyph||"",glyphLevel:+b.glyphLevel||0,n:Object.keys(b.nodes||{}).length}))}));
+    return{name:String(p.name||("Versão "+(i+1))),level:+p.level||0,items:its,bar:(p.skillBar||[]).slice(0,6),paragon:{steps,position:+(p.paragon&&p.paragon.position)||0}};
+  });
+  return{id:String(raw.id||""),src:"maxroll",url:url||("https://maxroll.gg/d4/planner/"+raw.id),name:String(raw.name||"Build"),cls:String(raw.class||""),season:raw.season||null,date:raw.date||"",profiles,imported:new Date().toISOString()};
+}
+const isLev=p=>/level|lvl|leveling|campaign|campanha|starter|inicial|1-\d|\b[1-5]?\d\s*-\s*[1-6]0\b/i.test(p.name)||(p.level>0&&p.level<60);
+
+/* ================= Nomes ================= */
+function itemName(it,l){
+  const T=l||L();
+  if(T.u[it.id])return T.u[it.id][0];
+  if(it.aspects.length&&T.a[it.aspects[0]])return T.a[it.aspects[0]][0];
+  return humanize(it.id);
+}
+const aspName=(nid,l)=>{const T=l||L();return T.a[nid]?T.a[nid][0]:"Aspecto "+nid};
+const runeName=(id,l)=>{const T=l||L();const k=String(id).replace(/^Item_/,"");return T.r[k]?T.r[k][0]:(/^Gem_/.test(id)?humanize(id.replace(/_\d+$/,"")):humanize(id))};
+const boardName=(id,l)=>{const T=l||L();return T.b[id]||humanize(id)};
+const glyphName=(id,l)=>{const T=l||L();return T.g[id]||(id?humanize(id):"")};
+const skillName=id=>id?humanize(String(id).replace(/^[A-Za-z]+_/,"")):"";
+const affixTxt=(a,l)=>{const T=l||L();let t=T.f[a.nid]||"";if(!t)return"";let i=0;t=t.replace(/#/g,()=>{const v=a.values[i++];return v==null?"#":String(+(+v).toFixed(1))});return t};
+const dual=(pt,en)=>`<b>${esc(pt)}</b>${S.lang!=="enUS"&&en&&en!==pt?`<span class="en">${esc(en)}</span>`:""}`;
+
+/* ================= Onde cai ================= */
+let DROPS={};try{DROPS=LS.get("rd4Drops",{})}catch(e){}
+function whereDrops(it){
+  const known=DROPS[it.id];if(known)return known;
+  if(it.kind==="Mítico")return"Chefes de topo e Belial (sorteio de míticos); também pode ser criado no Cubo Horádrico.";
+  if(it.kind==="Único")return"Chefes do Ladder (cada um tem uma lista) e drops gerais em Tormento. Tabela da temporada: em breve no app.";
+  if(it.kind==="Palavra de runa")return"Monte com as runas: as runas caem em atividades de endgame e podem ser trocadas no vendedor de runas.";
+  if(it.aspects.length)return"Codex de Poder: complete a masmorra do aspecto uma vez. Ou extraia de um lendário no Ocultista.";
+  return"Qualquer item raro ou lendário da base certa.";
+}
+
+/* ================= Progresso ================= */
+const B=()=>S.builds.find(b=>b.id===S.active)||null;
+const dk=(...k)=>k.join("|");
+const isDone=k=>!!(S.done[S.active]||{})[k];
+function toggleDone(k,v){S.done[S.active]=S.done[S.active]||{};if(v)S.done[S.active][k]=1;else delete S.done[S.active][k];save()}
+
+/* ================= Telas ================= */
+function header(extra){
+  const b=B();
+  const langSel=`<label class="mut" style="display:flex;align-items:center;gap:8px">Idioma do jogo <select id="langSel">${LANGS.map(([k,n])=>`<option value="${k}"${k===S.lang?" selected":""}>${esc(n)}</option>`).join("")}</select></label>`;
+  return `<header class="top"><h1>${b?esc(b.name):"Rush D4"}</h1>${b&&b.cls?`<span class="chip">${esc(b.cls)}</span>`:""}${b&&b.season?`<span class="chip">Temporada ${esc(b.season)}</span>`:""}${extra||""}<div style="flex:1"></div>${langSel}</header>`;
+}
+function noBuild(){return `${header()}<div class="card empty-state"><h2>Nenhuma build escolhida</h2><p class="msg">Importe uma build da Maxroll em "Minhas builds" para começar.</p><div><button class="btn" data-go="builds">Ir para Minhas builds</button></div></div>`}
+
+function vBuilds(){
+  const rows=S.builds.map(b=>`<li class="row" style="align-items:center"><div style="flex:1">${S.active===b.id?'<span class="tag" style="margin-right:6px">Em uso</span>':""}<b>${esc(b.name)}</b><span class="en">${esc(b.cls)} · ${b.profiles.length} versões · importada em ${esc(new Date(b.imported).toLocaleDateString("pt-BR"))}</span></div>
+   <button class="btn ghost" data-use="${esc(b.id)}">Usar</button><button class="btn ghost" data-upd="${esc(b.id)}">Atualizar</button><a class="btn ghost" href="${esc(b.url)}" target="_blank" rel="noopener" style="text-decoration:none">Planner</a><button class="btn ghost" data-del="${esc(b.id)}" aria-label="Apagar ${esc(b.name)}">Apagar</button></li>`).join("");
+  return `${header()}<div class="grid2"><section class="card"><h2>Importar build da Maxroll</h2>
+   <label class="mut" for="impUrl">Cole o link do Planner (por exemplo https://maxroll.gg/d4/planner/6b83z10i#2)</label>
+   <div style="display:flex;gap:8px;flex-wrap:wrap"><input type="text" id="impUrl" style="flex:1;min-width:260px" placeholder="https://maxroll.gg/d4/planner/..."><button class="btn" id="impGo">Importar</button></div>
+   <p class="msg" id="impMsg" role="status"></p>
+   <h2 style="margin-top:8px">Minhas builds</h2>${rows?`<ul class="list">${rows}</ul>`:'<p class="msg">Nenhuma build ainda.</p>'}</section>
+   <aside class="card"><b>Como pegar o link</b><ol class="msg" style="padding-left:18px;margin:0;display:flex;flex-direction:column;gap:6px"><li>Abra o guia da build no site da Maxroll.</li><li>Clique em "Open in Planner" (abrir no Planner).</li><li>Copie o endereço da página e cole aqui.</li></ol>
+   <p class="msg">O programa busca a build só quando você clica em Importar ou Atualizar, e guarda uma cópia no seu PC. Ele não mexe no jogo.</p></aside></div>`;
+}
+
+function profilesSplit(b){
+  const lev=b.profiles.map((p,i)=>({p,i})).filter(o=>isLev(o.p)),end=b.profiles.map((p,i)=>({p,i})).filter(o=>!isLev(o.p));
+  return{lev:lev.length?lev:[],end:end.length?end:b.profiles.map((p,i)=>({p,i}))};
+}
+function barHtml(bar){
+  const cells=[0,1,2,3,4,5].map(i=>{const id=bar[i];return id?`<div><span class="mut" style="font-size:11px">Tecla ${i+1}</span><br><b>${esc(skillName(id))}</b></div>`:`<div class="empty"><span style="font-size:11px">Tecla ${i+1}</span><br>vazio</div>`}).join("");
+  return `<div class="bar">${cells}</div>`;
+}
+function itemRow(b,stageKey,it,showWhere){
+  const k=dk(stageKey,"item",it.slot,it.id);const d=isDone(k);
+  const ptn=itemName(it),enn=itemName(it,EN());
+  const asp=it.aspects.length&&L().u[it.id]?`<span class="en">+ ${esc(aspName(it.aspects[0]))}</span>`:"";
+  return `<li><label class="row${d?" done":""}"><input type="checkbox" data-done="${esc(k)}"${d?" checked":""}><span style="flex:1"><span class="mut" style="font-size:11px;text-transform:uppercase;letter-spacing:.05em">${esc(SLOTS[it.slot]||"")} · ${esc(it.kind)}</span><br>${dual(ptn,enn)}${asp}</span>${showWhere?`<span class="mut" style="max-width:260px;text-align:right">${esc(whereDrops(it))}</span>`:""}</label></li>`;
+}
+
+function vLev(){
+  const b=B();if(!b)return noBuild();
+  const {lev,end}=profilesSplit(b);
+  if(!lev.length)return `${header('<span class="chip on">Leveling</span>')}<div class="card empty-state"><h2>Esta build não tem versão de leveling</h2><p class="msg">O Planner dela só tem versões de endgame. Use as abas de Endgame, ou importe um Planner de leveling da Maxroll.</p><div><button class="btn" data-go="hab">Ir para o Endgame</button></div></div>`;
+  let cur=S.stage[b.id];if(cur==null||cur>=lev.length)cur=0;
+  const st=lev[cur],p=st.p,sk="L"+st.i;
+  const prev=cur>0?lev[cur-1].p:null;
+  const prevIds=new Set(prev?prev.items.map(x=>x.slot+"|"+x.id):[]);
+  const items=p.items.filter(x=>!prevIds.has(x.slot+"|"+x.id));
+  const barKey=dk(sk,"bar");
+  const tasks=items.map(it=>dk(sk,"item",it.slot,it.id)).concat([barKey]);
+  const nd=tasks.filter(isDone).length;
+  const tl=lev.map((o,j)=>{const keys=o.p.items.map(it=>dk("L"+o.i,"item",it.slot,it.id)).concat([dk("L"+o.i,"bar")]);const all=keys.length&&keys.every(isDone);
+    return `<li><button data-stage="${j}"${j===cur?' aria-current="step"':""}><span class="dot${j===cur?" now":all?" done":""}" aria-hidden="true"></span><span><b>${esc(o.p.name)}</b><span class="en">${o.p.level?"até o nível "+o.p.level:"etapa "+(j+1)}</span></span></button></li>`}).join("");
+  const steps=p.paragon.steps;
+  const par=steps.length?steps[Math.min(p.paragon.position,steps.length-1)].boards.map(bd=>`<li class="row"><span>${dual(boardName(bd.id),boardName(bd.id,EN()))}${bd.glyph?`<span class="en">Glifo: ${esc(glyphName(bd.glyph))}</span>`:""}</span></li>`).join(""):"";
+  return `${header('<span class="chip on">Leveling</span>')}
+  <div style="display:grid;grid-template-columns:260px minmax(0,1fr);gap:16px" class="levgrid">
+   <section class="card"><b>Etapas da build</b><ol class="tl">${tl}</ol><div style="flex:1"></div>${end.length?`<button class="btn ghost" data-go="hab">Cheguei no endgame</button>`:""}</section>
+   <section class="card"><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><h2>${esc(p.name)}</h2><span class="chip">${nd} de ${tasks.length} feitos</span></div>
+    <div><div class="sec" style="margin-bottom:8px">Barra de habilidades</div>${barHtml(p.bar)}
+     <label class="row" style="margin-top:8px"><input type="checkbox" data-done="${esc(barKey)}"${isDone(barKey)?" checked":""}><span>Montei a barra desta etapa</span></label></div>
+    <div class="grid3" style="grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)">
+     <div><div class="sec" style="margin-bottom:8px">${prev?"Itens novos nesta etapa":"Itens desta etapa"}</div>${items.length?`<ul class="list">${items.map(it=>itemRow(b,sk,it,false)).join("")}</ul>`:'<p class="msg">Nenhum item novo: continue com os da etapa anterior.</p>'}</div>
+     <div><div class="sec" style="margin-bottom:8px">Onde conseguir</div><ul class="list">${items.slice(0,6).map(it=>`<li class="row"><span><b>${esc(itemName(it))}</b><span class="en">${esc(whereDrops(it))}</span></span></li>`).join("")||'<li class="msg">—</li>'}</ul>
+     ${par?`<div class="sec" style="margin:12px 0 8px">Paragon</div><ul class="list">${par}</ul>`:""}</div>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">${cur<lev.length-1?`<button class="btn" data-stage="${cur+1}">Ir para a próxima etapa</button>`:""}<button class="btn ghost" id="copyNames">Copiar nomes desta etapa</button></div>
+   </section></div>`;
+}
+
+function endSel(b){
+  const {end}=profilesSplit(b);let v=S.endv[b.id];if(v==null||!end.find(o=>o.i===v))v=end[0].i;
+  const sel=`<label class="mut" style="display:flex;align-items:center;gap:8px">Versão <select id="endSel">${end.map(o=>`<option value="${o.i}"${o.i===v?" selected":""}>${esc(o.p.name)}</option>`).join("")}</select></label>`;
+  return{p:b.profiles[v],i:v,sel};
+}
+function vHab(){
+  const b=B();if(!b)return noBuild();const e=endSel(b);
+  return `${header(e.sel)}<div class="grid2"><section class="card"><h2>Barra de habilidades · ${esc(e.p.name)}</h2>${barHtml(e.p.bar)}
+   <p class="msg">A Maxroll guarda os pontos da árvore com uma numeração própria do Planner, que ainda não consigo ler. Por enquanto o programa mostra a barra; para ver os pontos exatos, abra o Planner.</p>
+   <div><a class="btn ghost" href="${esc(b.url)}" target="_blank" rel="noopener" style="text-decoration:none;display:inline-block">Abrir no Planner da Maxroll</a></div></section>
+   <aside class="card"><b>Habilidades da build</b><ul class="list">${e.p.bar.filter(Boolean).map((id,j)=>{const k=dk("E"+e.i,"skill",id);return `<li><label class="row${isDone(k)?" done":""}"><input type="checkbox" data-done="${esc(k)}"${isDone(k)?" checked":""}><span>${esc(skillName(id))}</span></label></li>`}).join("")}</ul></aside></div>`;
+}
+function vPar(){
+  const b=B();if(!b)return noBuild();const e=endSel(b);const steps=e.p.paragon.steps;
+  if(!steps.length)return `${header(e.sel)}<div class="card empty-state"><h2>Esta versão não tem Paragon no Planner</h2></div>`;
+  let s=S.pstep[b.id+"|"+e.i];if(s==null||s>=steps.length)s=Math.min(e.p.paragon.position,steps.length-1);
+  const st=steps[s];
+  const tabs=steps.map((x,j)=>`<button class="btn${j===s?"":" ghost"}" data-pstep="${j}">${esc(x.name)}</button>`).join("");
+  const rows=st.boards.map((bd,j)=>{const k=dk("E"+e.i,"par",s,j,bd.id);return `<tr><td><input type="checkbox" aria-label="Feito" data-done="${esc(k)}"${isDone(k)?" checked":""}></td><td>${j+1}</td><td>${dual(boardName(bd.id),boardName(bd.id,EN()))}</td><td>${bd.glyph?dual(glyphName(bd.glyph),glyphName(bd.glyph,EN())):"—"}</td><td>${bd.glyphLevel||"—"}</td><td>${bd.n}</td></tr>`}).join("");
+  return `${header(e.sel)}<section class="card"><h2>Paragon · ${esc(e.p.name)}</h2><div class="tabs" role="tablist">${tabs}</div>
+  <div style="overflow:auto"><table><thead><tr><th><span class="sr">Feito</span></th><th>Ordem</th><th>Tabuleiro</th><th>Glifo</th><th>Nível do glifo</th><th>Pontos no tabuleiro</th></tr></thead><tbody>${rows}</tbody></table></div>
+  <p class="msg">Siga os tabuleiros na ordem. O desenho de cada tabuleiro com os pontos exatos fica no Planner.</p></section>`;
+}
+function vItens(){
+  const b=B();if(!b)return noBuild();const e=endSel(b);const sk="E"+e.i;
+  const its=e.p.items;const have=its.filter(it=>isDone(dk(sk,"item",it.slot,it.id))).length;
+  const rows=its.filter(it=>!(S.hideHave&&isDone(dk(sk,"item",it.slot,it.id)))).map(it=>{
+    const k=dk(sk,"item",it.slot,it.id);
+    const ex=it.explicits.map(a=>affixTxt(a)).filter(Boolean);const tp=it.tempered.map(a=>affixTxt(a)).filter(Boolean);
+    const asp=it.aspects.length&&L().u[it.id]?`<span class="en">+ ${esc(aspName(it.aspects[0]))}</span>`:"";
+    const soc=it.sockets.length?`<span class="en">Engastes: ${esc(it.sockets.map(x=>runeName(x)).join(", "))}</span>`:"";
+    const det=ex.length||tp.length?`<details><summary class="mut" style="cursor:pointer">Afixos (${ex.length+tp.length})</summary><ul class="msg" style="padding-left:18px;margin:4px 0">${ex.map(t=>`<li>${esc(t)}</li>`).join("")}${tp.map(t=>`<li>Têmpera: ${esc(t)}</li>`).join("")}</ul></details>`:"";
+    return `<tr><td><input type="checkbox" aria-label="Já tenho" data-done="${esc(k)}"${isDone(k)?" checked":""}></td><td class="mut">${esc(SLOTS[it.slot]||"")}</td><td>${dual(itemName(it),itemName(it,EN()))}${asp}${soc}${det}</td><td><span class="tag">${esc(it.kind)}</span></td><td class="mut">${esc(whereDrops(it))}</td></tr>`}).join("");
+  const miss=its.filter(it=>!isDone(dk(sk,"item",it.slot,it.id)));
+  return `${header(e.sel)}<div class="grid2"><section class="card"><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><h2>Itens e onde caem</h2><span class="mut">${have} de ${its.length} que você já tem</span><div style="flex:1"></div><label class="mut" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="hideHave"${S.hideHave?" checked":""}>Esconder o que já tenho</label></div>
+   <div style="overflow:auto"><table><thead><tr><th><span class="sr">Já tenho</span></th><th>Espaço</th><th>Item (no seu idioma)</th><th>Tipo</th><th>Onde cai</th></tr></thead><tbody>${rows}</tbody></table></div>
+   <div><button class="btn ghost" id="copyNames">Copiar nomes para buscar no jogo</button></div></section>
+   <aside class="card"><b>O que farmar primeiro</b>${farmSuggest(miss)}</aside></div>`;
+}
+function farmSuggest(miss){
+  const c={u:miss.filter(i=>i.kind==="Único").length,m:miss.filter(i=>i.kind==="Mítico").length,a:miss.filter(i=>i.kind!=="Único"&&i.kind!=="Mítico"&&i.aspects.length).length,r:miss.filter(i=>i.kind==="Palavra de runa").length};
+  const out=[];
+  if(c.a)out.push(["Masmorras do Codex",c.a+" aspecto(s)","Cada aspecto fica no Codex de Poder depois que você completa a masmorra dele uma vez."]);
+  if(c.u)out.push(["Chefes do Ladder",c.u+" único(s)","Os únicos caem dos chefes que têm o item na lista deles. Use as chaves de covil."]);
+  if(c.m)out.push(["Chefes de topo",c.m+" mítico(s)","Míticos têm chance nos chefes mais fortes e em Belial."]);
+  if(c.r)out.push(["Runas",c.r+" palavra(s) de runa","Junte as runas nas atividades de endgame."]);
+  if(!out.length)return '<p class="msg">Você já tem todos os itens desta versão. Agora é melhorar os afixos, a têmpera e o masterwork.</p>';
+  return out.map(([t,tag,d])=>`<div class="row" style="flex-direction:column;gap:4px"><div style="display:flex;width:100%;align-items:center;gap:8px"><b>${esc(t)}</b><span class="tag" style="margin-left:auto">${esc(tag)}</span></div><span class="mut">${esc(d)}</span></div>`).join("");
+}
+const FARM=[
+ ["Helltide (Maré Infernal)","Materiais, ouro e baús com lendários. Bom para começar o endgame e juntar recursos de crafting."],
+ ["Masmorras do Codex","Para liberar os aspectos da build. Cada masmorra só precisa ser feita uma vez."],
+ ["Chefes do Ladder (covis)","Para os únicos da build. Cada chefe tem a sua lista de drops; use as chaves de covil."],
+ ["Fosso (The Pit)","Para subir o nível dos glifos do Paragon e conseguir materiais de masterwork."],
+ ["Hordas Infernais","Muitos itens e materiais de uma vez quando a build já aguenta ondas grandes."]];
+function vFarm(){
+  const b=B();
+  const sug=b?(()=>{const e=endSel(b);const sk="E"+e.i;return farmSuggest(e.p.items.filter(it=>!isDone(dk(sk,"item",it.slot,it.id))))})():'<p class="msg">Importe uma build para ver o que falta para ela.</p>';
+  return `${header(b?endSel(b).sel:"")}<div class="grid2"><section class="card"><h2>Opções de farm</h2><ul class="list">${FARM.map(([t,d])=>`<li class="row" style="flex-direction:column;gap:4px"><b>${esc(t)}</b><span class="mut">${esc(d)}</span></li>`).join("")}</ul>
+   <p class="msg">A lista de drops de cada chefe muda a cada temporada. Ela vai entrar no app e ser atualizada sozinha, como os preços do Rush PoE 1.</p></section>
+   <aside class="card"><b>Para a sua build agora</b>${sug}</aside></div>`;
+}
+function vCfg(){
+  return `${header()}<section class="card" style="max-width:720px"><h2>Ajustes</h2>
+  <p class="msg">Idioma do jogo: escolha no topo da tela. Os nomes de itens, aspectos, únicos, runas, tabuleiros e glifos aparecem no idioma escolhido, com o nome em inglês embaixo.</p>
+  <p class="msg">Os nomes oficiais vêm dos dados do jogo publicados pelo projeto Diablo4Companion (licença MIT), em 14 idiomas.</p>
+  <p class="msg">Os nomes das habilidades ainda aparecem em inglês.</p>
+  <div><button class="btn ghost" id="wipe">Apagar progresso marcado</button></div></section>`;
+}
+
+/* ================= Render ================= */
+const VIEWS={builds:vBuilds,lev:vLev,hab:vHab,par:vPar,itens:vItens,farm:vFarm,cfg:vCfg};
+async function render(){
+  try{await Promise.all([loadLang(S.lang),loadLang("enUS")])}catch(e){}
+  document.querySelectorAll("nav button[data-v]").forEach(x=>{if(x.dataset.v===S.view)x.setAttribute("aria-current","page");else x.removeAttribute("aria-current")});
+  $("#main").innerHTML=(VIEWS[S.view]||vBuilds)();
+}
+function namesOfCurrent(){
+  const b=B();if(!b)return"";
+  let its=[];
+  if(S.view==="lev"){const {lev}=profilesSplit(b);let cur=S.stage[b.id]||0;if(lev[cur])its=lev[cur].p.items}
+  else{its=endSel(b).p.items}
+  return its.map(it=>`${SLOTS[it.slot]||""}: ${itemName(it)}${it.aspects.length&&L().u[it.id]?" + "+aspName(it.aspects[0]):""}`).join("\n");
+}
+document.addEventListener("click",async ev=>{
+  const t=ev.target.closest("button");if(!t)return;
+  if(t.dataset.v){S.view=t.dataset.v;save();render();return}
+  if(t.dataset.go){S.view=t.dataset.go;save();render();return}
+  if(t.dataset.stage!=null){const b=B();S.stage[b.id]=+t.dataset.stage;save();render();return}
+  if(t.dataset.pstep!=null){const b=B();const e=endSel(b);S.pstep[b.id+"|"+e.i]=+t.dataset.pstep;save();render();return}
+  if(t.dataset.use){S.active=t.dataset.use;save();render();return}
+  if(t.dataset.del){if(!confirm("Apagar esta build do programa?"))return;S.builds=S.builds.filter(b=>b.id!==t.dataset.del);if(S.active===t.dataset.del)S.active=S.builds[0]?S.builds[0].id:null;save();render();return}
+  if(t.dataset.upd){const b=S.builds.find(x=>x.id===t.dataset.upd);try{const raw=await fetchMaxroll(b.id);const nb=normaliseMaxroll(raw,b.url);S.builds=S.builds.map(x=>x.id===b.id?nb:x);save();render()}catch(e){alert("Não consegui atualizar: "+e.message)}return}
+  if(t.id==="impGo"){
+    const msg=$("#impMsg");const p=parseMaxrollUrl($("#impUrl").value);
+    if(!p){msg.textContent="Esse link não parece ser de um Planner da Maxroll.";msg.className="msg err";return}
+    msg.textContent="Buscando a build...";msg.className="msg";t.disabled=true;
+    try{const raw=await fetchMaxroll(p.id);const b=normaliseMaxroll(raw,"https://maxroll.gg/d4/planner/"+p.id);
+      if(!b.profiles.length)throw new Error("o Planner veio sem versões");
+      b.id=p.id;S.builds=S.builds.filter(x=>x.id!==b.id).concat([b]);S.active=b.id;
+      if(p.profile!=null&&b.profiles[p.profile-1]&&!isLev(b.profiles[p.profile-1]))S.endv[b.id]=p.profile-1;
+      save();S.view=profilesSplit(b).lev.length?"lev":"itens";save();render();
+    }catch(e){msg.textContent="Não consegui importar: "+e.message+". Confira o link e a internet.";msg.className="msg err";t.disabled=false}
+    return}
+  if(t.id==="copyNames"){const txt=namesOfCurrent();try{await navigator.clipboard.writeText(txt);t.textContent="Nomes copiados"}catch(e){prompt("Copie os nomes:",txt)}return}
+  if(t.id==="wipe"){if(confirm("Apagar todas as marcações de progresso?")){S.done={};save();render()}return}
+});
+document.addEventListener("change",ev=>{
+  const t=ev.target;
+  if(t.id==="langSel"){S.lang=t.value;save();render();return}
+  if(t.id==="endSel"){const b=B();S.endv[b.id]=+t.value;save();render();return}
+  if(t.id==="hideHave"){S.hideHave=t.checked;save();render();return}
+  if(t.dataset&&t.dataset.done){toggleDone(t.dataset.done,t.checked);render();return}
+});
+document.addEventListener("keydown",ev=>{if(ev.key==="Enter"&&ev.target.id==="impUrl"){const b=$("#impGo");if(b)b.click()}});
+
+/* ================= Atualização pelo GitHub ================= */
+const PAGE_VER=(document.querySelector('meta[name="rush-d4-version"]')||{}).content||"";
+function showVer(){const exe=window.d4App&&window.d4App.appVersion?window.d4App.appVersion():"";$("#ver").textContent="v"+PAGE_VER+(exe&&exe!==PAGE_VER?" (programa "+exe+")":"")+" · por Astaroth213"}
+function banner(html,cls){$("#banner").innerHTML=html?`<div class="banner ${cls||""}">${html}</div>`:""}
+function onUpdate(r){
+  if(!r)return;
+  if(r.ok===false){banner(`Não consegui procurar atualização: ${esc(r.erro)}. Confira a internet e tente de novo.`,"err");return}
+  const parts=[];
+  if(r.nova){parts.push(`<b>Versão ${esc(r.version)} baixada.</b> ${r.pagina?"":"Dados do jogo atualizados."}`);if(r.notas&&r.notas.length)parts.push(`<span>${r.notas.map(esc).join(" · ")}</span>`);parts.push(`<button class="btn" id="updReload" style="margin-left:auto">Recarregar agora</button>`)}
+  if(r.precisaExe)parts.push(`<span>Esta atualização precisa da versão nova do programa.</span><button class="btn ghost" id="updExe">Baixar o programa novo</button>`);
+  if(parts.length)banner(parts.join(" "),r.nova?"":"warn");
+  else banner(`Você já está na versão mais nova (${esc(r.atual||PAGE_VER)}).`,"");
+}
+if(window.d4App&&window.d4App.onUpdated)window.d4App.onUpdated(onUpdate);
+document.addEventListener("click",async ev=>{
+  const t=ev.target.closest("button");if(!t)return;
+  if(t.id==="updBtn"){
+    if(!window.d4App||!window.d4App.checkUpdate){banner("A atualização automática funciona no programa (Rush D4.exe), não no navegador.","warn");return}
+    t.disabled=true;const old=t.textContent;t.textContent="Procurando...";
+    try{onUpdate(await window.d4App.checkUpdate())}finally{t.disabled=false;t.textContent=old}
+    return}
+  if(t.id==="updReload"){window.d4App.reload();return}
+  if(t.id==="updExe"){window.d4App.openReleases();return}
+});
+showVer();
+render();
+</script>
+</body>
+</html>
