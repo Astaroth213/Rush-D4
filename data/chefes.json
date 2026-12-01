@@ -1,0 +1,755 @@
+{
+ "temporada": 15,
+ "nome": "Hell's Legacy",
+ "atualizado": "2026-11-30",
+ "patch": "3.2.4",
+ "regras": [
+  "Chefes de covil abrem a partir do Tormento 1. A luta é livre; a chave abre o baú (Hoard) depois.",
+  "Belial deixa escolher a lista de outro chefe e tem chance bem maior de item mítico.",
+  "O troféu de cada chefe pode ser transmutado no Cubo Horádrico em itens do baú daquele chefe."
+ ],
+ "chaves": {
+  "covil": {
+   "pt": "Chave de Covil",
+   "en": "Lair Key",
+   "como": "Cai em Planos de Guerra, Helltide, Chefes Mundiais, eventos de Legião e no baú da Árvore dos Sussurros. Na Temporada 15 a rota mais rápida é a Helltide.",
+   "uso": "Abre o baú (Hoard) dos chefes Iniciantes depois da luta. A luta em si é livre."
+  },
+  "maior": {
+   "pt": "Chave de Covil Maior",
+   "en": "Greater Lair Key",
+   "como": "Cai dos baús dos chefes Iniciantes (Varshan, Grigoire, Fera no Gelo, Lorde Zir, Urivar). Ou seja: farme os Iniciantes com Chaves de Covil e junte as Maiores.",
+   "uso": "Abre o baú dos chefes Maiores (Duriel, Andariel, Arauto do Ódio, Carniceiro)."
+  },
+  "superior": {
+   "pt": "Chave de Covil Superior",
+   "en": "Superior Lair Key",
+   "como": "Depois de matar um chefe de covil, às vezes aparece uma emboscada de Belial. Derrotar essa emboscada deixa cair a Chave Superior (e mais uma rodada de loot do chefe). Antes da Temporada 14 era a Casca do Traidor (Betrayer's Husk); alguns guias ainda falam em 2 Cascas.",
+   "uso": "Abre o baú de Belial."
+  },
+  "escalada": {
+   "pt": "Sigilo de Escalada",
+   "en": "Escalation Sigil",
+   "como": "Use numa Masmorra Pesadelo em Escalada e siga a sequência de masmorras até o Covil de Astaroth. Confira no jogo de onde vêm os Sigilos de Escalada nesta temporada.",
+   "uso": "Entrada da Masmorra Pesadelo em Escalada (Planos de Guerra: Recurring Nightmare)."
+  },
+  "hordas": {
+   "pt": "Bússola das Hordas Infernais",
+   "en": "Infernal Hordes Compass",
+   "como": "Entre nas Hordas Infernais com a Bússola e junte 666 Éter Ardente (Burning Aether) na mesma corrida para enfrentar Bartuc.",
+   "uso": "Entrada das Hordas Infernais."
+  },
+  "temporada": {
+   "pt": "Missão da temporada",
+   "en": "Seasonal questline",
+   "como": "Faça a missão da Temporada 15 (com Deckard Cain) para liberar Baal, Mefisto e Diablo nos Pesadelos Despertos. As versões Capstone ficam no Tormento 10 ou mais.",
+   "uso": "Libera os Pesadelos Despertos dos Males Supremos."
+  }
+ },
+ "chefes": [
+  {
+   "id": "varshan",
+   "pt": "Eco de Varshan",
+   "en": "Echo of Varshan",
+   "nivel": "Iniciante",
+   "local": "Toca Maligna · Árvore dos Sussurros (Malignant Burrow)",
+   "chave": "covil",
+   "trofeu": "Malignant Heart",
+   "itens": {
+    "Barbarian": [
+     "Boots_Unique_Barb_100_x2",
+     "2HMace_Unique_Barb_100_x2",
+     "S12_BSK_1HSword_Unique_Generic_001"
+    ],
+    "Druid": [
+     "Helm_Unique_Druid_101_x2",
+     "2HStaff_Unique_Druid_001",
+     "S12_BSK_1HSword_Unique_Generic_001",
+     "Totem_Unique_Druid_101_x1"
+    ],
+    "Necromancer": [
+     "Gloves_Unique_Necro_103",
+     "S12_BSK_1HSword_Unique_Generic_001",
+     "Gloves_Unique_Necro_102"
+    ],
+    "Paladin": [
+     "Ring_Unique_Paladin_002",
+     "S12_BSK_1HSword_Unique_Generic_001",
+     "Ring_Unique_Paladin_003"
+    ],
+    "Rogue": [
+     "Pants_Unique_Rogue_100",
+     "2HBow_Unique_Rogue_100",
+     "x1_Ring_Unique_Rogue_128",
+     "S12_BSK_1HSword_Unique_Generic_001"
+    ],
+    "Sorcerer": [
+     "Gloves_Unique_Sorc_102_x2",
+     "1HFocus_Unique_Sorc_103_x2",
+     "Chest_Unique_Sorc_100_x2",
+     "S12_BSK_1HSword_Unique_Generic_001"
+    ],
+    "Spiritborn": [
+     "Pants_Unique_Spiritborn_100",
+     "Ring_Unique_Spiritborn_001_x1"
+    ],
+    "Warlock": [
+     "Chest_Unique_Warlock_002",
+     "Ring_Unique_Warlock_004",
+     "S12_BSK_1HSword_Unique_Generic_001",
+     "Gloves_Unique_Warlock_003"
+    ]
+   }
+  },
+  {
+   "id": "grigoire",
+   "pt": "Grigoire, o Santo Galvânico",
+   "en": "Grigoire, The Galvanic Saint",
+   "nivel": "Iniciante",
+   "local": "Salão do Penitente · Estepes Secas (Hall of the Penitent)",
+   "chave": "covil",
+   "trofeu": "Living Steel",
+   "itens": {
+    "Barbarian": [
+     "Gloves_Unique_Barb_001",
+     "Gloves_Unique_Barb_102_x2",
+     "Gloves_Unique_Generic_004"
+    ],
+    "Druid": [
+     "Ring_Unique_Druid_003",
+     "Gloves_Unique_Generic_004",
+     "S05_BSK_Druid_001",
+     "Helm_Unique_Druid_100_x2"
+    ],
+    "Necromancer": [
+     "Gloves_Unique_Necro_104",
+     "Gloves_Unique_Generic_004",
+     "S05_BSK_Necro_002"
+    ],
+    "Paladin": [
+     "1HShield_Unique_Paladin_002",
+     "Gloves_Unique_Generic_004",
+     "1HFlail_Unique_Paladin_004"
+    ],
+    "Rogue": [
+     "Boots_Unique_Rogue_001_x2",
+     "Gloves_Unique_Generic_004",
+     "1HDagger_Unique_Rogue_004_x2"
+    ],
+    "Sorcerer": [
+     "Gloves_Unique_Generic_004",
+     "1HFocus_Unique_Sorc_100",
+     "1HWand_Unique_Sorc_101",
+     "Helm_Unique_Sorc_102_x2"
+    ],
+    "Spiritborn": [
+     "Gloves_Unique_Generic_004",
+     "Ring_Unique_Spiritborn_004_x1",
+     "Quarterstaff_Unique_Spiritborn_001"
+    ],
+    "Warlock": [
+     "Helm_Unique_Warlock_003",
+     "Gloves_Unique_Warlock_004",
+     "Gloves_Unique_Generic_004",
+     "Amulet_Unique_Warlock_001",
+     "Ring_Unique_Warlock_002"
+    ]
+   }
+  },
+  {
+   "id": "fera",
+   "pt": "A Fera no Gelo",
+   "en": "The Beast in the Ice",
+   "nivel": "Iniciante",
+   "local": "Fenda Glacial · Picos Partidos (Glacial Fissure)",
+   "chave": "covil",
+   "trofeu": "Distilled Fear",
+   "itens": {
+    "Barbarian": [
+     "Ring_Unique_Barb_101",
+     "Ring_Unique_Generic_105_x2",
+     "Chest_Unique_Barb_102_x2"
+    ],
+    "Druid": [
+     "Ring_Unique_Druid_04_x2",
+     "Ring_Unique_Druid_100",
+     "Amulet_Unique_Druid_101",
+     "Ring_Unique_Generic_105_x2"
+    ],
+    "Necromancer": [
+     "Helm_Unique_Necro_100",
+     "Gloves_Unique_Necro_100",
+     "Ring_Unique_Generic_105_x2"
+    ],
+    "Paladin": [
+     "1HFlail_Unique_Paladin_003",
+     "Amulet_Unique_Paladin_002",
+     "Ring_Unique_Generic_105_x2"
+    ],
+    "Rogue": [
+     "2HCrossbow_Unique_Rogue_100",
+     "Ring_Unique_Rogue_102",
+     "Ring_Unique_Generic_105_x2"
+    ],
+    "Sorcerer": [
+     "Boots_Unique_Sorc_101_x2",
+     "Ring_Unique_Generic_105_x2",
+     "Helm_Unique_Sorc_100",
+     "S05_BSK_2HStaff_Unique_Sorcerer_001"
+    ],
+    "Spiritborn": [
+     "Pants_Unique_Spiritborn_015_x1",
+     "Boots_Unique_Spiritborn_008_x1",
+     "Ring_Unique_Generic_105_x2"
+    ],
+    "Warlock": [
+     "Boots_Unique_Warlock_002",
+     "Pants_Unique_Warlock_001",
+     "Ring_Unique_Generic_105_x2",
+     "Ring_Unique_Warlock_007"
+    ]
+   }
+  },
+  {
+   "id": "zir",
+   "pt": "Lorde Zir",
+   "en": "Lord Zir",
+   "nivel": "Iniciante",
+   "local": "O Caminho Escurecido · Picos Partidos (The Darkened Way)",
+   "chave": "covil",
+   "trofeu": "Exquisite Blood",
+   "itens": {
+    "Barbarian": [
+     "2HSword_Unique_Barb_002_x2",
+     "Gloves_Unique_Barb_100",
+     "Ring_Unique_Generic_102"
+    ],
+    "Druid": [
+     "Helm_Unique_Druid_102",
+     "?Unsung Ascetic's Wraps",
+     "S12_1HAxe_Unique_Druid_100",
+     "Ring_Unique_Generic_102"
+    ],
+    "Necromancer": [
+     "Gloves_Unique_Necro_101",
+     "S12_2HSword_Unique_Necro_100",
+     "Ring_Unique_Generic_102"
+    ],
+    "Paladin": [
+     "Amulet_Unique_Paladin_003",
+     "Helm_Unique_Paladin_002"
+    ],
+    "Rogue": [
+     "Chest_Unique_Rogue_101",
+     "2HBow_Unique_Rogue_001",
+     "S12_BSK_1HDagger_Unique_Rogue_001",
+     "Ring_Unique_Generic_102"
+    ],
+    "Sorcerer": [
+     "1HDagger_Unique_Sorc_100_x2",
+     "Gloves_Unique_Sorc_103_x2",
+     "2HStaff_Unique_Sorc_100",
+     "Ring_Unique_Generic_102"
+    ],
+    "Spiritborn": [
+     "Ring_Unique_Spiritborn_005_x1",
+     "Ring_Unique_Spiritborn_002_x1",
+     "Ring_Unique_Generic_102"
+    ],
+    "Warlock": [
+     "2HAxe_Unique_Warlock_001",
+     "1HSword_Unique_Warlock_001",
+     "Chest_Unique_Warlock_001",
+     "Ring_Unique_Generic_102"
+    ]
+   }
+  },
+  {
+   "id": "urivar",
+   "pt": "Urivar",
+   "en": "Urivar",
+   "nivel": "Iniciante",
+   "local": "Campos do Julgamento · Nahantu (Fields of Judgement)",
+   "chave": "covil",
+   "trofeu": "Judicator's Mask",
+   "itens": {
+    "Barbarian": [
+     "Chest_Unique_Barb_101",
+     "Amulet_Unique_Barb_101",
+     "Boots_Unique_Generic_003"
+    ],
+    "Druid": [
+     "Gloves_Unique_Druid_01_x2",
+     "Amulet_Unique_Druid_100",
+     "Pants_Unique_Druid_002",
+     "Boots_Unique_Generic_003"
+    ],
+    "Necromancer": [
+     "1HFocus_Unique_Necro_100",
+     "Amulet_Unique_Necro_102",
+     "Boots_Unique_Generic_003"
+    ],
+    "Paladin": [
+     "1HShield_Unique_Paladin_005",
+     "1HMace_Unique_Paladin_001",
+     "Boots_Unique_Generic_003"
+    ],
+    "Rogue": [
+     "2HBow_Unique_Rogue_002_x2",
+     "2HBow_Unique_Rogue_006",
+     "Ring_Unique_Rogue_100",
+     "Boots_Unique_Generic_003"
+    ],
+    "Sorcerer": [
+     "1HWand_Unique_Sorc_100",
+     "Pants_Unique_Sorc_100",
+     "Ring_Unique_Sorc_103_x2",
+     "Boots_Unique_Generic_003"
+    ],
+    "Spiritborn": [
+     "Ring_Unique_Spiritborn_003_x1",
+     "Amulet_Unique_Spiritborn_100",
+     "Boots_Unique_Generic_003"
+    ],
+    "Warlock": [
+     "Helm_Unique_Warlock_002",
+     "1HFocus_Unique_Warlock_001",
+     "1HSword_Unique_Warlock_002",
+     "Boots_Unique_Generic_003"
+    ]
+   }
+  },
+  {
+   "id": "duriel",
+   "pt": "Eco de Duriel",
+   "en": "Echo of Duriel",
+   "nivel": "Maior",
+   "local": "Fenda Escancarada · Kehjistan (Gaping Crevasse)",
+   "chave": "maior",
+   "trofeu": "Shard of Agony",
+   "itens": {
+    "Barbarian": [
+     "Amulet_Unique_Barb_103_x2",
+     "Chest_Unique_Barb_100",
+     "Chest_Unique_Generic_100",
+     "S12_1HSword_Unique_Barb_103"
+    ],
+    "Druid": [
+     "Ring_Unique_Druid_03_x2",
+     "Boots_Unique_Druid_01_x2",
+     "Ring_Unique_Druid_05_x2",
+     "Chest_Unique_Generic_100"
+    ],
+    "Necromancer": [
+     "Chest_Unique_Necro_100",
+     "Boots_Unique_Necro_101",
+     "Chest_Unique_Generic_100",
+     "Helm_Unique_Necro_101"
+    ],
+    "Paladin": [
+     "Chest_Unique_Generic_100",
+     "S12_1HSword_Unique_Paladin_001",
+     "1HShield_Unique_Paladin_003"
+    ],
+    "Rogue": [
+     "Gloves_Unique_Rogue_102",
+     "S12_1HDagger_Unique_Rogue_001",
+     "Chest_Unique_Generic_100",
+     "Gloves_Unique_Rogue_002_x2"
+    ],
+    "Sorcerer": [
+     "Ring_Unique_Sorc_100",
+     "Ring_Unique_Sorc_102",
+     "Chest_Unique_Generic_100",
+     "2HStaff_Unique_Sorc_002"
+    ],
+    "Spiritborn": [
+     "Chest_Unique_Generic_100",
+     "Amulet_Unique_Spiritborn_103",
+     "Glaive_Unique_Spiritborn_010_x1"
+    ],
+    "Warlock": [
+     "Gloves_Unique_Warlock_001",
+     "Pants_Unique_Warlock_004",
+     "Chest_Unique_Generic_100",
+     "Helm_Unique_Warlock_004",
+     "1HFlail_Unique_Warlock_001"
+    ]
+   }
+  },
+  {
+   "id": "andariel",
+   "pt": "Eco de Andariel",
+   "en": "Echo of Andariel",
+   "nivel": "Maior",
+   "local": "Salão do Enforcado · Kehjistan (Hanged Man's Hall)",
+   "chave": "maior",
+   "trofeu": "Pincushioned Doll",
+   "itens": {
+    "Barbarian": [
+     "2HAxe_Unique_Barb_001_x2",
+     "Amulet_Unique_Barb_102_x2",
+     "Helm_Unique_Generic_003",
+     "2HMace_Unique_Barb_001"
+    ],
+    "Druid": [
+     "Helm_Unique_Generic_003",
+     "Ring_Unique_Druid_02_x2",
+     "Chest_Unique_Druid_003",
+     "Pants_Unique_Druid_001"
+    ],
+    "Necromancer": [
+     "Amulet_Unique_Necro_101",
+     "Helm_Unique_Generic_003",
+     "Pants_Unique_Necro_101",
+     "1HShield_Unique_Necro_100"
+    ],
+    "Paladin": [
+     "Ring_Unique_Paladin_001",
+     "Gloves_Unique_Paladin_003",
+     "Helm_Unique_Generic_003"
+    ],
+    "Rogue": [
+     "Boots_Unique_Rogue_101",
+     "Boots_Unique_Rogue_100",
+     "Helm_Unique_Rogue_002",
+     "Helm_Unique_Generic_003"
+    ],
+    "Sorcerer": [
+     "Ring_Unique_Sorc_104_x2",
+     "Amulet_Unique_Sorc_100",
+     "Helm_Unique_Generic_003",
+     "1HMace_Unique_Sorc_100"
+    ],
+    "Spiritborn": [
+     "Gloves_Unique_Spiritborn_007_x1",
+     "Helm_Unique_Generic_003",
+     "Chest_Unique_Spiritborn_013_x1"
+    ],
+    "Warlock": [
+     "2HSword_Unique_Warlock_001",
+     "Helm_Unique_Generic_003",
+     "Amulet_Unique_Warlock_003",
+     "2HMace_Unique_Warlock_001"
+    ]
+   }
+  },
+  {
+   "id": "arauto",
+   "pt": "Arauto do Ódio",
+   "en": "Harbinger of Hatred",
+   "nivel": "Maior",
+   "local": "Covil do Arauto · Nahantu (Harbinger's Den)",
+   "chave": "maior",
+   "trofeu": "Abhorrent Heart",
+   "itens": {
+    "Barbarian": [
+     "Gloves_Unique_Barb_101",
+     "Amulet_Unique_Barb_104_x2",
+     "Pants_Unique_Generic_100",
+     "Helm_Unique_Barb_101_x1"
+    ],
+    "Druid": [
+     "1HMace_Unique_Druid_001",
+     "1HTotem_Unique_Druid_01_x2",
+     "Ring_Unique_Druid_07_x2",
+     "Pants_Unique_Generic_100"
+    ],
+    "Necromancer": [
+     "Boots_Unique_Necro_102",
+     "Ring_Unique_Necro_100_x2",
+     "Pants_Unique_Generic_100",
+     "1HShield_Unique_Necro_101"
+    ],
+    "Paladin": [
+     "1HShield_Unique_Paladin_001",
+     "Chest_Unique_Paladin_001",
+     "Pants_Unique_Generic_100"
+    ],
+    "Rogue": [
+     "1HDagger_Unique_Rogue_003_x2",
+     "Chest_Unique_Rogue_100",
+     "Pants_Unique_Rogue_001_x2",
+     "Pants_Unique_Generic_100"
+    ],
+    "Sorcerer": [
+     "?Flameweaver",
+     "x1_unique_sorc_143",
+     "Ring_Unique_Sorc_101",
+     "Pants_Unique_Generic_100"
+    ],
+    "Spiritborn": [
+     "Amulet_Unique_Spiritborn_102",
+     "Quarterstaff_Unique_Spiritborn_012_x1",
+     "Pants_Unique_Generic_100"
+    ],
+    "Warlock": [
+     "Helm_Unique_Warlock_005",
+     "1HMace_Unique_Warlock_001",
+     "Pants_Unique_Generic_100",
+     "Ring_Unique_Warlock_005"
+    ]
+   }
+  },
+  {
+   "id": "carniceiro",
+   "pt": "O Carniceiro",
+   "en": "The Butcher",
+   "nivel": "Maior",
+   "local": "O Assador · Gea Kul (The Broiler)",
+   "chave": "maior",
+   "trofeu": "Fresh Meat",
+   "itens": {
+    "Barbarian": [
+     "Pants_Unique_Barb_101",
+     "S12_1HSword_Unique_Barb_101",
+     "Ring_Unique_Barb_100",
+     "S12_1HAxe_Unique_Generic_001"
+    ],
+    "Druid": [
+     "Ring_Unique_Druid_06_x2",
+     "Chest_Unique_Druid_97_x2",
+     "2HMace_Unique_Druid_100_x2",
+     "S12_1HAxe_Unique_Generic_001"
+    ],
+    "Necromancer": [
+     "1HMace_Unique_Necro_100",
+     "Amulet_Unique_Necro_100_x2",
+     "S12_1HAxe_Unique_Generic_001",
+     "Chest_Unique_Necro_101_x2"
+    ],
+    "Paladin": [
+     "Boots_Unique_Paladin_001",
+     "2HSword_Unique_Paladin_002",
+     "S12_1HAxe_Unique_Generic_001"
+    ],
+    "Rogue": [
+     "Helm_Unique_Rogue_001",
+     "Gloves_Unique_Rogue_001_x2",
+     "Ring_Unique_Rogue_101"
+    ],
+    "Sorcerer": [
+     "Amulet_Unique_Sorc_103_x2",
+     "1HFocus_Unique_Sorc_102_x2",
+     "2HStaff_Unique_Sorc_101_x2"
+    ],
+    "Spiritborn": [
+     "Gloves_Unique_Spiritborn_100",
+     "Boots_Unique_Spiritborn_001"
+    ],
+    "Warlock": [
+     "Ring_Unique_Warlock_006",
+     "Ring_Unique_Warlock_001",
+     "Amulet_Unique_Warlock_002",
+     "Helm_Unique_Warlock_001",
+     "S12_1HAxe_Unique_Generic_001"
+    ]
+   }
+  },
+  {
+   "id": "astaroth",
+   "pt": "Astaroth",
+   "en": "Astaroth",
+   "nivel": "Pesadelo",
+   "local": "Masmorra Pesadelo em Escalada (Escalating Nightmare Dungeon)",
+   "chave": "escalada",
+   "trofeu": "Ash of the Charred Duke",
+   "itens": {
+    "Barbarian": [
+     "Amulet_Unique_Barb_100",
+     "S05_BSK_Helm_Unique_Generic_001",
+     "Boots_Unique_Barb_101",
+     "S05_BSK_Barbarian_002"
+    ],
+    "Druid": [
+     "S05_BSK_Helm_Unique_Generic_001",
+     "Ring_Unique_Druid_01_x2",
+     "Chest_Unique_Druid_002",
+     "Boots_Unique_Druid_100"
+    ],
+    "Necromancer": [
+     "Pants_Unique_Necro_100",
+     "2HScythe_Unique_Necro_100",
+     "S05_BSK_Helm_Unique_Generic_001",
+     "Ring_Unique_Necro_101"
+    ],
+    "Paladin": [
+     "S05_BSK_Helm_Unique_Generic_001",
+     "1HSword_Unique_Paladin_002",
+     "1HShield_Unique_Paladin_004"
+    ],
+    "Rogue": [
+     "1HDagger_Unique_Rogue_002",
+     "S05_BSK_Helm_Unique_Generic_001",
+     "Pants_Unique_Rogue_004",
+     "Gloves_Unique_Rogue_98"
+    ],
+    "Sorcerer": [
+     "S05_BSK_Helm_Unique_Generic_001",
+     "?Esu's Heirloom",
+     "Amulet_Unique_Sorc_101",
+     "Helm_Unique_Sorc_101"
+    ],
+    "Spiritborn": [
+     "S05_BSK_Helm_Unique_Generic_001",
+     "Amulet_Unique_Spiritborn_101",
+     "Ring_Unique_Spiritborn_006_x1",
+     "Quarterstaff_Unique_Spiritborn_016_x1"
+    ],
+    "Warlock": [
+     "Pants_Unique_Warlock_003",
+     "S05_BSK_Helm_Unique_Generic_001",
+     "Boots_Unique_Warlock_001",
+     "Ring_Unique_Warlock_003",
+     "1HDagger_Unique_Warlock_001"
+    ]
+   }
+  },
+  {
+   "id": "bartuc",
+   "pt": "Bartuc",
+   "en": "Bartuc, Lord of Chaos",
+   "nivel": "Hordas",
+   "local": "Hordas Infernais (Infernal Hordes)",
+   "chave": "hordas",
+   "trofeu": "Chaotic Essence",
+   "itens": {
+    "Barbarian": [
+     "Pants_Unique_Barb_100_x2",
+     "1HSword_Unique_Generic_100",
+     "Amulet_Unique_Barb_105_x2",
+     "Helm_Unique_Barb_100"
+    ],
+    "Druid": [
+     "1HSword_Unique_Generic_100",
+     "Ring_Unique_Druid_101",
+     "Boots_Unique_Druid_101",
+     "Ring_Unique_Druid_102"
+    ],
+    "Necromancer": [
+     "1HSword_Unique_Generic_100",
+     "Gloves_Unique_Necro_105",
+     "Ring_Unique_Necro_102",
+     "Helm_Unique_Necro_101_x1"
+    ],
+    "Paladin": [
+     "Pants_Unique_Paladin_002",
+     "1HSword_Unique_Generic_100",
+     "2HAxe_Unique_Paladin_001"
+    ],
+    "Rogue": [
+     "1HSword_Unique_Generic_100",
+     "Gloves_Unique_Rogue_100",
+     "1HSword_Unique_Rogue_001_x2",
+     "Amulet_Unique_Rogue_100"
+    ],
+    "Sorcerer": [
+     "Pants_Unique_Sorc_96",
+     "1HSword_Unique_Generic_100",
+     "Amulet_Unique_Sorc_102",
+     "?Raiment of the Infinite"
+    ],
+    "Spiritborn": [
+     "Helm_Unique_Spiritborn_009_x1",
+     "Helm_Unique_Spiritborn_011_x1"
+    ],
+    "Warlock": [
+     "1HSword_Unique_Generic_100",
+     "1HFocus_Unique_Warlock_002",
+     "Gloves_Unique_Warlock_002",
+     "Pants_Unique_Warlock_002",
+     "Amulet_Unique_Warlock_004"
+    ]
+   }
+  },
+  {
+   "id": "supremos",
+   "pt": "Baal · Mefisto · Diablo",
+   "en": "Prime Evils (Season 15)",
+   "nivel": "Temporada",
+   "local": "Pesadelos Despertos (Waking Nightmares) · Capstone no Tormento 10+",
+   "chave": "temporada",
+   "trofeu": "",
+   "itens": {
+    "*": [
+     "2HPolearm_Unique_Generic_003",
+     "1HFocus_Unique_Generic_001",
+     "1HSword_Unique_Generic_103",
+     "2HAxe_Unique_Generic_001",
+     "2HMace_Unique_Generic_001",
+     "Helm_Unique_Generic_005",
+     "Gloves_Unique_Generic_006",
+     "Chest_Unique_Generic_104",
+     "Ring_Unique_Generic_108"
+    ]
+   }
+  }
+ ],
+ "divergem": {
+  "Pants_Unique_Warlock_004": "fera",
+  "1HWand_Unique_Sorc_101": "fera",
+  "S05_BSK_2HStaff_Unique_Sorcerer_001": "varshan"
+ },
+ "belial": {
+  "id": "belial",
+  "pt": "Belial, Senhor das Mentiras",
+  "en": "Belial, Lord of Lies",
+  "nivel": "Exaltado",
+  "local": "Palácio do Enganador · Kehjistan (oeste do ponto de Tarsarak)",
+  "chave": "superior"
+ },
+ "geral": [
+  "1HSword_Unique_Generic_100",
+  "S12_1HDagger_Unique_Generic_001",
+  "S12_BSK_1HSword_Unique_Generic_001",
+  "S12_1HAxe_Unique_Generic_001",
+  "S12_1HAxe_Unique_Generic_003",
+  "S05_BSK_Helm_Unique_Generic_001",
+  "S05_BSK_Generic_001",
+  "Gloves_Unique_Generic_002",
+  "Boots_Unique_Generic_002",
+  "Gloves_Unique_Generic_003",
+  "Helm_Unique_Generic_003",
+  "Gloves_Unique_Generic_004",
+  "Boots_Unique_Generic_001",
+  "S05_BSK_Generic_006",
+  "Chest_Unique_Generic_100",
+  "Chest_Unique_Generic_101",
+  "Pants_Unique_Generic_101",
+  "Pants_Unique_Generic_100",
+  "Pants_Unique_Generic_102",
+  "Gloves_Unique_Generic_005",
+  "Boots_Unique_Generic_003",
+  "Amulet_Unique_Generic_101",
+  "Amulet_Unique_Generic_102",
+  "S05_BSK_Generic_009",
+  "Ring_Unique_Generic_100",
+  "Ring_Unique_Generic_105_x2",
+  "Ring_Unique_Generic_104_x2",
+  "Ring_Unique_Generic_103",
+  "Ring_Unique_Generic_102"
+ ],
+ "miticos": [
+  "S14_2HStaff_Unique_Generic_100",
+  "S12_1HSword_Unique_Generic_001",
+  "1HSword_Unique_Generic_002",
+  "Glaive_Unique_Spiritborn_014_x1",
+  "2HPolearm_Unique_Generic_001",
+  "S14_2HSword_Unique_Generic_001",
+  "Helm_Unique_Generic_001",
+  "Helm_Unique_Generic_002",
+  "Helm_Unique_Generic_004",
+  "Chest_Unique_Generic_103",
+  "Chest_Unique_Generic_127",
+  "Amulet_Unique_Generic_100",
+  "Ring_Unique_Generic_101"
+ ],
+ "fontes": [
+  "op.gg/diablo4/boss-loot-tables",
+  "aoeah.com (Season 15 boss loot table)",
+  "icy-veins.com",
+  "lfcarry.com",
+  "timesaver.gg",
+  "allthings.how"
+ ]
+}

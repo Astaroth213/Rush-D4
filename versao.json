@@ -1,13 +1,13 @@
 {
-  "version": "0.2.2",
+  "version": "0.3.0",
   "data": "2026-11-30",
-  "dados": "2026-11-30",
+  "dados": "2026-11-30-arvores",
   "notas": [
-    "Etapas de leveling sem aspecto agora sugerem o aspecto que a build usa depois, no mesmo espaço",
-    "Talismãs e selos com nome legível (ex.: \"Talismã de conjunto do Warlock, conjunto 5, peça 2\")",
-    "Atributos de cada item também no Leveling",
-    "A etapa Starter passa a mostrar os itens com aspecto como novos",
-    "Esconde \"até o nível 70\" quando todas as etapas têm o mesmo nível"
+    "Árvore de habilidades desenhada como no jogo, com os pontos da build acesos, zoom, arrastar e a descrição ao passar o mouse",
+    "Nomes das habilidades no idioma do jogo (inclusive na barra: \"Lunatic\" agora é \"Comandar Decaídos\")",
+    "Aba nova Chefes: qual farmar primeiro, chaves de cada chefe e como conseguir cada uma (Temporada 15)",
+    "\"Onde cai\" agora mostra o chefe e a chave de cada único da build",
+    "Precisa do programa novo: use o botão Instalar a versão nova"
   ],
-  "exe_minimo": "0.1.0"
+  "exe_minimo": "0.3.0"
 }

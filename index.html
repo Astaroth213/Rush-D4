@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="rush-d4-version" content="0.2.2">
+<meta name="rush-d4-version" content="0.3.0">
 <title>Rush D4</title>
 <style>
 :root{--bg:#110d0d;--side:#170f0f;--card:#181111;--card2:#221818;--line:#2c1d1d;--txt:#ede4da;--mut:#b9ada1;--acc:#e8735f;--acc2:#f39a88;--sel:#2a1515;--on:#3a1a16}
@@ -61,6 +61,40 @@ td{padding:9px 8px;border-top:1px solid var(--line);vertical-align:top}
 .sr{position:absolute;left:-9999px}
 nav button.updb{margin:0 0 6px;border:1px solid #5a3030;text-align:center;font-size:14px}
 #banner:empty{display:none}
+.btn.sm{padding:6px 10px;font-size:13px}
+.treegrid{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:14px;align-items:start}
+.treecard{gap:8px}
+.tbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.treewrap{position:relative;height:calc(100vh - 210px);min-height:440px;border-radius:12px;background:#140e0e;overflow:hidden;cursor:grab;touch-action:none;user-select:none}
+.treewrap.drag{cursor:grabbing}
+.treewrap line.eoff{stroke:#3a2828;stroke-width:26}
+.treewrap line.eon{stroke:#e8735f;stroke-width:40}
+.treewrap circle.n{fill:#4d3838;cursor:pointer}
+.treewrap circle.n.g{fill:#2c1d1d;cursor:default}
+.treewrap circle.n.on{fill:#e8735f}
+.treewrap circle.n.s.on{stroke:#f4d9c9;stroke-width:22}
+.treewrap circle.n.sel{stroke:#fff;stroke-width:34}
+.treewrap circle.n:hover{stroke:#f4d9c9;stroke-width:26}
+.treewrap text{font-family:Inter,system-ui,sans-serif;text-anchor:middle;pointer-events:none}
+.treewrap text.nl{font-size:150px;fill:#9b8f84}
+.treewrap text.nl.on{fill:#f4d9c9;font-weight:700}
+.treewrap text.nv{font-size:120px;font-weight:800;fill:#1a0e0c}
+.treewrap text.nvm{font-size:80px}
+.tip{position:absolute;z-index:5;max-width:340px;padding:10px 12px;border-radius:10px;background:#231919;border:1px solid #5a3030;box-shadow:0 8px 24px #000a;font-size:13px;line-height:1.45;pointer-events:none}
+.tdesc{font-size:13px;line-height:1.5;white-space:pre-line;color:#d8ccc0;background:#1d1414;border-radius:10px;padding:10px}
+button.tsk{all:unset;box-sizing:border-box;width:100%;display:flex;gap:8px;align-items:center;padding:8px 10px;border-radius:10px;background:#221818;cursor:pointer;font-size:14px}
+button.tsk.on{background:#2a1515;color:#f39a88}
+button.tsk:focus-visible{outline:2px solid #e8735f}
+li.boss{border-radius:12px;background:#221818;padding:12px 14px;display:flex;flex-direction:column;gap:8px;list-style:none}
+li.boss.hit{outline:2px solid #6b3a30}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{font-size:12px;padding:4px 9px;border-radius:999px;background:#2a1f1f;color:#b9ada1}
+.chip.mine{background:#3a2020;color:#f39a88;font-weight:600}
+.chip.have{text-decoration:line-through;opacity:.7}
+.tag.hot{background:#e8735f;color:#1a0e0c;font-weight:700}
+.keybox{border-radius:10px;background:#1a1212;border:1px solid #3a2626;padding:10px 12px;display:flex;flex-direction:column;gap:4px}
+.stepn{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#e8735f;color:#1a0e0c;font-weight:800;font-size:13px}
+@media (max-width:1100px){.treegrid{grid-template-columns:1fr}}
 .banner{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 16px;border-radius:12px;background:#1d2a1c;border:1px solid #3d6b38;color:#d6f0cf}
 .banner.warn{background:#2a2216;border-color:#7a5a24;color:#f3e2c2}
 .banner.err{background:#2a1616;border-color:#7a2f2f;color:#ffd2c9}
@@ -76,6 +110,7 @@ nav button.updb{margin:0 0 6px;border:1px solid #5a3030;text-align:center;font-s
     <button class="sub" data-v="hab">Habilidades</button>
     <button class="sub" data-v="par">Paragon</button>
     <button class="sub" data-v="itens">Itens e drops</button>
+    <button class="sub" data-v="chefes">Chefes</button>
     <button class="sub" data-v="farm">Farm</button>
     <div style="flex:1"></div>
     <button id="updBtn" class="updb">Procurar atualização</button>
@@ -101,7 +136,8 @@ async function loadLang(l){
   let txt=null;
   try{if(window.d4App&&window.d4App.data)txt=await window.d4App.data(l)}catch(e){}
   if(!txt){const r=await fetch("data/"+l+".json");if(!r.ok)throw new Error("dados");txt=await r.text()}
-  DATA[l]=JSON.parse(txt);return DATA[l];
+  const d=JSON.parse(txt);for(const t of ["u","a","r","f"])if(d[t])for(const k of Object.keys(d[t]))if(k.includes(";"))for(const kk of k.split(";"))if(!d[t][kk])d[t][kk]=d[t][k];
+  DATA[l]=d;return DATA[l];
 }
 const L=()=>DATA[S.lang]||{u:{},a:{},b:{},g:{},r:{},f:{}};
 const EN=()=>DATA.enUS||{u:{},a:{},b:{},g:{},r:{},f:{}};
@@ -127,7 +163,7 @@ async function fetchMaxroll(id){
   return raw;
 }
 function kindOf(id,it){
-  if(it&&it.mythic||(/Mythic/i.test(id)&&!/Talisman/i.test(id)))return"Mítico";
+  if(/Mythic/i.test(id)&&!/Talisman/i.test(id))return"Mítico";
   if(/^Runeword_/i.test(id))return"Palavra de runa";
   if(/Talisman_Seal/i.test(id))return/Mythic/i.test(id)?"Selo mítico":/Unique/i.test(id)?"Selo único":"Lendário";
   if(/Talisman_Charm_Set/i.test(id))return"Talismã de conjunto";
@@ -154,17 +190,18 @@ function normaliseMaxroll(raw,url){
     for(const k of SLOT_ORDER){
       const ref=(p.items||{})[k];if(ref==null)continue;
       const it=items[String(ref)];if(!it||!it.id)continue;
-      its.push({slot:k,id:it.id,kind:kindOf(it.id,it),aspects:aspIds(it),explicits:(it.explicits||[]).filter(Boolean).map(a=>({nid:String(a.nid),values:a.values||[],greater:!!a.greater})),tempered:(it.tempered||[]).filter(Boolean).map(a=>({nid:String(a.nid),values:a.values||[]})),sockets:(it.sockets||[]).filter(Boolean)});
+      its.push({slot:k,id:it.id,kind:kindOf(it.id,it),myth:!!it.mythic&&/_Unique_/.test(it.id),aspects:aspIds(it),explicits:(it.explicits||[]).filter(Boolean).map(a=>({nid:String(a.nid),values:a.values||[],greater:!!a.greater})),tempered:(it.tempered||[]).filter(Boolean).map(a=>({nid:String(a.nid),values:a.values||[]})),sockets:(it.sockets||[]).filter(Boolean)});
     }
     const steps=((p.paragon&&p.paragon.steps)||[]).filter(Boolean).map((st,j)=>({name:st.name||("Etapa "+(j+1)),boards:(st.data||[]).filter(Boolean).map(b=>({id:b.id,glyph:b.glyph||"",glyphLevel:+b.glyphLevel||0,n:Object.keys(b.nodes||{}).length}))}));
-    return{name:String(p.name||("Versão "+(i+1))),level:+p.level||0,items:its,bar:(p.skillBar||[]).slice(0,6),paragon:{steps,position:+(p.paragon&&p.paragon.position)||0}};
+    const trees=((p.skillTree&&p.skillTree.steps)||[]).filter(Boolean).map(st=>({name:String(st.name||""),d:st.data||{}}));
+    return{name:String(p.name||("Versão "+(i+1))),level:+p.level||0,items:its,bar:(p.skillBar||[]).slice(0,6),trees,shard:p.warlockShard||"",paragon:{steps,position:+(p.paragon&&p.paragon.position)||0}};
   });
   profiles.forEach((p,i)=>p.items.forEach(it=>{
     if(it.aspects.length||it.kind!=="Lendário")return;
     for(let j=i+1;j<profiles.length;j++){const o=profiles[j].items.find(x=>x.slot===it.slot&&x.id===it.id&&x.aspects.length);if(o){it.sug={asp:o.aspects[0],from:profiles[j].name.trim()};return}}
     for(let j=0;j<profiles.length;j++){const o=profiles[j].items.find(x=>x.slot===it.slot&&x.aspects.length&&/Legendary/.test(x.id));if(o){it.sug={asp:o.aspects[0],from:profiles[j].name.trim()};return}}
   }));
-  return{pv:3,id:String(raw.id||""),src:"maxroll",url:url||("https://maxroll.gg/d4/planner/"+raw.id),name:String(raw.name||"Build"),cls:String(raw.class||""),season:raw.season||null,date:raw.date||"",profiles,imported:new Date().toISOString()};
+  return{pv:5,id:String(raw.id||""),src:"maxroll",url:url||("https://maxroll.gg/d4/planner/"+raw.id),name:String(raw.name||"Build"),cls:String(raw.class||""),season:raw.season||null,date:raw.date||"",profiles,imported:new Date().toISOString()};
 }
 const isLev=p=>/level|lvl|leveling|campaign|campanha|starter|inicial|1-\d|\b[1-5]?\d\s*-\s*[1-6]0\b/i.test(p.name)||(p.level>0&&p.level<60);
 
@@ -195,7 +232,6 @@ const aspName=(nid,l)=>{const T=l||L();return T.a[nid]?T.a[nid][0]:"Aspecto "+ni
 const runeName=(id,l)=>{const T=l||L();const k=String(id).replace(/^Item_/,"");return T.r[k]?T.r[k][0]:(/^Gem_/.test(id)?humanize(id.replace(/_\d+$/,"")):humanize(id))};
 const boardName=(id,l)=>{const T=l||L();return T.b[id]||humanize(id)};
 const glyphName=(id,l)=>{const T=l||L();return T.g[id]||(id?humanize(id):"")};
-const skillName=id=>id?humanize(String(id).replace(/^[A-Za-z]+_/,"")):"";
 const affixTxt=(a,l)=>{const T=l||L();let t=T.f[a.nid]||"";if(!t)return"";let i=0;t=t.replace(/#/g,()=>{const v=a.values[i++];return v==null?"#":String(+(+v).toFixed(1))});return t};
 const dual=(pt,en)=>`<b>${esc(pt)}</b>${S.lang!=="enUS"&&en&&en!==pt?`<span class="en">${esc(en)}</span>`:""}`;
 
@@ -203,6 +239,7 @@ const dual=(pt,en)=>`<b>${esc(pt)}</b>${S.lang!=="enUS"&&en&&en!==pt?`<span clas
 let DROPS={};try{DROPS=LS.get("rd4Drops",{})}catch(e){}
 function whereDrops(it){
   const known=DROPS[it.id];if(known)return known;
+  if(/Único|Mítico/.test(it.kind)){const bl=typeof bossLine==="function"?bossLine(it):"";if(bl)return bl}
   if(it.kind==="Mítico")return"Chefes de topo e Belial (sorteio de míticos); também pode ser criado no Cubo Horádrico.";
   if(it.kind==="Único")return"Chefes do Ladder (cada um tem uma lista) e drops gerais em Tormento. Tabela da temporada: em breve no app.";
   if(it.kind==="Talismã de conjunto")return"Talismã de conjunto: o número do conjunto e da peça vêm da Maxroll. Abra o Planner para ver o nome e o bônus do conjunto.";
@@ -296,13 +333,6 @@ function endSel(b){
   const sel=`<label class="mut" style="display:flex;align-items:center;gap:8px">Versão <select id="endSel">${end.map(o=>`<option value="${o.i}"${o.i===v?" selected":""}>${esc(o.p.name)}</option>`).join("")}</select></label>`;
   return{p:b.profiles[v],i:v,sel};
 }
-function vHab(){
-  const b=B();if(!b)return noBuild();const e=endSel(b);
-  return `${header(e.sel)}<div class="grid2"><section class="card"><h2>Barra de habilidades · ${esc(e.p.name)}</h2>${barHtml(e.p.bar)}
-   <p class="msg">A Maxroll guarda os pontos da árvore com uma numeração própria do Planner, que ainda não consigo ler. Por enquanto o programa mostra a barra; para ver os pontos exatos, abra o Planner.</p>
-   <div><a class="btn ghost" href="${esc(b.url)}" target="_blank" rel="noopener" style="text-decoration:none;display:inline-block">Abrir no Planner da Maxroll</a></div></section>
-   <aside class="card"><b>Habilidades da build</b><ul class="list">${e.p.bar.filter(Boolean).map((id,j)=>{const k=dk("E"+e.i,"skill",id);return `<li><label class="row${isDone(k)?" done":""}"><input type="checkbox" data-done="${esc(k)}"${isDone(k)?" checked":""}><span>${esc(skillName(id))}</span></label></li>`}).join("")}</ul></aside></div>`;
-}
 function vPar(){
   const b=B();if(!b)return noBuild();const e=endSel(b);const steps=e.p.paragon.steps;
   if(!steps.length)return `${header(e.sel)}<div class="card empty-state"><h2>Esta versão não tem Paragon no Planner</h2></div>`;
@@ -323,18 +353,22 @@ function vItens(){
     const asp=it.aspects.length&&L().u[it.id]?`<span class="en">+ ${esc(aspName(it.aspects[0]))}</span>`:"";
     const soc=it.sockets.length?`<span class="en">Engastes: ${esc(it.sockets.map(x=>runeName(x)).join(", "))}</span>`:"";
     const det=ex.length||tp.length?`<details><summary class="mut" style="cursor:pointer">Afixos (${ex.length+tp.length})</summary><ul class="msg" style="padding-left:18px;margin:4px 0">${ex.map(t=>`<li>${esc(t)}</li>`).join("")}${tp.map(t=>`<li>Têmpera: ${esc(t)}</li>`).join("")}</ul></details>`:"";
-    return `<tr><td><input type="checkbox" aria-label="Já tenho" data-done="${esc(k)}"${isDone(k)?" checked":""}></td><td class="mut">${esc(SLOTS[it.slot]||"")}</td><td>${dual(itemName(it),itemName(it,EN()))}${asp}${soc}${det}</td><td><span class="tag">${esc(it.kind)}</span></td><td class="mut">${esc(whereDrops(it))}</td></tr>`}).join("");
+    return `<tr><td><input type="checkbox" aria-label="Já tenho" data-done="${esc(k)}"${isDone(k)?" checked":""}></td><td class="mut">${esc(SLOTS[it.slot]||"")}</td><td>${dual(itemName(it),itemName(it,EN()))}${asp}${soc}${det}</td><td><span class="tag">${esc(it.kind)}${it.myth?" · mítico":""}</span></td><td class="mut">${esc(whereDrops(it))}</td></tr>`}).join("");
   const miss=its.filter(it=>!isDone(dk(sk,"item",it.slot,it.id)));
   return `${header(e.sel)}<div class="grid2"><section class="card"><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><h2>Itens e onde caem</h2><span class="mut">${have} de ${its.length} que você já tem</span><div style="flex:1"></div><label class="mut" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="hideHave"${S.hideHave?" checked":""}>Esconder o que já tenho</label></div>
    <div style="overflow:auto"><table><thead><tr><th><span class="sr">Já tenho</span></th><th>Espaço</th><th>Item (no seu idioma)</th><th>Tipo</th><th>Onde cai</th></tr></thead><tbody>${rows}</tbody></table></div>
    <div><button class="btn ghost" id="copyNames">Copiar nomes para buscar no jogo</button></div></section>
-   <aside class="card"><b>O que farmar primeiro</b>${farmSuggest(miss)}</aside></div>`;
+   <aside class="card"><b>O que farmar primeiro</b>${rotaMini(b,e)}${farmSuggest(miss)}</aside></div>`;
+}
+function rotaMini(b,e){
+  const r=rotaChefes(b,e).filter(x=>x.falta.length).slice(0,4);if(!r.length)return"";
+  return `<div class="sec" style="margin-top:4px">Chefes para farmar</div><ul class="list">${r.map(x=>{const k=chaveDe(x.c);return `<li class="row" style="flex-direction:column;gap:3px;align-items:stretch"><div style="display:flex;gap:8px"><b style="flex:1">${esc(x.c.pt)}</b><span class="tag">${x.falta.length} ${x.falta.length>1?"itens":"item"}</span></div><span class="mut" style="font-size:13px">${x.falta.map(u=>esc(itemName(u.it))).join(", ")}${k?" · "+esc(k.pt):""}</span></li>`}).join("")}</ul><div><button class="btn ghost sm" data-go="chefes">Ver chefes, chaves e como farmar</button></div><div class="sec">Outros</div>`;
 }
 function farmSuggest(miss){
   const c={u:miss.filter(i=>i.kind==="Único").length,m:miss.filter(i=>i.kind==="Mítico").length,a:miss.filter(i=>i.kind!=="Único"&&i.kind!=="Mítico"&&i.aspects.length).length,r:miss.filter(i=>i.kind==="Palavra de runa").length};
   const out=[];
   if(c.a)out.push(["Masmorras do Codex",c.a+" aspecto(s)","Cada aspecto fica no Codex de Poder depois que você completa a masmorra dele uma vez."]);
-  if(c.u)out.push(["Chefes do Ladder",c.u+" único(s)","Os únicos caem dos chefes que têm o item na lista deles. Use as chaves de covil."]);
+  if(c.u&&!CHF())out.push(["Chefes do Ladder",c.u+" único(s)","Os únicos caem dos chefes que têm o item na lista deles. Use as chaves de covil."]);
   if(c.m)out.push(["Chefes de topo",c.m+" mítico(s)","Míticos têm chance nos chefes mais fortes e em Belial."]);
   if(c.r)out.push(["Runas",c.r+" palavra(s) de runa","Junte as runas nas atividades de endgame."]);
   if(!out.length)return '<p class="msg">Você já tem todos os itens desta versão. Agora é melhorar os afixos, a têmpera e o masterwork.</p>';
@@ -350,23 +384,223 @@ function vFarm(){
   const b=B();
   const sug=b?(()=>{const e=endSel(b);const sk="E"+e.i;return farmSuggest(e.p.items.filter(it=>!isDone(dk(sk,"item",it.slot,it.id))))})():'<p class="msg">Importe uma build para ver o que falta para ela.</p>';
   return `${header(b?endSel(b).sel:"")}<div class="grid2"><section class="card"><h2>Opções de farm</h2><ul class="list">${FARM.map(([t,d])=>`<li class="row" style="flex-direction:column;gap:4px"><b>${esc(t)}</b><span class="mut">${esc(d)}</span></li>`).join("")}</ul>
-   <p class="msg">A lista de drops de cada chefe muda a cada temporada. Ela vai entrar no app e ser atualizada sozinha, como os preços do Rush PoE 1.</p></section>
+   <p class="msg">A lista de drops de cada chefe, com as chaves e como farmar cada uma, fica na aba <b>Chefes</b>. Ela é atualizada pelo botão Procurar atualização.</p><div><button class="btn ghost sm" data-go="chefes">Abrir Chefes</button></div></section>
    <aside class="card"><b>Para a sua build agora</b>${sug}</aside></div>`;
 }
 function vCfg(){
   return `${header()}<section class="card" style="max-width:720px"><h2>Ajustes</h2>
   <p class="msg">Idioma do jogo: escolha no topo da tela. Os nomes de itens, aspectos, únicos, runas, tabuleiros e glifos aparecem no idioma escolhido, com o nome em inglês embaixo.</p>
   <p class="msg">Os nomes oficiais vêm dos dados do jogo publicados pelo projeto Diablo4Companion (licença MIT), em 14 idiomas.</p>
-  <p class="msg">Os nomes das habilidades ainda aparecem em inglês.</p>
+  <p class="msg">Árvores de habilidades: dados extraídos do jogo (projeto d4data). Os nomes das habilidades vêm no seu idioma; os modificadores e as descrições ainda em inglês.</p>
+  <p class="msg">Tabela de chefes: montada a partir dos guias da temporada (op.gg, AOEAH, Icy Veins e outros), conferindo uma fonte com a outra.</p>
   <div><button class="btn ghost" id="wipe">Apagar progresso marcado</button></div></section>`;
 }
 
+/* ================= Árvore de habilidades e chefes (dados extras) ================= */
+const XD={};
+async function loadExtra(n){
+  if(XD[n]!==undefined)return XD[n];
+  let txt=null;
+  try{if(window.d4App&&window.d4App.data)txt=await window.d4App.data(n)}catch(e){}
+  if(!txt){try{const r=await fetch("data/"+n+".json");if(r.ok)txt=await r.text()}catch(e){}}
+  try{XD[n]=txt?JSON.parse(txt):null}catch(e){XD[n]=null}
+  return XD[n];
+}
+const ARV=()=>XD.arvores||null, CHF=()=>XD.chefes||null;
+const CLS_KEY=c=>{const s=String(c||"").toLowerCase();return ["Barbarian","Druid","Necromancer","Paladin","Rogue","Sorcerer","Spiritborn","Warlock"].find(k=>s.startsWith(k.toLowerCase().slice(0,4)))||""};
+const CLS_NOME={Barbarian:"Bárbaro",Druid:"Druida",Necromancer:"Necromante",Paladin:"Paladino",Rogue:"Renegada",Sorcerer:"Feiticeira",Spiritborn:"Natoespiritual",Warlock:"Warlock"};
+const sklT=en=>{const k=L().k;return (k&&k[en])||en};
+function skillName(id,cls){
+  if(!id)return"";
+  const A=ARV();const c=CLS_KEY(cls||(B()||{}).cls);
+  const en=A&&A.classes[c]&&A.classes[c].ativos[id];
+  if(en)return sklT(en);
+  return humanize(String(id).replace(/^[A-Za-z]+_/,""));
+}
+const skillNameEn=(id,cls)=>{const A=ARV();const c=CLS_KEY(cls||(B()||{}).cls);return (A&&A.classes[c]&&A.classes[c].ativos[id])||""};
+
+/* ---------- Árvore (opção A: desenhada como no jogo) ---------- */
+const TV={};let TREE_SEL={};
+function treeOf(b){const A=ARV();if(!A)return null;return A.classes[CLS_KEY(b.cls)]||null}
+function treePts(p){const t=(p.trees&&p.trees[0])||null;const o={};if(t)for(const k in t.d)o[+k]=+t.d[k];return o}
+function nodeLabel(n){return n.t==="s"?sklT(n.n):n.n}
+function vHab(){
+  const b=B();if(!b)return noBuild();const e=endSel(b);
+  const T=treeOf(b);
+  if(!T){
+    const sem=!ARV();
+    return `${header(e.sel)}<section class="card"><h2>Barra de habilidades · ${esc(e.p.name)}</h2>${barHtml(e.p.bar)}
+     <p class="msg">${sem?"A árvore de habilidades precisa da versão nova do programa. Clique em <b>Procurar atualização</b> e depois em <b>Instalar a versão nova</b>.":"Não tenho a árvore desta classe ainda."}</p></section>`;
+  }
+  const pts=treePts(e.p);const N={};T.nodes.forEach(n=>N[n.i]=n);
+  const used=T.nodes.filter(n=>(pts[n.i]||0)>0);
+  const total=used.reduce((s,n)=>s+(pts[n.i]||0),0);
+  const skills=used.filter(n=>n.t==="s").sort((a,c)=>{const ia=e.p.bar.indexOf(a.p),ic=e.p.bar.indexOf(c.p);return (ia<0?99:ia)-(ic<0?99:ic)});
+  const sk="E"+e.i, key=b.id+"|"+e.i;
+  let sel=N[TREE_SEL[key]]||skills[0]||null;
+  const lit=new Set(used.map(n=>n.i));
+  // ligações e nós de passagem acesos quando ligam dois pontos usados
+  const adj={};T.edges.forEach(([a,c])=>{(adj[a]=adj[a]||[]).push(c);(adj[c]=adj[c]||[]).push(a)});
+  T.nodes.forEach(n=>{if(n.t==="g"&&(adj[n.i]||[]).filter(x=>(pts[x]!=null)).length>=1&&(adj[n.i]||[]).some(x=>lit.has(x)))lit.add(n.i)});
+  const inB=new Set(Object.keys(pts).map(Number));
+  const edges=T.edges.map(([a,c])=>{if(!N[a]||!N[c])return"";const on=(lit.has(a)||inB.has(a))&&(lit.has(c)||inB.has(c))&&(lit.has(a)||lit.has(c));return `<line x1="${N[a].x}" y1="${-N[a].y}" x2="${N[c].x}" y2="${-N[c].y}" class="${on?"eon":"eoff"}"/>`}).join("");
+  const R={s:120,m:72,g:34};
+  const nodes=T.nodes.map(n=>{
+    const on=lit.has(n.i),v=pts[n.i]||0,isSel=sel&&sel.i===n.i;
+    let h=`<circle cx="${n.x}" cy="${-n.y}" r="${R[n.t]}" class="n ${n.t} ${on?"on":""}${isSel?" sel":""}" data-n="${n.i}"/>`;
+    if(n.t==="s"){
+      if(v)h+=`<text x="${n.x}" y="${-n.y+42}" class="nv">${v}</text>`;
+      h+=`<text x="${n.x}" y="${-n.y-170}" class="nl${on?" on":""}">${esc(nodeLabel(n))}</text>`;
+    }else if(n.t==="m"&&v){h+=`<text x="${n.x}" y="${-n.y+26}" class="nv nvm">${v}</text>`}
+    return h}).join("");
+  const side=sel?treeSide(sel,pts,T,e,sk,b):`<p class="msg">Esta versão não tem pontos na árvore.</p>`;
+  const lst=skills.map(n=>`<li><button class="tsk${sel&&sel.i===n.i?" on":""}" data-tnode="${n.i}"><span style="flex:1">${esc(sklT(n.n))}</span><span class="mut" style="font-size:12px">${pts[n.i]}/${n.m}</span></button></li>`).join("");
+  return `${header(e.sel)}<div class="treegrid">
+   <section class="card treecard" aria-label="Árvore de habilidades">
+    <div class="tbar"><span class="tag">${total} pontos da build</span><span class="mut" style="font-size:12px">${CLS_NOME[CLS_KEY(b.cls)]||esc(b.cls)} · dados do jogo ${esc(ARV().jogo||"")}</span><div style="flex:1"></div>
+     <button class="btn ghost sm" id="tFit" title="Centralizar nos pontos da build">Centralizar</button><button class="btn ghost sm" id="tAll" title="Ver a árvore inteira">Árvore inteira</button><button class="btn ghost sm" id="tIn" aria-label="Aproximar">+</button><button class="btn ghost sm" id="tOut" aria-label="Afastar">−</button></div>
+    <div class="treewrap" id="treeWrap" data-key="${esc(key)}"><svg id="treeSvg" width="100%" height="100%"><g id="treeG">${edges}${nodes}</g></svg><div class="tip" id="tip" hidden></div></div>
+    <p class="mut" style="font-size:12px;margin:0">Passe o mouse num ponto para ver o que ele faz · arraste para mover · roda do mouse para zoom · clique para escolher</p>
+   </section>
+   <aside class="card" style="gap:10px">${side}<div class="sec" style="margin-top:6px">Habilidades da build</div><ul class="list">${lst}</ul></aside></div>`;
+}
+function treeSide(n,pts,T,e,sk,b){
+  const v=pts[n.i]||0;
+  const owner=n.t==="m"?T.nodes.find(x=>x.t==="s"&&x.p===n.p):n;
+  const mods=T.nodes.filter(x=>x.t==="m"&&x.p===owner.p&&(pts[x.i]||0)>0);
+  const k=dk(sk,"tree",owner.i);
+  const tecla=e.p.bar.indexOf(owner.p);
+  return `<div class="sec">${n.t==="s"?"Habilidade":"Modificador"}</div>
+   <div>${dual(nodeLabel(n),n.n)}</div>
+   <div class="mut" style="font-size:13px">${v?`${v} de ${n.m} pontos`:"Não usado nesta versão"}${n.t==="m"?` · de ${esc(sklT(owner.n))}`:tecla>=0?` · Tecla ${tecla+1}`:""}</div>
+   ${n.d?`<div class="tdesc">${esc(n.d)}</div>`:""}
+   ${owner.i!==n.i?`<button class="btn ghost sm" data-tnode="${owner.i}">Ver ${esc(sklT(owner.n))}</button>`:""}
+   <label class="row${isDone(k)?" done":""}"><input type="checkbox" data-done="${esc(k)}"${isDone(k)?" checked":""}><span>Coloquei os ${pts[owner.i]||0} pontos em ${esc(sklT(owner.n))}</span></label>
+   ${mods.length?`<div class="sec">Modificadores da build</div><ul class="list">${mods.map(m=>{const km=dk(sk,"tree",m.i);return `<li><label class="row${isDone(km)?" done":""}" data-tip="${m.i}"><input type="checkbox" data-done="${esc(km)}"${isDone(km)?" checked":""}><span style="flex:1">${esc(m.n)}</span><span class="mut" style="font-size:12px">${pts[m.i]}/${m.m}</span></label></li>`}).join("")}</ul>`:""}
+   <p class="mut" style="font-size:12px;margin:0">Os nomes dos modificadores e as descrições estão em inglês, como nos dados do jogo. O "#" é um número que muda com os pontos.</p>`;
+}
+function treeAfter(){
+  const wrap=$("#treeWrap");if(!wrap)return;
+  const g=$("#treeG"),svg=$("#treeSvg"),tip=$("#tip");const key=wrap.dataset.key;
+  const b=B();const e=endSel(b);const T=treeOf(b);const pts=treePts(e.p);const N={};T.nodes.forEach(n=>N[n.i]=n);
+  const apply=()=>{const v=TV[key];g.setAttribute("transform",`translate(${v.x},${v.y}) scale(${v.k})`)};
+  const fit=(only)=>{const W=wrap.clientWidth||800,H=wrap.clientHeight||600;let ns=T.nodes;if(only){const u=ns.filter(n=>(pts[n.i]||0)>0);if(u.length)ns=u}
+    let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;ns.forEach(n=>{x0=Math.min(x0,n.x);x1=Math.max(x1,n.x);y0=Math.min(y0,-n.y);y1=Math.max(y1,-n.y)});
+    const pad=only?900:500;x0-=pad;x1+=pad;y0-=pad;y1+=pad;const k=Math.min(W/(x1-x0),H/(y1-y0));
+    TV[key]={k,x:W/2-k*(x0+x1)/2,y:H/2-k*(y0+y1)/2};apply()};
+  if(!TV[key])fit(true);else apply();
+  const zoom=(f,cx,cy)=>{const v=TV[key];const W=wrap.clientWidth,H=wrap.clientHeight;cx=cx==null?W/2:cx;cy=cy==null?H/2:cy;const k=Math.max(0.01,Math.min(0.6,v.k*f));const r=k/v.k;v.x=cx-(cx-v.x)*r;v.y=cy-(cy-v.y)*r;v.k=k;apply()};
+  wrap.addEventListener("wheel",ev=>{ev.preventDefault();const r=wrap.getBoundingClientRect();zoom(ev.deltaY<0?1.2:1/1.2,ev.clientX-r.left,ev.clientY-r.top)},{passive:false});
+  let drag=null,moved=false;
+  wrap.addEventListener("pointerdown",ev=>{drag={x:ev.clientX,y:ev.clientY,vx:TV[key].x,vy:TV[key].y};moved=false;wrap.setPointerCapture(ev.pointerId);wrap.classList.add("drag")});
+  wrap.addEventListener("pointermove",ev=>{
+    if(drag){const dx=ev.clientX-drag.x,dy=ev.clientY-drag.y;if(Math.abs(dx)+Math.abs(dy)>3)moved=true;TV[key].x=drag.vx+dx;TV[key].y=drag.vy+dy;apply();tip.hidden=true;return}
+    const el=document.elementFromPoint(ev.clientX,ev.clientY);const id=el&&el.dataset&&el.dataset.n;
+    if(!id){tip.hidden=true;return}
+    const n=N[+id];if(!n||n.t==="g"){tip.hidden=true;return}
+    const v=pts[n.i]||0;const owner=n.t==="m"?T.nodes.find(x=>x.t==="s"&&x.p===n.p):null;
+    tip.innerHTML=`<b>${esc(nodeLabel(n))}</b>${S.lang!=="enUS"&&n.t==="s"&&nodeLabel(n)!==n.n?`<span class="en">${esc(n.n)}</span>`:""}<div class="mut" style="font-size:12px;margin:2px 0 6px">${n.t==="s"?"Habilidade":"Modificador de "+esc(owner?sklT(owner.n):"")} · ${v?`<span style="color:#f39a88">${v} de ${n.m} na build</span>`:"fora da build"}</div>${n.d?`<div style="white-space:pre-line">${esc(n.d)}</div>`:""}`;
+    tip.hidden=false;const r=wrap.getBoundingClientRect();let x=ev.clientX-r.left+16,y=ev.clientY-r.top+16;
+    if(x+tip.offsetWidth>r.width-8)x=ev.clientX-r.left-tip.offsetWidth-16;if(y+tip.offsetHeight>r.height-8)y=Math.max(8,ev.clientY-r.top-tip.offsetHeight-16);
+    tip.style.left=x+"px";tip.style.top=y+"px";
+  });
+  wrap.addEventListener("pointerleave",()=>{tip.hidden=true});
+  wrap.addEventListener("pointerup",ev=>{const was=drag;drag=null;wrap.classList.remove("drag");
+    if(was&&!moved){const el=document.elementFromPoint(ev.clientX,ev.clientY);const id=el&&el.dataset&&el.dataset.n;if(id&&N[+id]&&N[+id].t!=="g"){TREE_SEL[key]=+id;render()}}});
+  $("#tFit").onclick=()=>fit(true);$("#tAll").onclick=()=>fit(false);$("#tIn").onclick=()=>zoom(1.3);$("#tOut").onclick=()=>zoom(1/1.3);
+}
+
+/* ---------- Chefes ---------- */
+const NIVEL_ORD={"Iniciante":0,"Temporada":1,"Maior":2,"Pesadelo":2,"Hordas":2,"Exaltado":3};
+function chefesDo(id){
+  const C=CHF();if(!C)return{bosses:[],geral:false,mitico:false,div:null};
+  const ids=String(id).split(";");const has=l=>l.some(x=>ids.includes(x));
+  const bosses=C.chefes.filter(c=>Object.values(c.itens).some(has));
+  const dv=ids.map(x=>C.divergem[x]).find(Boolean);
+  return{bosses,geral:has(C.geral),mitico:has(C.miticos),div:dv?C.chefes.find(c=>c.id===dv):null};
+}
+const chaveDe=c=>{const C=CHF();return C&&C.chaves[c.chave]||null};
+function buildUniques(b,e){const sk="E"+e.i;return e.p.items.filter(it=>it.kind==="Único"||it.kind==="Mítico"||it.kind==="Talismã único").map(it=>({it,tem:isDone(dk(sk,"item",it.slot,it.id))}))}
+function rotaChefes(b,e){
+  const C=CHF();if(!C)return[];
+  const us=buildUniques(b,e);const out=[];
+  for(const c of C.chefes){
+    const mine=us.filter(u=>chefesDo(u.it.id).bosses.includes(c));
+    const falta=mine.filter(u=>!u.tem);
+    if(mine.length)out.push({c,mine,falta,score:falta.length*3-(NIVEL_ORD[c.nivel]||0)});
+  }
+  return out.sort((a,d)=>d.score-a.score||(NIVEL_ORD[a.c.nivel]||0)-(NIVEL_ORD[d.c.nivel]||0));
+}
+const uname=id=>id.startsWith("?")?id.slice(1):itemName({id,aspects:[],kind:"Único",slot:""});
+const unameEn=id=>id.startsWith("?")?id.slice(1):itemName({id,aspects:[],kind:"Único",slot:""},EN());
+function chaveBox(c){
+  const k=chaveDe(c);if(!k)return"";
+  return `<div class="keybox"><div style="display:flex;gap:8px;align-items:baseline;flex-wrap:wrap"><b>Para entrar / abrir o baú: ${esc(k.pt)}</b><span class="mut" style="font-size:12px">${esc(k.en)}</span></div>
+   <div class="mut" style="font-size:13px">${esc(k.uso)}</div><div style="font-size:13px"><b>Como conseguir:</b> ${esc(k.como)}</div>
+   ${c.trofeu?`<div class="mut" style="font-size:12px">Troféu do chefe: ${esc(c.trofeu)} (transmute no Cubo Horádrico em itens do baú dele)</div>`:""}</div>`;
+}
+function vChefes(){
+  const C=CHF();const b=B();
+  if(!C)return `${header()}<div class="card empty-state"><h2>A tabela de chefes precisa da versão nova do programa</h2><p class="msg">Clique em Procurar atualização e depois em Instalar a versão nova.</p></div>`;
+  const e=b?endSel(b):null;const cls=b?CLS_KEY(b.cls):"";
+  const todas=!!S.chefAll;const only=S.chefOnly!==false&&!!b;
+  const rota=b?rotaChefes(b,e):[];
+  const rIds=new Set(rota.map(r=>r.c.id));
+  const us=b?buildUniques(b,e):[];
+  const sk=e?"E"+e.i:"";
+  const mineSet=new Set(us.map(u=>u.it.id));
+  const tem=id=>us.some(u=>u.it.id===id&&u.tem);
+  const chip=(id,mine)=>`<span class="chip${mine?" mine":""}${mine&&tem(id)?" have":""}">${mine?"★ ":""}${esc(uname(id))}</span>`;
+  const card=c=>{
+    let lists;
+    if(c.itens["*"])lists=c.itens["*"];
+    else if(todas||!cls)lists=[...new Set(Object.values(c.itens).flat())];
+    else lists=c.itens[cls]||[];
+    const mine=lists.filter(id=>mineSet.has(id)),other=lists.filter(id=>!mineSet.has(id));
+    const r=rota.find(x=>x.c===c);
+    return `<li class="boss${r?" hit":""}"><div style="display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap"><div style="flex:1;min-width:220px">${dual(c.pt,c.en)}<div class="mut" style="font-size:12px">${esc(c.nivel)} · ${esc(c.local)}</div></div>${r?`<span class="tag hot">${r.falta.length?r.falta.length+" que faltam na build":"build completa aqui"}</span>`:""}</div>
+      <div class="chips">${mine.map(id=>chip(id,true)).join("")}${other.map(id=>chip(id,false)).join("")}</div>${chaveBox(c)}</li>`;
+  };
+  const lista=C.chefes.filter(c=>!only||rIds.has(c.id)).sort((a,d)=>{const ra=rota.findIndex(x=>x.c===a),rd=rota.findIndex(x=>x.c===d);return (ra<0?99:ra)-(rd<0?99:rd)||(NIVEL_ORD[a.nivel]||0)-(NIVEL_ORD[d.nivel]||0)});
+  const geral=us.filter(u=>chefesDo(u.it.id).geral&&!chefesDo(u.it.id).bosses.length);
+  const mit=us.filter(u=>chefesDo(u.it.id).mitico);
+  const semFonte=us.filter(u=>{const x=chefesDo(u.it.id);return !x.bosses.length&&!x.geral&&!x.mitico});
+  const passo=(i,t,d)=>`<li class="row" style="flex-direction:column;gap:4px;align-items:stretch"><div style="display:flex;gap:8px;align-items:center"><span class="stepn">${i}</span><b style="flex:1">${t}</b></div><span class="mut" style="font-size:13px">${d}</span></li>`;
+  let n=0;const passos=[];
+  const precisaMaior=rota.some(r=>r.falta.length&&chaveDe(r.c)&&r.c.chave==="maior");
+  rota.filter(r=>r.falta.length).forEach(r=>{const k=chaveDe(r.c);
+    passos.push(passo(++n,esc(r.c.pt),`${r.falta.length} item(ns): ${r.falta.map(u=>esc(itemName(u.it))).join(", ")} · ${k?esc(k.pt):""}${r.c.chave==="maior"?" (as Chaves Maiores saem dos chefes Iniciantes)":""}`))});
+  if(geral.filter(u=>!u.tem).length)passos.push(passo(++n,"Qualquer chefe (lista geral)",geral.filter(u=>!u.tem).map(u=>esc(itemName(u.it))).join(", ")+" pode cair de qualquer chefe de covil. Vem junto enquanto você farma os de cima."));
+  if(mit.filter(u=>!u.tem).length)passos.push(passo(++n,"Belial (míticos)",mit.filter(u=>!u.tem).map(u=>esc(itemName(u.it))).join(", ")+": Belial tem chance bem maior de mítico e deixa escolher a lista. Precisa da Chave de Covil Superior."));
+  if(semFonte.filter(u=>!u.tem).length)passos.push(passo(++n,"Sem chefe na tabela",semFonte.filter(u=>!u.tem).map(u=>esc(itemName(u.it))).join(", ")+": não achei esse item na tabela da temporada (pode ser item novo ou de outra fonte). Confira no Planner."));
+  const resumo=!b?'<p class="msg">Importe uma build para ver quais chefes farmar primeiro.</p>':passos.length?`<ol class="list" style="list-style:none;padding:0;margin:0">${passos.join("")}</ol>${precisaMaior?'<p class="mut" style="font-size:13px;margin:0">Dica: farme primeiro os chefes Iniciantes da lista. Eles dão os itens e as Chaves Maiores para os chefes Maiores.</p>':""}`:'<p class="msg">Você já marcou todos os únicos desta versão como "Já tenho".</p>';
+  const bl=C.belial;
+  return `${header(e?e.sel:"")}<div class="grid2"><section class="card"><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><h2>Chefes · Temporada ${C.temporada}</h2>
+   ${cls?`<button class="btn sm${todas?" ghost":""}" id="chefCls">${esc(CLS_NOME[cls]||cls)}</button><button class="btn sm${todas?"":" ghost"}" id="chefTodas">Todas as classes</button>`:""}<div style="flex:1"></div>
+   ${b?`<label class="mut" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="chefOnly"${only?" checked":""}>Só chefes com itens da build</label>`:""}</div>
+   <ul class="list" style="gap:10px">${lista.map(card).join("")||'<li class="msg">Nenhum chefe da tabela solta os únicos desta versão.</li>'}
+   <li class="boss">${dual(bl.pt,bl.en)}<div class="mut" style="font-size:12px">${esc(bl.nivel)} · ${esc(bl.local)}</div><div class="mut" style="font-size:13px">Não tem lista própria: ao abrir o baú você escolhe a lista de outro chefe, com chance bem maior de mítico.</div>${chaveBox(bl)}</li></ul>
+   <p class="mut" style="font-size:12px;margin:0">${C.regras.map(esc).join(" ")} Tabela da temporada ${C.temporada} (patch ${esc(C.patch)}), conferida em ${esc(C.atualizado.split("-").reverse().join("/"))}. Fontes: ${C.fontes.map(esc).join(", ")}.</p></section>
+   <aside class="card" style="gap:10px"><b>Qual farmar primeiro</b>${resumo}</aside></div>`;
+}
+function bossLine(it){
+  const x=chefesDo(it.id);if(!x.bosses.length&&!x.geral&&!x.mitico)return"";
+  const parts=x.bosses.map(c=>{const k=chaveDe(c);return c.pt+(k?" ("+k.pt+")":"")});
+  if(x.div)parts.push("talvez "+x.div.pt+" (as fontes divergem)");
+  if(x.geral)parts.push(x.bosses.length?"também na lista geral de qualquer chefe":"qualquer chefe de covil (lista geral)");
+  if(x.mitico)parts.push("mítico: qualquer chefe de covil, chance maior em Belial");
+  if(it.myth)parts.push("a build usa a versão mítica dele");
+  return parts.join(" · ");
+}
+
 /* ================= Render ================= */
-const VIEWS={builds:vBuilds,lev:vLev,hab:vHab,par:vPar,itens:vItens,farm:vFarm,cfg:vCfg};
+const VIEWS={builds:vBuilds,lev:vLev,hab:vHab,par:vPar,itens:vItens,chefes:vChefes,farm:vFarm,cfg:vCfg};
+const AFTER={hab:treeAfter};
 async function render(){
-  try{await Promise.all([loadLang(S.lang),loadLang("enUS")])}catch(e){}
+  try{await Promise.all([loadLang(S.lang),loadLang("enUS"),loadExtra("arvores"),loadExtra("chefes")])}catch(e){}
   document.querySelectorAll("nav button[data-v]").forEach(x=>{if(x.dataset.v===S.view)x.setAttribute("aria-current","page");else x.removeAttribute("aria-current")});
   $("#main").innerHTML=(VIEWS[S.view]||vBuilds)();
+  if(AFTER[S.view])try{AFTER[S.view]()}catch(e){console.error(e)}
 }
 function namesOfCurrent(){
   const b=B();if(!b)return"";
@@ -379,6 +613,9 @@ document.addEventListener("click",async ev=>{
   const t=ev.target.closest("button");if(!t)return;
   if(t.dataset.v){S.view=t.dataset.v;save();render();return}
   if(t.dataset.go){S.view=t.dataset.go;save();render();return}
+  if(t.dataset.tnode){const b=B();const e=endSel(b);TREE_SEL[b.id+"|"+e.i]=+t.dataset.tnode;render();return}
+  if(t.id==="chefCls"){S.chefAll=false;render();return}
+  if(t.id==="chefTodas"){S.chefAll=true;render();return}
   if(t.dataset.stage!=null){const b=B();S.stage[b.id]=+t.dataset.stage;save();render();return}
   if(t.dataset.pstep!=null){const b=B();const e=endSel(b);S.pstep[b.id+"|"+e.i]=+t.dataset.pstep;save();render();return}
   if(t.dataset.use){S.active=t.dataset.use;save();render();return}
@@ -404,6 +641,7 @@ document.addEventListener("change",ev=>{
   if(t.id==="langSel"){S.lang=t.value;save();render();return}
   if(t.id==="endSel"){const b=B();S.endv[b.id]=+t.value;save();render();return}
   if(t.id==="hideHave"){S.hideHave=t.checked;save();render();return}
+  if(t.id==="chefOnly"){S.chefOnly=t.checked;render();return}
   if(t.dataset&&t.dataset.done){toggleDone(t.dataset.done,t.checked);render();return}
 });
 document.addEventListener("keydown",ev=>{if(ev.key==="Enter"&&ev.target.id==="impUrl"){const b=$("#impGo");if(b)b.click()}});
@@ -442,7 +680,7 @@ document.addEventListener("click",async ev=>{
 });
 showVer();
 render();
-(async()=>{for(const b of S.builds.filter(x=>x.src==="maxroll"&&(x.pv||1)<3)){try{const nb=normaliseMaxroll(await fetchMaxroll(b.id),b.url);nb.id=b.id;S.builds=S.builds.map(x=>x.id===b.id?nb:x);save();render()}catch(e){}}})();
+(async()=>{for(const b of S.builds.filter(x=>x.src==="maxroll"&&(x.pv||1)<5)){try{const nb=normaliseMaxroll(await fetchMaxroll(b.id),b.url);nb.id=b.id;S.builds=S.builds.map(x=>x.id===b.id?nb:x);save();render()}catch(e){}}})();
 </script>
 </body>
 </html>

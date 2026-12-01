@@ -17,9 +17,10 @@ ipcMain.handle('net-get', async (_e, url) => {
 
 /* ---------- Dados do jogo (nomes oficiais em 14 idiomas) ---------- */
 const LANGS = ['deDE','enUS','esES','esMX','frFR','itIT','jaJP','koKR','plPL','ptBR','ruRU','trTR','zhCN','zhTW'];
+const EXTRAS = ['arvores', 'chefes'];
 const DADOS_USER = () => path.join(app.getPath('userData'), 'data');
 ipcMain.handle('data-get', async (_e, lang) => {
-  if (!LANGS.includes(lang)) throw new Error('idioma');
+  if (!LANGS.includes(lang) && !EXTRAS.includes(lang)) throw new Error('idioma');
   const baixado = path.join(DADOS_USER(), lang + '.json');
   if (fs.existsSync(baixado)) return fs.readFileSync(baixado, 'utf8');
   return fs.readFileSync(path.join(__dirname, 'data', lang + '.json'), 'utf8');
@@ -65,6 +66,13 @@ async function procurarAtualizacao(manual) {
           const d = JSON.parse(t);
           if (!d.u || !d.a || Object.keys(d.u).length < 100) throw new Error('dados incompletos (' + l + ')');
           fs.writeFileSync(path.join(DADOS_USER(), l + '.json'), t);
+        }
+        for (const x of EXTRAS) {
+          const t = await (await baixar(REPO_RAW + 'data/' + x + '.json')).text();
+          const d = JSON.parse(t);
+          if (x === 'arvores' && (!d.classes || Object.keys(d.classes).length < 5)) throw new Error('dados incompletos (' + x + ')');
+          if (x === 'chefes' && (!Array.isArray(d.chefes) || d.chefes.length < 5)) throw new Error('dados incompletos (' + x + ')');
+          fs.writeFileSync(path.join(DADOS_USER(), x + '.json'), t);
         }
         local.dados = info.dados; fs.writeFileSync(VER_FILE(), JSON.stringify(local));
         dadosNovos = true;

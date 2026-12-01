@@ -1,0 +1,137 @@
+"""Gera data/chefes.json: tabela de drops dos chefes da Temporada 15 (Hell's Legacy, patch 3.2.4).
+
+Fontes conferidas em 30/11/2026:
+  - op.gg/diablo4/boss-loot-tables (lista principal, por classe)
+  - aoeah.com (Season 15 boss loot table) para conferir; onde divergem, o item fica nos dois chefes com aviso
+  - icy-veins / lfcarry / timesaver / allthings.how para chaves, níveis e como farmar
+Os nomes dos itens são casados com os nomes oficiais em data/enUS.json (Diablo4Companion).
+
+Uso: python3 tools/gerar_chefes.py
+"""
+import json, os, re
+REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+EN = json.load(open(os.path.join(REPO, 'data', 'enUS.json'), encoding='utf-8'))['u']
+norm = lambda s: re.sub(r"[^a-z0-9]", '', s.lower().replace('’', "'"))
+BYNAME = {}
+for k, v in EN.items():
+    for kk in k.split(';'):
+        if kk.startswith('Talisman_'): continue
+        BYNAME.setdefault(norm(v[0]), kk)
+
+CHAVES = {
+    'covil': {'pt': 'Chave de Covil', 'en': 'Lair Key',
+              'como': 'Cai em Planos de Guerra, Helltide, Chefes Mundiais, eventos de Legião e no baú da Árvore dos Sussurros. Na Temporada 15 a rota mais rápida é a Helltide.',
+              'uso': 'Abre o baú (Hoard) dos chefes Iniciantes depois da luta. A luta em si é livre.'},
+    'maior': {'pt': 'Chave de Covil Maior', 'en': 'Greater Lair Key',
+              'como': 'Cai dos baús dos chefes Iniciantes (Varshan, Grigoire, Fera no Gelo, Lorde Zir, Urivar). Ou seja: farme os Iniciantes com Chaves de Covil e junte as Maiores.',
+              'uso': 'Abre o baú dos chefes Maiores (Duriel, Andariel, Arauto do Ódio, Carniceiro).'},
+    'superior': {'pt': 'Chave de Covil Superior', 'en': 'Superior Lair Key',
+                 'como': 'Depois de matar um chefe de covil, às vezes aparece uma emboscada de Belial. Derrotar essa emboscada deixa cair a Chave Superior (e mais uma rodada de loot do chefe). Antes da Temporada 14 era a Casca do Traidor (Betrayer\'s Husk); alguns guias ainda falam em 2 Cascas.',
+                 'uso': 'Abre o baú de Belial.'},
+    'escalada': {'pt': 'Sigilo de Escalada', 'en': 'Escalation Sigil',
+                 'como': 'Use numa Masmorra Pesadelo em Escalada e siga a sequência de masmorras até o Covil de Astaroth. Confira no jogo de onde vêm os Sigilos de Escalada nesta temporada.',
+                 'uso': 'Entrada da Masmorra Pesadelo em Escalada (Planos de Guerra: Recurring Nightmare).'},
+    'hordas': {'pt': 'Bússola das Hordas Infernais', 'en': 'Infernal Hordes Compass',
+               'como': 'Entre nas Hordas Infernais com a Bússola e junte 666 Éter Ardente (Burning Aether) na mesma corrida para enfrentar Bartuc.',
+               'uso': 'Entrada das Hordas Infernais.'},
+    'temporada': {'pt': 'Missão da temporada', 'en': 'Seasonal questline',
+                  'como': 'Faça a missão da Temporada 15 (com Deckard Cain) para liberar Baal, Mefisto e Diablo nos Pesadelos Despertos. As versões Capstone ficam no Tormento 10 ou mais.',
+                  'uso': 'Libera os Pesadelos Despertos dos Males Supremos.'},
+}
+
+# (id, nome pt, nome en, nível, local, chave do baú, troféu, {classe: [itens]})
+B = [
+ ('varshan', 'Eco de Varshan', 'Echo of Varshan', 'Iniciante', 'Toca Maligna · Árvore dos Sussurros (Malignant Burrow)', 'covil', 'Malignant Heart', {
+   'Barbarian': ['100,000 Steps', 'Overkill', 'Shard of Verathiel'], 'Druid': ['Autumnal Crown', 'Greatstaff of the Crone', 'Shard of Verathiel', 'Stone of Vehemen'],
+   'Necromancer': ["Hangman's Hand", 'Shard of Verathiel', 'The Hand of Naz'], 'Paladin': ['Seal of the Second Trumpet', 'Shard of Verathiel', 'Wreath of Auric Laurel'],
+   'Rogue': ["Death's Pavane", 'Eaglehorn', "Pitfighter's Gull", 'Shard of Verathiel'], 'Sorcerer': ['Levin Grasp', 'Onyx Soul', 'Raiment of the Sea', 'Shard of Verathiel'],
+   'Spiritborn': ["Balazan's Maxtlatl", 'Wound Drinker'], 'Warlock': ["Ae'grom's Schism", 'Seal of the Ophanim', 'Shard of Verathiel', 'Thrice-Woven Nightmare']}),
+ ('grigoire', 'Grigoire, o Santo Galvânico', 'Grigoire, The Galvanic Saint', 'Iniciante', 'Salão do Penitente · Estepes Secas (Hall of the Penitent)', 'covil', 'Living Steel', {
+   'Barbarian': ["Gohr's Devastating Grips", "Might of Qual-Kehk", "Paingorger's Gauntlets"], 'Druid': ["Hunter's Zenith", "Paingorger's Gauntlets", 'The Basilisk', 'Will of Stone'],
+   'Necromancer': ['Deathgrip', "Paingorger's Gauntlets", 'The Mortacrux'], 'Paladin': ['Bastion of Sir Matthias', "Paingorger's Gauntlets", 'Sunbrand'],
+   'Rogue': ['Desperate March', "Paingorger's Gauntlets", 'The Maestro'], 'Sorcerer': ["Paingorger's Gauntlets", 'Strike of Stormhorn', 'The Oculus', 'Vision of the Firestorm'],
+   'Spiritborn': ["Paingorger's Gauntlets", "Peacemonger's Signet", 'Sunstained War-Crozier'], 'Warlock': ['Cage of Madness', 'Hands of the Worldbreaker', "Paingorger's Gauntlets", 'Seed of Horazon', 'Sire of Sin']}),
+ ('fera', 'A Fera no Gelo', 'The Beast in the Ice', 'Iniciante', 'Fenda Glacial · Picos Partidos (Glacial Fissure)', 'covil', 'Distilled Fear', {
+   'Barbarian': ['Ring of the Ravenous', 'Signet of Pelghain', 'The Relentless Heart'], 'Druid': ['Accord of the Wilds', "Airidah's Inexorable Will", 'Malefic Crescent', 'Signet of Pelghain'],
+   'Necromancer': ['Deathless Visage', 'Howl from Below', 'Signet of Pelghain'], 'Paladin': ["Light's Rebuke", 'Sanctis of Kethamar', 'Signet of Pelghain'],
+   'Rogue': ['Orphan Maker', "Saboteur's Signet", 'Signet of Pelghain'], 'Sorcerer': ['Gift of Frost', 'Signet of Pelghain', 'Starfall Coronet', 'Vox Omnium'],
+   'Spiritborn': ['Protection of the Prime', 'Scorn of the Earth', 'Signet of Pelghain'], 'Warlock': ["Hellhound's Sabatons", "Kabraxis' Will", 'Signet of Pelghain', 'The Eightfold Idol']}),
+ ('zir', 'Lorde Zir', 'Lord Zir', 'Iniciante', 'O Caminho Escurecido · Picos Partidos (The Darkened Way)', 'covil', 'Exquisite Blood', {
+   'Barbarian': ['Fields of Crimson', 'Twin Strikes', "X'Fal's Corroded Signet"], 'Druid': ["Gathlen's Birthright", "Unsung Ascetic's Wraps", 'Waxing Gibbous', "X'Fal's Corroded Signet"],
+   'Necromancer': ["Cruor's Embrace", 'Sanguivor, Blade of Zir', "X'Fal's Corroded Signet"], 'Paladin': ['Judgment of Auriel', "Judicant's Glaivehelm"],
+   'Rogue': ['Shroud of Khanduras', 'Skyhunter', 'The Umbracrux', "X'Fal's Corroded Signet"], 'Sorcerer': ['Fang of the Vipermagi', 'Rimeblood', 'Staff of Lam Esen', "X'Fal's Corroded Signet"],
+   'Spiritborn': ['Ring of the Midday Hunt', 'Ring of Writhing Moon', "X'Fal's Corroded Signet"], 'Warlock': ['Dirge of Odium', 'Elegy', 'Fleshwrit Carapace', "X'Fal's Corroded Signet"]}),
+ ('urivar', 'Urivar', 'Urivar', 'Iniciante', 'Campos do Julgamento · Nahantu (Fields of Judgement)', 'covil', "Judicator's Mask", {
+   'Barbarian': ["Mantle of Mountain's Fury", 'Unbroken Chain', "Yen's Blessing"], 'Druid': ['Dark Howl', 'Dolmen Stone', 'Kilt of Blackwing', "Yen's Blessing"],
+   'Necromancer': ['Gospel of the Devotee', 'Will of Rathma', "Yen's Blessing"], 'Paladin': ["Cathedral's Song", "Herald's Morningstar", "Yen's Blessing"],
+   'Rogue': ["Cassia's Grace", 'Windforce', 'Writhing Band of Trickery', "Yen's Blessing"], 'Sorcerer': ['Flamescar', 'Iceheart Brais', 'Molten Band', "Yen's Blessing"],
+   'Spiritborn': ['Band of First Breath', "Sunbird's Gorget", "Yen's Blessing"], 'Warlock': ['Cowl of Malefic Torment', 'Infernal Homunculus', 'The Blade of Sight Aflame', "Yen's Blessing"]}),
+ ('duriel', 'Eco de Duriel', 'Echo of Duriel', 'Maior', 'Fenda Escancarada · Kehjistan (Gaping Crevasse)', 'maior', 'Shard of Agony', {
+   'Barbarian': ["Dark Stalker's Medallion", 'Rage of Harrogath', 'Razorplate', 'Sabre of Tsasgal'], 'Druid': ['Fractured Runestone', "Greenwalker's Oath", 'Mark of the Old Wolf', 'Razorplate'],
+   'Necromancer': ['Mutilator Plate', "Path of Trag'Oul", 'Razorplate', 'The Undercrown'], 'Paladin': ['Razorplate', 'Supplication', 'Ward of the White Dove'],
+   'Rogue': ['Bands of Ichorous Rose', 'Condemnation', 'Razorplate', "Sea Lord's Fine Gloves"], 'Sorcerer': ['Blue Rose', 'Galvanic Azurite', 'Razorplate', 'Staff of Endless Rage'],
+   'Spiritborn': ['Razorplate', "Widow's Web", 'Wushe Nak Pa'], 'Warlock': ['Gauntlets of Sheol', 'Morlu Fleshward', 'Razorplate', 'Rictus of Terror', 'Scourge of Duriel']}),
+ ('andariel', 'Eco de Andariel', 'Echo of Andariel', 'Maior', 'Salão do Enforcado · Kehjistan (Hanged Man\'s Hall)', 'maior', 'Pincushioned Doll', {
+   'Barbarian': ["Ancients' Oath", 'Emblem of Staalbreak', 'Godslayer Crown', 'Hellhammer'], 'Druid': ['Godslayer Crown', "Greenwalker's Signet", 'Insatiable Fury', "Storm's Companion"],
+   'Necromancer': ['Ebonpiercer', 'Godslayer Crown', "Kessime's Legacy", 'Lidless Wall'], 'Paladin': ['Argent Veil', 'Dawnfire', 'Godslayer Crown'],
+   'Rogue': ["Assassin's Stride", 'Beastfall Boots', 'Deathmask of Nirmitruq', 'Godslayer Crown'], 'Sorcerer': ["Drognan's Anguish", "Esadora's Overflowing Cameo", 'Godslayer Crown', 'Orsivane'],
+   'Spiritborn': ['Craze of the Dead God', 'Godslayer Crown', 'Jacinth Shell'], 'Warlock': ['Anathema of the Primes', 'Godslayer Crown', 'Night Terror', 'Scepter of the Three']}),
+ ('arauto', 'Arauto do Ódio', 'Harbinger of Hatred', 'Maior', 'Covil do Arauto · Nahantu (Harbinger\'s Den)', 'maior', 'Abhorrent Heart', {
+   'Barbarian': ['Bane of Ahjad-Den', "Nomad's Longing Heart", 'Temerity', 'Ugly Bastard Helm'], 'Druid': ['Fleshrender', "Ifeh's Dire Totem", 'Might of the Ursine', 'Temerity'],
+   'Necromancer': ['Blood Wake', 'Pact of Bone', 'Temerity', 'The Gloom Ward'], 'Paladin': ['Gate of the Red Dawn', 'Mantle of the Grey', 'Temerity'],
+   'Rogue': ["Etna's Lost Dagger", "Scoundrel's Leathers", 'Shrouded Gift', 'Temerity'], 'Sorcerer': ['Flameweaver', 'Sidhe Bindings', "Tal Rasha's Iridescent Loop", 'Temerity'],
+   'Spiritborn': ['Protean Heart', 'Sepazontec', 'Temerity'], 'Warlock': ["Bridle of Tor'Baalos", 'Spine of Tathamet', 'Temerity', 'The Fecund Seal']}),
+ ('carniceiro', 'O Carniceiro', 'The Butcher', 'Maior', 'O Assador · Gea Kul (The Broiler)', 'maior', 'Fresh Meat', {
+   'Barbarian': ['Chainscourged Mail', "Ramaladni's Magnum Opus", 'Ring of Red Furor', "The Butcher's Cleaver"], 'Druid': ['Fury of the Wilds', 'Heart of Azgar', 'Purified Lightbringer', "The Butcher's Cleaver"],
+   'Necromancer': ['Mace of King Leoric', 'Red Blessing', "The Butcher's Cleaver", 'Vengeful Sinew'], 'Paladin': ['March of the Stalwart Soul', 'Red Sermon', "The Butcher's Cleaver"],
+   'Rogue': ['Cowl of the Nameless', 'Fist of the Iron Rose', "Scoundrel's Kiss"], 'Sorcerer': ['Emberfury', "Shanar's Resonance", 'Staff of Zerae'],
+   'Spiritborn': ['Hesha e Kesungi', 'Path of the Emissary'], 'Warlock': ['Hellbrand Signet', 'Lurid Pact', "Moloch's Beating Flame", 'Nails of the Gore-Crowned', "The Butcher's Cleaver"]}),
+ ('astaroth', 'Astaroth', 'Astaroth', 'Pesadelo', 'Masmorra Pesadelo em Escalada (Escalating Nightmare Dungeon)', 'escalada', 'Ash of the Charred Duke', {
+   'Barbarian': ['Battle Trance', 'Crown of Lucion', 'Hooves of the Mountain God', 'The Third Blade'], 'Druid': ['Crown of Lucion', 'Dirge of Airidah', "Mad Wolf's Glee", 'Wildheart Hunger'],
+   'Necromancer': ['Blood Moon Breeches', 'Bloodless Scream', 'Crown of Lucion', 'Ring of the Sacrilegious Soul'], 'Paladin': ['Crown of Lucion', "Griswold's Opus", 'Herald of Zakarum'],
+   'Rogue': ["Asheara's Khanjar", 'Crown of Lucion', 'Eyes in the Dark', "Gladiator's Triumph"], 'Sorcerer': ['Crown of Lucion', "Esu's Heirloom", 'Fractured Winterglass', 'Hail of Verglas'],
+   'Spiritborn': ['Crown of Lucion', 'Echo of Kwatli', 'Ring of the Midnight Sun', 'Rod of Kepeleke'], 'Warlock': ['Bindings of Attrition', 'Crown of Lucion', 'Footfalls of the Waning World', 'Hecaton Chasm', 'Litany of Sable']}),
+ ('bartuc', 'Bartuc', 'Bartuc, Lord of Chaos', 'Hordas', 'Hordas Infernais (Infernal Hordes)', 'hordas', 'Chaotic Essence', {
+   'Barbarian': ["Arreat's Bearing", 'Azurewrath', 'The Open Eye of Gorgorra', 'Tuskhelm of Joritz the Mighty'], 'Druid': ['Azurewrath', 'Earthbreaker', 'Khamsin Steppewalkers', 'Mjölnic Ryng'],
+   'Necromancer': ['Azurewrath', "Gravewalker's Hand", 'Omen of Pain', 'The Unmaker'], 'Paladin': ['Arcadia', 'Azurewrath', 'Sundered Night'],
+   'Rogue': ['Azurewrath', 'Grasp of Shadow', 'Misericorde', 'Word of Hakan'], 'Sorcerer': ['Axial Conduit', 'Azurewrath', 'Ophidian Iris', 'Raiment of the Infinite'],
+   'Spiritborn': ['Harmony of Ebewaka', "Loyalty's Mantle"], 'Warlock': ['Azurewrath', 'Eye of Baal', 'Hand of Apotheosis', 'Sashes of the Wretched', 'The Hemat Stone']}),
+ ('supremos', 'Baal · Mefisto · Diablo', 'Prime Evils (Season 15)', 'Temporada', 'Pesadelos Despertos (Waking Nightmares) · Capstone no Tormento 10+', 'temporada', '', {
+   '*': ["Arioc's Needle", "Henri's Perquisition", 'In-Geom', "Messerschmidt's Reaver", 'The Furnace', "Leoric's Crown", 'Nemesis Bracers', "Squirt's Blouse", 'Stone of Jordan']}),
+]
+# onde as duas fontes discordam: o item também pode estar neste outro chefe
+DIVERGE = {'Morlu Fleshward': 'fera', 'The Oculus': 'fera', 'Vox Omnium': 'varshan'}
+
+GERAL = ['Azurewrath', 'Rustbitten Dirk', 'Shard of Verathiel', "The Butcher's Cleaver", 'Thousand-Eye Reaver', 'Crown of Lucion', 'Endurant Faith', 'Fists of Fate', 'Flickerstep',
+         'Frostburn', 'Godslayer Crown', "Paingorger's Gauntlets", 'Penitent Greaves', "Rakanoth's Wake", 'Razorplate', 'Soulbrand', 'Tassets of the Dawning Sky', 'Temerity', "Tibault's Will",
+         'Wyrdskin', "Yen's Blessing", "Banished Lord's Talisman", 'Blood-Mad Idol', "Locran's Talisman", "Mother's Embrace", 'Signet of Pelghain', "Thundergod's Blessing", 'Wendigo Brand', "X'Fal's Corroded Signet"]
+MITICOS = ['Ahavarion, Spear of Lycander', 'Doombringer', "El'Druin, Sword of Justice", 'Nesekem, the Herald', 'Shattered Vow', 'The Grandfather', "Andariel's Visage", 'Harlequin Crest',
+           'Heir of Perdition', 'Shroud of False Death', "Tyrael's Might", 'Melted Heart of Selig', 'Ring of Starless Skies']
+
+faltou = set()
+def ids(names):
+    out = []
+    for n in names:
+        k = BYNAME.get(norm(n))
+        if k: out.append(k)
+        else: faltou.add(n); out.append('?' + n)
+    return out
+
+chefes = []
+for bid, pt, en, nivel, local, chave, trofeu, itens in B:
+    chefes.append({'id': bid, 'pt': pt, 'en': en, 'nivel': nivel, 'local': local, 'chave': chave, 'trofeu': trofeu,
+                   'itens': {c: ids(v) for c, v in itens.items()}})
+dv = {}
+for n, outro in DIVERGE.items():
+    k = BYNAME.get(norm(n))
+    if k: dv[k] = outro
+out = {'temporada': 15, 'nome': "Hell's Legacy", 'atualizado': '2026-11-30', 'patch': '3.2.4',
+       'regras': ['Chefes de covil abrem a partir do Tormento 1. A luta é livre; a chave abre o baú (Hoard) depois.',
+                  'Belial deixa escolher a lista de outro chefe e tem chance bem maior de item mítico.',
+                  'O troféu de cada chefe pode ser transmutado no Cubo Horádrico em itens do baú daquele chefe.'],
+       'chaves': CHAVES, 'chefes': chefes, 'divergem': dv,
+       'belial': {'id': 'belial', 'pt': 'Belial, Senhor das Mentiras', 'en': 'Belial, Lord of Lies', 'nivel': 'Exaltado', 'local': 'Palácio do Enganador · Kehjistan (oeste do ponto de Tarsarak)', 'chave': 'superior'},
+       'geral': ids(GERAL), 'miticos': ids(MITICOS),
+       'fontes': ['op.gg/diablo4/boss-loot-tables', 'aoeah.com (Season 15 boss loot table)', 'icy-veins.com', 'lfcarry.com', 'timesaver.gg', 'allthings.how']}
+json.dump(out, open(os.path.join(REPO, 'data', 'chefes.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+print('chefes:', len(chefes), '· itens sem nome oficial:', sorted(faltou))
