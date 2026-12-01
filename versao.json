@@ -1,9 +1,9 @@
 {
-  "version": "0.8.2",
+  "version": "0.9.0",
   "data": "2026-11-30",
   "dados": "2026-12-01-3.3.0.74415",
   "notas": [
-    "Lê o payload do código IB1 do Infinity Builds"
+    "Infinity Builds: importa Equipamento e Paragon além das Habilidades"
   ],
   "exe_minimo": "0.3.0"
 }

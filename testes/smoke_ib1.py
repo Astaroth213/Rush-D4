@@ -1,7 +1,7 @@
 # Código "IB1.skills." (botão Copiar código) em versão 1, inclusive com dados aninhados
 import asyncio,http.server,threading,functools,json
 from playwright.async_api import async_playwright
-C=json.load(open('/tmp/ibcodes.json'))
+C=json.load(open('/home/claude/rush-d4/testes/fixture_ib_sinteticos.json'))
 def serve():
   class Q(http.server.SimpleHTTPRequestHandler):
     def log_message(self,*a):pass

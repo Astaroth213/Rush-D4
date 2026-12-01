@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="rush-d4-version" content="0.8.2">
+<meta name="rush-d4-version" content="0.9.0">
 <title>Rush D4</title>
 <style>
 :root{--bg:#110d0d;--side:#170f0f;--card:#181111;--card2:#221818;--line:#2c1d1d;--txt:#ede4da;--mut:#b9ada1;--acc:#e8735f;--acc2:#f39a88;--sel:#2a1515;--on:#3a1a16}
@@ -263,6 +263,44 @@ const IB_RX=/(?:^|[:_-])skill-(\d+)$/;
 function ibAcha(o,teste,prof){if(prof>6||!o||typeof o!=="object")return null;if(teste(o))return o;for(const k in o){const r=ibAcha(o[k],teste,(prof||0)+1);if(r)return r}return null}
 const IB_ID=k=>{const m=IB_RX.exec(String(k));return m?+m[1]:null};
 function ibHash(s){let h=5381;for(let i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))>>>0;return h.toString(36)}
+/* IB: equipamento e paragon */
+const IB_SLOT={helm:"4",chest:"5",offhand:"6",weapon:"7",mainhand:"7",bludgeoning:"8",slashing:"9",ranged:"10",dualwield1:"11",weapon1:"11",dualwield2:"12",weapon2:"12",gloves:"13",pants:"14",legs:"14",boots:"15",ring1:"16",ring2:"17",amulet:"18",seal:"20",charm1:"21",charm2:"22",charm3:"23",charm4:"24",charm5:"25",charm6:"26"};
+const ibKey=(raw,dict)=>{const s=String(raw||"").replace(/^[a-z-]+::/,"").replace(/^item-/,"").replace(/-itm$/,"").replace(/-/g,"_").toLowerCase();if(!dict)return s;if(!ibKey._c)ibKey._c=new Map();let m=ibKey._c.get(dict);if(!m){m={};for(const k in dict)m[k.toLowerCase()]=k;ibKey._c.set(dict,m)}return m[s]||m["item_"+s]||null};
+const ibAspNome=n=>String(n||"").toLowerCase().replace(/\baspect\b/g,"").replace(/\s+/g," ").trim();
+function ibAspId(a,nome){const E0=EN();const alvo=ibAspNome(nome);if(alvo)for(const k in E0.a){if(ibAspNome(E0.a[k][0])===alvo)return k}return null}
+const IB_AFX=[[/veryfast-weapon-damage|weapon-damage/,"Weapon Damage (implicit)"],[/skillrankbonus-\w+-category-(\w+)/,m=>"to "+m[1][0].toUpperCase()+m[1].slice(1)+" Skills"],[/skillrankbonus-[a-z]+-[a-z]+-(\w+)$/,m=>"to "+ibSkill(m[1])+" (rank)"],[/cdr-tag-generic-(\w+)/,m=>m[1][0].toUpperCase()+m[1].slice(1)+" Cooldown Reduction"],[/damagetype-(\w+)/,m=>"Damage type: "+m[1][0].toUpperCase()+m[1].slice(1)],[/evade-attack-reset/,"Evade resets Attack"],[/corestat-(\w+)/,(m)=>m[1][0].toUpperCase()+m[1].slice(1)],[/lifemax|(^|-)life$/,"Maximum Life"],[/cooldownreduction/,"Cooldown Reduction"],[/critchance/,"Critical Strike Chance"],[/critdamage/,"Critical Strike Damage"],[/damage-to-vulnerable/,"Vulnerable Damage"],[/luck/,"Lucky Hit Chance"],[/(^|-)armor$/,"Armor"],[/resistance-single-(\w+)/,m=>m[1][0].toUpperCase()+m[1].slice(1)+" Resistance"],[/resistance-all/,"Resistance to All Elements"],[/attackspeed/,"Attack Speed"],[/movementspeed|movespeed/,"Movement Speed"],[/damagereduction/,"Damage Reduction"],[/overpower/,"Overpower Damage"]];
+function ibSkill(t){const k=L().k||{},E0=EN().k||{};const a=String(t).toLowerCase();for(const n in E0){if(n.toLowerCase().replace(/[^a-z]/g,"")===a)return (k[n]||E0[n]||n)}return humanize(t)}
+const IB_PCT=/chance|damage|reduction|speed|cooldown|luck|vulnerable/i;const IB_NOPCT=/^to |Damage type|Evade/;
+function ibAfxTxt(a){const id=String(a.affixId||"").replace(/^affix-/,"");let nome=null;for(const [rx,f] of IB_AFX){const m=rx.exec(id);if(m){nome=typeof f==="function"?f(m):f;break}}
+  if(!nome)nome=humanize(id.replace(/^(s\d+|x\d+|tempered|generic|talisman)-/g,"").replace(/-tier\d+$/,"").replace(/-/g,"_"));
+  const v=a.value;if(v==null||v==="")return nome;const pct=IB_PCT.test(nome)&&!IB_NOPCT.test(nome)&&+v<500;
+  return (nome.startsWith("to ")?"+"+v+" ":"+"+(+v).toLocaleString("pt-BR")+(pct?"%":"")+" ")+nome+(a.greater?" (maior)":"")}
+function ibGear(o){
+  const gear=ibAcha(o,x=>Array.isArray(x.gear))||(Array.isArray(o)?{gear:o}:null);
+  if(!gear)throw new Error("não achei os itens no código de Equipamento");
+  const U=EN().u,R=EN().r||{};const out=[];
+  for(const g of gear.gear){if(!g||!g.itemId)continue;
+    const slot=IB_SLOT[String(g.slot||"").toLowerCase()];if(!slot)continue;
+    const id=ibKey(g.itemId,U)||ibKey(g.itemId).replace(/(^|_)([a-z])/g,(m,a,c)=>a+c.toUpperCase());
+    const asp=g.aspectId?ibAspId(g.aspectId,g.itemName):null;
+    const afx=lista(g.affixes).filter(a=>a&&!a.removed);
+    out.push({slot,id,kind:/mythic/.test(g.kind)&&/_Unique_/i.test(id)?"Único":kindOf(id,{}),myth:/mythic/.test(g.kind||""),hor:!!g.horadricAffix,aspects:asp?[asp]:[],ibAsp:asp?"":(g.aspectId&&g.itemName||""),
+      explicits:afx.filter(a=>!a.tempered).map(a=>({txt:ibAfxTxt(a)})),tempered:afx.filter(a=>a.tempered).map(a=>({txt:ibAfxTxt(a)})),
+      sockets:lista(g.sockets).filter(Boolean).map(r=>ibKey(r,R)||ibKey(r).replace(/(^|_)([a-z])/g,(m,a,c)=>a+c.toUpperCase())),mw:+g.masterworkLevel||0});
+  }
+  out.sort((a,b)=>SLOT_ORDER.indexOf(a.slot)-SLOT_ORDER.indexOf(b.slot));
+  return out;
+}
+function ibParagon(o){
+  const q=ibAcha(o,x=>x.np&&typeof x.np==="object");if(!q)throw new Error("não achei os tabuleiros no código de Paragon");
+  const B0=EN().b||{},G0=EN().g||{};const bid=k=>String(k).split("::")[1]||"";
+  const ordem=[];const add=k=>{if(k&&!ordem.includes(k))ordem.push(k)};
+  Object.keys(q.np).filter(k=>/-00$/.test(bid(k))).forEach(k=>add(bid(k)));
+  lista(q.sl).forEach(x=>add(bid(x.boardId)));Object.keys(q.np).forEach(k=>add(bid(k)));
+  const gl={};for(const k in (q.g||{})){gl[bid(k)]=String(q.g[k]).replace(/^glyph::/,"")}
+  const boards=ordem.map(b=>{const np=Object.keys(q.np).find(k=>bid(k)===b);return{id:ibKey(b,B0)||b,glyph:gl[b]?(ibKey(gl[b],G0)||gl[b]):"",glyphLevel:0,n:np?lista(q.np[np]).length:0}});
+  return{steps:[{name:"Paragon completo",boards}],position:0};
+}
 function normaliseIbSkills(o,code){
   const ck0=ibAcha(o,x=>x.c||x.class||x.cls||x.classId||x.className);
   const ck=ck0&&(ck0.c||ck0.class||ck0.cls||ck0.classId||ck0.className);
@@ -310,6 +348,7 @@ function itemName(it,l){
   if(T.u[it.id])return T.u[it.id][0];
   if(it.aspects.length&&T.a[it.aspects[0]])return T.a[it.aspects[0]][0];
   if(it.aspects.length&&!/Talisman|Runeword/.test(it.id))return baseName(it)+" com aspecto novo (ainda sem nome no app)";
+  if(it.ibAsp)return it.ibAsp;
   const tn=talismanName(it.id);if(tn)return tn;
   const rw=/^Runeword_(.+)$/.exec(it.id);if(rw)return"Palavra de runa "+humanize(rw[1]);
   if(it.kind==="Lendário")return baseName(it)+" lendário, qualquer aspecto";
@@ -328,10 +367,11 @@ function talismanName(id){
 }
 function baseName(it){for(const[r,n]of BASES)if(r.test(it.id))return n;return SLOTS[it.slot]||"Item"}
 const aspName=(nid,l)=>{const T=l||L();return T.a[nid]?T.a[nid][0]:"Aspecto "+nid};
-const runeName=(id,l)=>{const T=l||L();const k=String(id).replace(/^Item_/,"");return T.r[k]?T.r[k][0]:(/^Gem_/.test(id)?humanize(id.replace(/_\d+$/,"")):humanize(id))};
+const GEMS={amethyst:"Ametista",sapphire:"Safira",ruby:"Rubi",emerald:"Esmeralda",topaz:"Topázio",diamond:"Diamante",skull:"Caveira"};
+const runeName=(id,l)=>{const T=l||L();const k=String(id).replace(/^Item_/,"");if(T.r[k])return T.r[k][0];const g=/^gem_([a-z]+)/i.exec(k);if(g)return (l?g[1][0].toUpperCase()+g[1].slice(1).toLowerCase():(GEMS[g[1].toLowerCase()]||humanize(g[1])));return humanize(id)};
 const boardName=(id,l)=>{const T=l||L();return T.b[id]||humanize(id)};
 const glyphName=(id,l)=>{const T=l||L();return T.g[id]||(id?humanize(id):"")};
-const affixTxt=(a,l)=>{const T=l||L();let t=T.f[a.nid]||"";if(!t)return"";let i=0;t=t.replace(/#/g,()=>{const v=a.values[i++];return v==null?"#":String(+(+v).toFixed(1))});return t};
+const affixTxt=(a,l)=>{if(a.txt)return a.txt;const T=l||L();let t=T.f[a.nid]||"";if(!t)return"";let i=0;t=t.replace(/#/g,()=>{const v=a.values[i++];return v==null?"#":String(+(+v).toFixed(1))});return t};
 const dual=(pt,en)=>`<b>${esc(pt)}</b>${S.lang!=="enUS"&&en&&en!==pt?`<span class="en">${esc(en)}</span>`:""}`;
 
 /* ================= Onde cai ================= */
@@ -382,14 +422,14 @@ function vBuilds(){
    <div style="display:flex;gap:8px;flex-wrap:wrap"><input type="text" id="impUrl" style="flex:1;min-width:260px" placeholder="https://maxroll.gg/d4/planner/..."><button class="btn" id="impGo">Importar</button></div>`;
   const campo=(id,lab,ph,dis)=>`<label class="ibrow"><span>${lab}</span><input type="text" id="${id}" placeholder="${ph}"${dis?' disabled title="Chegando: falta conhecer o formato deste código"':""}></label>`;
   const fIb=`<p class="mut" style="margin:0">Na página da build, clique em "Copiar código" em cada aba e cole aqui. Também aceita o link do planejador de habilidades.</p>
-   <div class="ibform">${campo("ibSk","Habilidades","cole o código ou o link do planejador")}${campo("ibGe","Equipamento","em breve (opcional)",1)}${campo("ibPa","Paragon","em breve (opcional)",1)}</div>
+   <div class="ibform">${campo("ibSk","Habilidades","cole o código ou o link do planejador")}${campo("ibGe","Equipamento","cole o código de Equipamento (opcional)")}${campo("ibPa","Paragon","cole o código de Paragon (opcional)")}</div>
    <div style="display:flex;justify-content:flex-end"><button class="btn" id="ibGo">Importar</button></div>`;
   return `${header()}<div class="grid2"><section class="card"><h2>Importar build</h2>${tabs}
    ${ib?fIb:fMx}
    <p class="msg" id="impMsg" role="status"></p>
    <h2 style="margin-top:8px">Minhas builds</h2>${rows?`<ul class="list">${rows}</ul>`:'<p class="msg">Nenhuma build ainda.</p>'}</section>
-   ${ib?`<aside class="card"><b>Como pegar o código</b><ol class="msg" style="padding-left:18px;margin:0;display:flex;flex-direction:column;gap:6px"><li>Abra a build no site do Infinity Builds.</li><li>Na aba Habilidades, clique em "Copiar código de Habilidades".</li><li>Cole no campo Habilidades e clique em Importar.</li></ol>
-   <p class="msg">O código já traz a build inteira, então o programa lê tudo no seu PC, sem acessar o site. O caminho de leveling vira etapas de 10 em 10 níveis.</p></aside>`:`<aside class="card"><b>Como pegar o link</b><ol class="msg" style="padding-left:18px;margin:0;display:flex;flex-direction:column;gap:6px"><li>Abra o guia da build no site da Maxroll.</li><li>Clique em "Open in Planner" (abrir no Planner).</li><li>Copie o endereço da página e cole aqui.</li></ol>
+   ${ib?`<aside class="card"><b>Como pegar o código</b><ol class="msg" style="padding-left:18px;margin:0;display:flex;flex-direction:column;gap:6px"><li>Abra a build no site do Infinity Builds.</li><li>Em cada aba (Habilidades, Equipamento, Paragon), clique em "Copiar código".</li><li>Cole cada código no campo certo e clique em Importar. Pode colar só um ou dois.</li></ol>
+   <p class="msg">O código já traz a build inteira, então o programa lê tudo no seu PC, sem acessar o site. O caminho de leveling vira etapas de 10 em 10 níveis. Os afixos dos itens aparecem em inglês por enquanto.</p></aside>`:`<aside class="card"><b>Como pegar o link</b><ol class="msg" style="padding-left:18px;margin:0;display:flex;flex-direction:column;gap:6px"><li>Abra o guia da build no site da Maxroll.</li><li>Clique em "Open in Planner" (abrir no Planner).</li><li>Copie o endereço da página e cole aqui.</li></ol>
    <p class="msg">O programa busca a build só quando você clica em Importar ou Atualizar, e guarda uma cópia no seu PC. Ele não mexe no jogo.</p></aside>`}</div>`;
 }
 
@@ -812,19 +852,30 @@ document.addEventListener("click",async ev=>{
   if(t.dataset.pstep!=null){const b=B();const e=endSel(b);S.pstep[b.id+"|"+e.i]=+t.dataset.pstep;save();render();return}
   if(t.dataset.use){S.active=t.dataset.use;save();render();return}
   if(t.dataset.del){if(!confirm("Apagar esta build do programa?"))return;S.builds=S.builds.filter(b=>b.id!==t.dataset.del);if(S.active===t.dataset.del)S.active=S.builds[0]?S.builds[0].id:null;save();render();return}
-  if(t.dataset.raw){const old=t.textContent;t.disabled=true;t.textContent="Salvando...";try{const bb=S.builds.find(x=>x.id===t.dataset.raw);const raw=bb&&bb.src==="ib"?{ib:bb.ib,skills:await ibAbre(await ibDecode(ibCodeOf(bb.ib.s).code))}:await fetchMaxroll(t.dataset.raw);const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(raw)],{type:"application/json"}));a.download="rush-d4-build-"+t.dataset.raw+".json";document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000)}catch(e){alert("Não consegui salvar: "+e.message)}finally{t.disabled=false;t.textContent=old}return}
+  if(t.dataset.raw){const old=t.textContent;t.disabled=true;t.textContent="Salvando...";try{const bb=S.builds.find(x=>x.id===t.dataset.raw);const raw=bb&&bb.src==="ib"?{ib:bb.ib,skills:bb.ib.s?await ibAbre(await ibDecode(ibCodeOf(bb.ib.s).code)):null,gear:bb.ib.g?await ibAbre(await ibDecode(ibCodeOf(bb.ib.g).code)):null,paragon:bb.ib.p?await ibAbre(await ibDecode(ibCodeOf(bb.ib.p).code)):null}:await fetchMaxroll(t.dataset.raw);const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(raw)],{type:"application/json"}));a.download="rush-d4-build-"+t.dataset.raw+".json";document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000)}catch(e){alert("Não consegui salvar: "+e.message)}finally{t.disabled=false;t.textContent=old}return}
   if(t.dataset.upd){const b=S.builds.find(x=>x.id===t.dataset.upd);try{const raw=await fetchMaxroll(b.id);const nb=normaliseMaxroll(raw,b.url);S.builds=S.builds.map(x=>x.id===b.id?nb:x);save();render()}catch(e){alert("Não consegui atualizar: "+e.message)}return}
   if(t.dataset.imptab){S.impTab=t.dataset.imptab;render();const f=$(S.impTab==="ib"?"#ibSk":"#impUrl");if(f)f.focus();return}
   if(t.id==="ibGo"){
-    const msg=$("#impMsg");const c=ibCodeOf($("#ibSk").value);
-    if(c===""){msg.textContent="Cole o código de Habilidades.";msg.className="msg err";return}
-    if(!c){msg.textContent="Isso não parece um código do Infinity Builds. Use o botão \"Copiar código de Habilidades\" da build.";msg.className="msg err";return}
-    if(c.kind!=="skills"){msg.textContent="Esse é o código de "+c.kind+". No campo Habilidades vai o código da aba Habilidades.";msg.className="msg err";return}
-    t.disabled=true;msg.textContent="Lendo o código...";msg.className="msg";
-    try{const b=normaliseIbSkills(await ibAbre(await ibDecode(c.code)),c.full);
+    const msg=$("#impMsg");const err=m=>{msg.textContent=m;msg.className="msg err";t.disabled=false};
+    const campos=[["ibSk","skills","Habilidades"],["ibGe","gear","Equipamento"],["ibPa","paragon","Paragon"]].map(([id,k,nm])=>({id,k,nm,v:$("#"+id).value,c:ibCodeOf($("#"+id).value)}));
+    if(campos.every(x=>x.c===""))return err("Cole pelo menos um código.");
+    for(const x of campos){if(x.c===null)return err("O campo "+x.nm+" não parece um código do Infinity Builds. Use o botão \"Copiar código\" da aba "+x.nm+".");
+      if(x.c&&x.c.kind!==x.k&&!(x.k==="skills"&&!/^IB/.test(x.c.full)))return err("No campo "+x.nm+" está o código de "+({skills:"Habilidades",gear:"Equipamento",paragon:"Paragon"}[x.c.kind]||x.c.kind)+". Troque de campo.")}
+    t.disabled=true;msg.textContent="Lendo os códigos...";msg.className="msg";
+    try{
+      const dec={};for(const x of campos)if(x.c){try{dec[x.k]=await ibAbre(await ibDecode(x.c.code))}catch(e){throw new Error(x.nm+": "+e.message)}}
+      const codes=campos.filter(x=>x.c).map(x=>x.c.full).join("|");
+      let b;
+      if(dec.skills){try{b=normaliseIbSkills(dec.skills,campos[0].c.full)}catch(e){throw new Error("Habilidades: "+e.message)}}
+      else{const any=dec.gear||dec.paragon;const ck=(ibAcha(any,x=>x.classId||x.c)||{});const cls=CLS_KEY(ck.classId||ck.c);if(!cls)throw new Error("não achei a classe nos códigos");
+        b={pv:6,src:"ib",cls,season:null,date:"",profiles:[{name:"Build completa",level:0,items:[],bar:[],trees:[],shard:"",paragon:{steps:[],position:0}}],imported:new Date().toISOString(),name:"Infinity Builds · "+(CLS_NOME[cls]||cls),url:"https://infinitybuilds.gg/pt-BR"}}
+      const fim=b.profiles[b.profiles.length-1];fim.name="Build completa";if(fim.trees[0])fim.trees[0].name="Build completa";
+      if(dec.gear){try{fim.items=ibGear(dec.gear)}catch(e){throw new Error("Equipamento: "+e.message)}}
+      if(dec.paragon){try{fim.paragon=ibParagon(dec.paragon)}catch(e){throw new Error("Paragon: "+e.message)}}
+      b.id="ib-"+ibHash(codes);b.ib={s:campos[0].c?campos[0].c.full:"",g:campos[1].c?campos[1].c.full:"",p:campos[2].c?campos[2].c.full:""};
       S.builds=S.builds.filter(x=>x.id!==b.id).concat([b]);S.active=b.id;delete S.follow[b.id];setFollow(b,0);
-      S.view=isLev(b.profiles[0])?"lev":"hab";save();render();
-    }catch(e){msg.textContent="Não consegui ler o código: "+e.message+".";msg.className="msg err";t.disabled=false}
+      S.view=isLev(b.profiles[0])?"lev":(dec.gear?"itens":"hab");save();render();
+    }catch(e){err("Não consegui ler: "+e.message+".")}
     return}
   if(t.id==="impGo"){
     const msg=$("#impMsg");const p=parseMaxrollUrl($("#impUrl").value);
@@ -848,7 +899,7 @@ document.addEventListener("change",ev=>{
   if(t.id==="chefOnly"){S.chefOnly=t.checked;render();return}
   if(t.dataset&&t.dataset.done){toggleDone(t.dataset.done,t.checked);render();return}
 });
-document.addEventListener("keydown",ev=>{if(ev.key==="Enter"&&ev.target.id==="impUrl"){const b=$("#impGo");if(b)b.click()}if(ev.key==="Enter"&&ev.target.id==="ibSk"){const b=$("#ibGo");if(b)b.click()}});
+document.addEventListener("keydown",ev=>{if(ev.key==="Enter"&&ev.target.id==="impUrl"){const b=$("#impGo");if(b)b.click()}if(ev.key==="Enter"&&/^ib(Sk|Ge|Pa)$/.test(ev.target.id)){const b=$("#ibGo");if(b)b.click()}});
 
 /* ================= Atualização pelo GitHub ================= */
 const PAGE_VER=(document.querySelector('meta[name="rush-d4-version"]')||{}).content||"";
