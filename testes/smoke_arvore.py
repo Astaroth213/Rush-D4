@@ -36,6 +36,7 @@ async def main():
     await pg.click("#tAll");await pg.wait_for_timeout(200);await pg.screenshot(path="/tmp/t_arv3.png")
     # chefes
     await pg.click("nav [data-v=chefes]");await pg.wait_for_timeout(400)
+    await pg.select_option("#endSel",label="Midgame");await pg.wait_for_timeout(300)
     t=await pg.inner_text("#main");i=t.find("Qual farmar primeiro");print("rota:",t[i:i+700].replace("\n"," | "))
     await pg.screenshot(path="/tmp/t_chef.png",full_page=True)
     await pg.click("#chefTodas");await pg.wait_for_timeout(200)

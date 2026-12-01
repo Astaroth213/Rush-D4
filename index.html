@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="rush-d4-version" content="0.3.0">
+<meta name="rush-d4-version" content="0.3.1">
 <title>Rush D4</title>
 <style>
 :root{--bg:#110d0d;--side:#170f0f;--card:#181111;--card2:#221818;--line:#2c1d1d;--txt:#ede4da;--mut:#b9ada1;--acc:#e8735f;--acc2:#f39a88;--sel:#2a1515;--on:#3a1a16}
@@ -76,9 +76,11 @@ nav button.updb{margin:0 0 6px;border:1px solid #5a3030;text-align:center;font-s
 .treewrap circle.n.sel{stroke:#fff;stroke-width:34}
 .treewrap circle.n:hover{stroke:#f4d9c9;stroke-width:26}
 .treewrap text{font-family:Inter,system-ui,sans-serif;text-anchor:middle;pointer-events:none}
-.treewrap text.nl{font-size:150px;fill:#9b8f84}
+.treewrap text.nl{transform:translateY(calc(-110px * (var(--tz,1) - 1)));transform-box:view-box;font-size:calc(150px * var(--tz,1));fill:#9b8f84;paint-order:stroke;stroke:#140e0e;stroke-width:calc(30px * var(--tz,1))}
 .treewrap text.nl.on{fill:#f4d9c9;font-weight:700}
+.treewrap.far text.nl:not(.on){display:none}
 .treewrap text.nv{font-size:120px;font-weight:800;fill:#1a0e0c}
+.treewrap circle.n.s{r:calc(120px * min(var(--tz,1),1.6))}
 .treewrap text.nvm{font-size:80px}
 .tip{position:absolute;z-index:5;max-width:340px;padding:10px 12px;border-radius:10px;background:#231919;border:1px solid #5a3030;box-shadow:0 8px 24px #000a;font-size:13px;line-height:1.45;pointer-events:none}
 .tdesc{font-size:13px;line-height:1.5;white-space:pre-line;color:#d8ccc0;background:#1d1414;border-radius:10px;padding:10px}
@@ -239,7 +241,7 @@ const dual=(pt,en)=>`<b>${esc(pt)}</b>${S.lang!=="enUS"&&en&&en!==pt?`<span clas
 let DROPS={};try{DROPS=LS.get("rd4Drops",{})}catch(e){}
 function whereDrops(it){
   const known=DROPS[it.id];if(known)return known;
-  if(/Único|Mítico/.test(it.kind)){const bl=typeof bossLine==="function"?bossLine(it):"";if(bl)return bl}
+  if(/Único|Mítico|único/.test(it.kind)){const bl=typeof bossLine==="function"?bossLine(it):"";if(bl)return bl}
   if(it.kind==="Mítico")return"Chefes de topo e Belial (sorteio de míticos); também pode ser criado no Cubo Horádrico.";
   if(it.kind==="Único")return"Chefes do Ladder (cada um tem uma lista) e drops gerais em Tormento. Tabela da temporada: em breve no app.";
   if(it.kind==="Talismã de conjunto")return"Talismã de conjunto: o número do conjunto e da peça vêm da Maxroll. Abra o Planner para ver o nome e o bônus do conjunto.";
@@ -483,7 +485,7 @@ function treeAfter(){
   const wrap=$("#treeWrap");if(!wrap)return;
   const g=$("#treeG"),svg=$("#treeSvg"),tip=$("#tip");const key=wrap.dataset.key;
   const b=B();const e=endSel(b);const T=treeOf(b);const pts=treePts(e.p);const N={};T.nodes.forEach(n=>N[n.i]=n);
-  const apply=()=>{const v=TV[key];g.setAttribute("transform",`translate(${v.x},${v.y}) scale(${v.k})`)};
+  const apply=()=>{const v=TV[key];g.setAttribute("transform",`translate(${v.x},${v.y}) scale(${v.k})`);const z=Math.max(1,Math.min(3,0.09/v.k));wrap.style.setProperty("--tz",z);wrap.classList.toggle("far",0.09/v.k>1.9)};
   const fit=(only)=>{const W=wrap.clientWidth||800,H=wrap.clientHeight||600;let ns=T.nodes;if(only){const u=ns.filter(n=>(pts[n.i]||0)>0);if(u.length)ns=u}
     let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;ns.forEach(n=>{x0=Math.min(x0,n.x);x1=Math.max(x1,n.x);y0=Math.min(y0,-n.y);y1=Math.max(y1,-n.y)});
     const pad=only?900:500;x0-=pad;x1+=pad;y0-=pad;y1+=pad;const k=Math.min(W/(x1-x0),H/(y1-y0));
@@ -514,7 +516,7 @@ function treeAfter(){
 const NIVEL_ORD={"Iniciante":0,"Temporada":1,"Maior":2,"Pesadelo":2,"Hordas":2,"Exaltado":3};
 function chefesDo(id){
   const C=CHF();if(!C)return{bosses:[],geral:false,mitico:false,div:null};
-  const ids=String(id).split(";");const has=l=>l.some(x=>ids.includes(x));
+  const ids=String(id).split(";").flatMap(x=>[x,x.replace(/^Talisman_Charm_Unique_/,"").replace(/_x\d+$/,"")]);const has=l=>l.some(x=>ids.includes(x));
   const bosses=C.chefes.filter(c=>Object.values(c.itens).some(has));
   const dv=ids.map(x=>C.divergem[x]).find(Boolean);
   return{bosses,geral:has(C.geral),mitico:has(C.miticos),div:dv?C.chefes.find(c=>c.id===dv):null};
@@ -590,6 +592,7 @@ function bossLine(it){
   if(x.geral)parts.push(x.bosses.length?"também na lista geral de qualquer chefe":"qualquer chefe de covil (lista geral)");
   if(x.mitico)parts.push("mítico: qualquer chefe de covil, chance maior em Belial");
   if(it.myth)parts.push("a build usa a versão mítica dele");
+  if(/^Talisman_Charm_Unique_/.test(it.id))parts.unshift("como talismã");
   return parts.join(" · ");
 }
 
