@@ -1,11 +1,10 @@
 {
-  "version": "0.5.0",
+  "version": "0.5.1",
   "data": "2026-11-30",
   "dados": "2026-12-01-textos",
   "notas": [
-    "Árvore de habilidades toda no idioma do jogo: habilidades, modificadores e descrições (ex.: \"Megalunático\", \"Metamorfose\")",
-    "Textos oficiais do jogo nos 14 idiomas, tirados dos arquivos da própria Blizzard",
-    "O inglês continua embaixo, para conferir com guias"
+    "Leveling cabe inteiro em janelas menores (o painel \"O que fazer agora\" não fica mais cortado)",
+    "Cabeçalho numa linha só: em telas menores somem as etiquetas de classe e temporada"
   ],
   "exe_minimo": "0.3.0"
 }
