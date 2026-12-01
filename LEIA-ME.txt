@@ -1,4 +1,4 @@
-RUSH D4 - COMO INSTALAR                          versao 0.4.0
+RUSH D4 - COMO INSTALAR                          versao 0.5.0
 
 1. Abra github.com/Astaroth213/Rush-D4/releases/latest
 2. Baixe o arquivo Rush-D4-Instalador.exe e de dois cliques.
@@ -37,5 +37,4 @@ SEGURANCA
   NAO usa macros. E uma janela separada, como um site aberto no navegador.
 
 O QUE AINDA FALTA (proximas versoes)
-- Nomes dos modificadores da arvore e descricoes no seu idioma (por enquanto em ingles).
 - Importar do Mobalytics e do D4Builds.
