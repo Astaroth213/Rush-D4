@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="rush-d4-version" content="0.7.2">
+<meta name="rush-d4-version" content="0.8.0">
 <title>Rush D4</title>
 <style>
 :root{--bg:#110d0d;--side:#170f0f;--card:#181111;--card2:#221818;--line:#2c1d1d;--txt:#ede4da;--mut:#b9ada1;--acc:#e8735f;--acc2:#f39a88;--sel:#2a1515;--on:#3a1a16}
@@ -57,6 +57,7 @@ td{padding:9px 8px;border-top:1px solid var(--line);vertical-align:top}
 .bar>div{padding:10px;border-radius:10px;background:var(--on);border:1px solid var(--acc);font-size:13px;min-height:64px}
 .bar>div.empty{background:#1f1616;border-color:#2f2222;color:#8f8379}
 .tabs{display:flex;gap:6px;flex-wrap:wrap}
+.ibform{display:flex;flex-direction:column;gap:8px}.ibrow{display:grid;grid-template-columns:110px 1fr;align-items:center;gap:10px}.ibrow input:disabled{opacity:.5}
 .empty-state{padding:30px;text-align:center}
 .sr{position:absolute;left:-9999px}
 nav button.updb{margin:0 0 6px;border:1px solid #5a3030;text-align:center;font-size:14px}
@@ -230,6 +231,48 @@ function normaliseMaxroll(raw,url){
   }));
   return{pv:6,pact:Number.isInteger(d.activeProfile)?d.activeProfile:null,id:String(raw.id||""),src:"maxroll",url:url||("https://maxroll.gg/d4/planner/"+raw.id),name:String(raw.name||"Build"),cls:String(raw.class||""),season:raw.season||null,date:raw.date||"",profiles,imported:new Date().toISOString()};
 }
+/* ================= Infinity Builds ================= */
+function ibCodeOf(s){
+  s=String(s||"").trim();if(!s)return"";
+  const m=s.match(/[?&#]s=([A-Za-z0-9_-]+)/);if(m)return m[1];
+  if(/^[A-Za-z0-9_-]{16,}$/.test(s))return s;
+  return null;
+}
+async function ibDecode(code){
+  const b64=code.replace(/-/g,"+").replace(/_/g,"/")+"===".slice((code.length+3)%4);
+  let bin;try{bin=Uint8Array.from(atob(b64),c=>c.charCodeAt(0))}catch(e){throw new Error("o código está incompleto")}
+  if(bin.length<3)throw new Error("o código está incompleto");
+  if(bin[0]!==2)throw new Error("versão de código "+bin[0]+" ainda não suportada");
+  const ds=new DecompressionStream("deflate");
+  const txt=await new Response(new Blob([bin.slice(1)]).stream().pipeThrough(ds)).text().catch(()=>{throw new Error("o código está incompleto ou foi cortado")});
+  return JSON.parse(txt);
+}
+const IB_ID=k=>{const m=/skill-(\d+)$/.exec(String(k));return m?+m[1]:null};
+function ibHash(s){let h=5381;for(let i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))>>>0;return h.toString(36)}
+function normaliseIbSkills(o,code){
+  if(!o||typeof o!=="object"||!o.s)throw new Error("esse não é um código de Habilidades");
+  const cls=CLS_KEY(o.c);if(!cls)throw new Error("classe desconhecida ("+(o.c||"?")+")");
+  const fin={};for(const k in o.s){const i=IB_ID(k);if(i!=null&&+o.s[k]>0)fin[i]=+o.s[k]}
+  const prof=(name,trees)=>({name,level:0,items:[],bar:[],trees,shard:"",paragon:{steps:[],position:0}});
+  const profiles=[];
+  const lp=lista(o.lp);
+  if(lp.length){
+    const cur={};let pts=0;const steps=[];let band=null;
+    const fecha=()=>{if(band)steps.push({name:band.nm,d:Object.assign({},cur)})};
+    for(const e of lp){
+      const rem=String(e).startsWith("-");const i=IB_ID(String(e).replace(/^-/,""));if(i==null)continue;
+      if(!rem){pts++;const lvl=pts+1;const nb=lvl>70?"x":String(Math.min(70,Math.ceil(lvl/10)*10));
+        if(!band||band.k!==nb){fecha();band={k:nb,nm:nb==="x"?"Pontos extras (Renome)":"Nível "+nb+": pontos dos níveis "+(nb==="10"?2:+nb-9)+" a "+nb}}
+        cur[i]=(cur[i]||0)+1}
+      else if(cur[i]){cur[i]--;if(!cur[i])delete cur[i]}
+    }
+    fecha();
+    if(steps.length)profiles.push(prof("Leveling 1-70",steps));
+  }
+  profiles.push(prof("Árvore completa",[{name:"Árvore completa",d:fin}]));
+  const nm=CLS_NOME[cls]||cls;
+  return{pv:6,src:"ib",id:"ib-"+ibHash(code),url:"https://tools.infinitybuilds.gg/pt-BR/skills?s="+code,name:"Infinity Builds · "+nm,cls,season:null,date:"",profiles,ib:{s:code},imported:new Date().toISOString()};
+}
 const isLev=p=>/level|lvl|leveling|campaign|campanha|1-\d|\b[1-5]?\d\s*-\s*[1-6]0\b/i.test(p.name)||(p.level>0&&p.level<60);
 
 /* ================= Nomes ================= */
@@ -299,18 +342,26 @@ function followSel(b){
   const f=followIdx(b),n=b.profiles.length,nx=b.profiles[f+1];
   return `<label class="follow"><b>Seguindo</b><select id="followSel" aria-label="Versão da build que você está seguindo">${b.profiles.map((p,i)=>`<option value="${i}"${i===f?" selected":""}>${esc(p.name.trim())}${isLev(p)?" (leveling)":""}</option>`).join("")}</select><span class="mut" style="font-size:12px;padding-right:6px" title="${nx?"Próximo: "+esc(nx.name.trim()):"Última versão"}">${f+1}/${n}</span></label>`;
 }
-function noBuild(){return `${header()}<div class="card empty-state"><h2>Nenhuma build escolhida</h2><p class="msg">Importe uma build da Maxroll em "Minhas builds" para começar.</p><div><button class="btn" data-go="builds">Ir para Minhas builds</button></div></div>`}
+function noBuild(){return `${header()}<div class="card empty-state"><h2>Nenhuma build escolhida</h2><p class="msg">Importe uma build da Maxroll ou do Infinity Builds em "Minhas builds" para começar.</p><div><button class="btn" data-go="builds">Ir para Minhas builds</button></div></div>`}
 
 function vBuilds(){
-  const rows=S.builds.map(b=>`<li class="row" style="align-items:center"><div style="flex:1">${S.active===b.id?'<span class="tag" style="margin-right:6px">Em uso</span>':""}<b>${esc(b.name)}</b><span class="en">${esc(b.cls)} · ${b.profiles.length} versões · importada em ${esc(new Date(b.imported).toLocaleDateString("pt-BR"))}</span></div>
-   <button class="btn ghost" data-use="${esc(b.id)}">Usar</button><button class="btn ghost" data-upd="${esc(b.id)}">Atualizar</button><a class="btn ghost" href="${esc(b.url)}" target="_blank" rel="noopener" style="text-decoration:none">Planner</a><button class="btn ghost" data-raw="${esc(b.id)}" title="Salva os dados da Maxroll num arquivo para mandar na conversa">Salvar dados</button><button class="btn ghost" data-del="${esc(b.id)}" aria-label="Apagar ${esc(b.name)}">Apagar</button></li>`).join("");
-  return `${header()}<div class="grid2"><section class="card"><h2>Importar build da Maxroll</h2>
-   <label class="mut" for="impUrl">Cole o link do Planner (por exemplo https://maxroll.gg/d4/planner/6b83z10i#2)</label>
-   <div style="display:flex;gap:8px;flex-wrap:wrap"><input type="text" id="impUrl" style="flex:1;min-width:260px" placeholder="https://maxroll.gg/d4/planner/..."><button class="btn" id="impGo">Importar</button></div>
+  const rows=S.builds.map(b=>`<li class="row" style="align-items:center"><div style="flex:1">${S.active===b.id?'<span class="tag" style="margin-right:6px">Em uso</span>':""}<b>${esc(b.name)}</b><span class="en">${b.src==="ib"?"Infinity Builds · ":""}${esc(b.cls)} · ${b.profiles.length} versões · importada em ${esc(new Date(b.imported).toLocaleDateString("pt-BR"))}</span></div>
+   <button class="btn ghost" data-use="${esc(b.id)}">Usar</button>${b.src==="ib"?"":`<button class="btn ghost" data-upd="${esc(b.id)}">Atualizar</button>`}<a class="btn ghost" href="${esc(b.url)}" target="_blank" rel="noopener" style="text-decoration:none">Planner</a><button class="btn ghost" data-raw="${esc(b.id)}" title="Salva os dados da build num arquivo para mandar na conversa">Salvar dados</button><button class="btn ghost" data-del="${esc(b.id)}" aria-label="Apagar ${esc(b.name)}">Apagar</button></li>`).join("");
+  const ib=S.impTab==="ib";
+  const tabs=`<div class="tabs" role="tablist" aria-label="De onde vem a build"><button class="btn${ib?" ghost":""}" role="tab" aria-selected="${!ib}" data-imptab="mx">Maxroll</button><button class="btn${ib?"":" ghost"}" role="tab" aria-selected="${ib}" data-imptab="ib">Infinity Builds</button></div>`;
+  const fMx=`<label class="mut" for="impUrl">Cole o link do Planner (por exemplo https://maxroll.gg/d4/planner/6b83z10i#2)</label>
+   <div style="display:flex;gap:8px;flex-wrap:wrap"><input type="text" id="impUrl" style="flex:1;min-width:260px" placeholder="https://maxroll.gg/d4/planner/..."><button class="btn" id="impGo">Importar</button></div>`;
+  const campo=(id,lab,ph,dis)=>`<label class="ibrow"><span>${lab}</span><input type="text" id="${id}" placeholder="${ph}"${dis?' disabled title="Chegando: falta conhecer o formato deste código"':""}></label>`;
+  const fIb=`<p class="mut" style="margin:0">Na página da build, clique em "Copiar código" em cada aba e cole aqui. Também aceita o link do planejador de habilidades.</p>
+   <div class="ibform">${campo("ibSk","Habilidades","cole o código ou o link do planejador")}${campo("ibGe","Equipamento","em breve (opcional)",1)}${campo("ibPa","Paragon","em breve (opcional)",1)}</div>
+   <div style="display:flex;justify-content:flex-end"><button class="btn" id="ibGo">Importar</button></div>`;
+  return `${header()}<div class="grid2"><section class="card"><h2>Importar build</h2>${tabs}
+   ${ib?fIb:fMx}
    <p class="msg" id="impMsg" role="status"></p>
    <h2 style="margin-top:8px">Minhas builds</h2>${rows?`<ul class="list">${rows}</ul>`:'<p class="msg">Nenhuma build ainda.</p>'}</section>
-   <aside class="card"><b>Como pegar o link</b><ol class="msg" style="padding-left:18px;margin:0;display:flex;flex-direction:column;gap:6px"><li>Abra o guia da build no site da Maxroll.</li><li>Clique em "Open in Planner" (abrir no Planner).</li><li>Copie o endereço da página e cole aqui.</li></ol>
-   <p class="msg">O programa busca a build só quando você clica em Importar ou Atualizar, e guarda uma cópia no seu PC. Ele não mexe no jogo.</p></aside></div>`;
+   ${ib?`<aside class="card"><b>Como pegar o código</b><ol class="msg" style="padding-left:18px;margin:0;display:flex;flex-direction:column;gap:6px"><li>Abra a build no site do Infinity Builds.</li><li>Na aba Habilidades, clique em "Copiar código de Habilidades".</li><li>Cole no campo Habilidades e clique em Importar.</li></ol>
+   <p class="msg">O código já traz a build inteira, então o programa lê tudo no seu PC, sem acessar o site. O caminho de leveling vira etapas de 10 em 10 níveis.</p></aside>`:`<aside class="card"><b>Como pegar o link</b><ol class="msg" style="padding-left:18px;margin:0;display:flex;flex-direction:column;gap:6px"><li>Abra o guia da build no site da Maxroll.</li><li>Clique em "Open in Planner" (abrir no Planner).</li><li>Copie o endereço da página e cole aqui.</li></ol>
+   <p class="msg">O programa busca a build só quando você clica em Importar ou Atualizar, e guarda uma cópia no seu PC. Ele não mexe no jogo.</p></aside>`}</div>`;
 }
 
 function profilesSplit(b){
@@ -732,8 +783,19 @@ document.addEventListener("click",async ev=>{
   if(t.dataset.pstep!=null){const b=B();const e=endSel(b);S.pstep[b.id+"|"+e.i]=+t.dataset.pstep;save();render();return}
   if(t.dataset.use){S.active=t.dataset.use;save();render();return}
   if(t.dataset.del){if(!confirm("Apagar esta build do programa?"))return;S.builds=S.builds.filter(b=>b.id!==t.dataset.del);if(S.active===t.dataset.del)S.active=S.builds[0]?S.builds[0].id:null;save();render();return}
-  if(t.dataset.raw){const old=t.textContent;t.disabled=true;t.textContent="Salvando...";try{const raw=await fetchMaxroll(t.dataset.raw);const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(raw)],{type:"application/json"}));a.download="rush-d4-build-"+t.dataset.raw+".json";document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000)}catch(e){alert("Não consegui salvar: "+e.message)}finally{t.disabled=false;t.textContent=old}return}
+  if(t.dataset.raw){const old=t.textContent;t.disabled=true;t.textContent="Salvando...";try{const bb=S.builds.find(x=>x.id===t.dataset.raw);const raw=bb&&bb.src==="ib"?{ib:bb.ib,skills:await ibDecode(bb.ib.s)}:await fetchMaxroll(t.dataset.raw);const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(raw)],{type:"application/json"}));a.download="rush-d4-build-"+t.dataset.raw+".json";document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000)}catch(e){alert("Não consegui salvar: "+e.message)}finally{t.disabled=false;t.textContent=old}return}
   if(t.dataset.upd){const b=S.builds.find(x=>x.id===t.dataset.upd);try{const raw=await fetchMaxroll(b.id);const nb=normaliseMaxroll(raw,b.url);S.builds=S.builds.map(x=>x.id===b.id?nb:x);save();render()}catch(e){alert("Não consegui atualizar: "+e.message)}return}
+  if(t.dataset.imptab){S.impTab=t.dataset.imptab;render();const f=$(S.impTab==="ib"?"#ibSk":"#impUrl");if(f)f.focus();return}
+  if(t.id==="ibGo"){
+    const msg=$("#impMsg");const code=ibCodeOf($("#ibSk").value);
+    if(code===""){msg.textContent="Cole o código de Habilidades.";msg.className="msg err";return}
+    if(!code){msg.textContent="Isso não parece um código do Infinity Builds. Use o botão \"Copiar código de Habilidades\" da build.";msg.className="msg err";return}
+    t.disabled=true;msg.textContent="Lendo o código...";msg.className="msg";
+    try{const b=normaliseIbSkills(await ibDecode(code),code);
+      S.builds=S.builds.filter(x=>x.id!==b.id).concat([b]);S.active=b.id;delete S.follow[b.id];setFollow(b,0);
+      S.view=isLev(b.profiles[0])?"lev":"hab";save();render();
+    }catch(e){msg.textContent="Não consegui ler o código: "+e.message+".";msg.className="msg err";t.disabled=false}
+    return}
   if(t.id==="impGo"){
     const msg=$("#impMsg");const p=parseMaxrollUrl($("#impUrl").value);
     if(!p){msg.textContent="Esse link não parece ser de um Planner da Maxroll.";msg.className="msg err";return}
@@ -756,7 +818,7 @@ document.addEventListener("change",ev=>{
   if(t.id==="chefOnly"){S.chefOnly=t.checked;render();return}
   if(t.dataset&&t.dataset.done){toggleDone(t.dataset.done,t.checked);render();return}
 });
-document.addEventListener("keydown",ev=>{if(ev.key==="Enter"&&ev.target.id==="impUrl"){const b=$("#impGo");if(b)b.click()}});
+document.addEventListener("keydown",ev=>{if(ev.key==="Enter"&&ev.target.id==="impUrl"){const b=$("#impGo");if(b)b.click()}if(ev.key==="Enter"&&ev.target.id==="ibSk"){const b=$("#ibGo");if(b)b.click()}});
 
 /* ================= Atualização pelo GitHub ================= */
 const PAGE_VER=(document.querySelector('meta[name="rush-d4-version"]')||{}).content||"";
