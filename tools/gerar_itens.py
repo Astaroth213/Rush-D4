@@ -62,7 +62,7 @@ for L in LANGS:
     for iid in itens:
         nm = stl(pasta, 'Item_' + iid).get('Name')
         if not nm: continue
-        nm = limpar(nm)
+        nm = re.sub(r'^[#\s]+', '', limpar(nm))
         if iid not in tem or iid.startswith('Talisman_Charm_Set_'):
             if iid not in u: novos += 1
             desc = u.get(iid, ['', ''])[1] if iid in u else ''
@@ -70,7 +70,7 @@ for L in LANGS:
     d['ci'] = {i: s for i, s in itens.items() if s in conjuntos}
     cs = {}
     for s, tiers in conjuntos.items():
-        nome = limpar(stl(pasta, 'SetItemBonus_' + s).get('Name', '')) or s
+        nome = re.sub(r'^[#\s]+', '', limpar(stl(pasta, 'SetItemBonus_' + s).get('Name', ''))) or s
         bon = []
         for n, a, st in tiers:
             txt = stl(pasta, 'Affix_' + a).get('Desc', '') if a else ''

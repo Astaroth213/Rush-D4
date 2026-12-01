@@ -71,6 +71,7 @@ def limpar(t, ctx=None):
     t = t.replace('\r', '')
     t = re.sub(r'\{if:[^}]*\}.*?\{/if\}', '', t, flags=re.S)
     t = re.sub(r'\{icon:[^}]*\}', '•', t)
+    t = re.sub(r'\[[A-Za-z]{1,4}\]', '', t)            # marcas de gênero/plural, ex.: [m] [fp]
     # [expressão|formato|]
     def br(m):
         body = m.group(1)
