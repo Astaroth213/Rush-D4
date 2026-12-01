@@ -73,6 +73,21 @@ jobs:
             dotnet "$EXE" -o -m Pattern -e "base/StringList-Text-$L*" -d data/ -l $L -p fenris > /dev/null || dotnet "$EXE" -o -m Pattern -e "base/StringList-*" -d data/ -l $L -p fenris > /dev/null
           done
           dotnet "$EXE" -o -m Pattern -e "Base\\meta\\*" -d data/ -l enUS -p fenris | tail -2
+          echo "arquivos com \\ no nome: $(ls data | grep -c '\\' || true)"; ls data | head -5
+          # no Linux o baixador grava "Base\meta\X\arq" como um nome só: transformar em pastas
+          python3 - <<'PY'
+          import os, shutil
+          n = 0
+          for raiz, _, arqs in os.walk('data'):
+              for a in arqs:
+                  if '\\' in a:
+                      partes = a.split('\\')
+                      if partes[0].lower() == 'base': partes[0] = 'base'
+                      dest = os.path.join('data', *partes)
+                      os.makedirs(os.path.dirname(dest), exist_ok=True)
+                      shutil.move(os.path.join(raiz, a), dest); n += 1
+          print('arquivos movidos para pastas:', n)
+          PY
           if [ -d data/Base ]; then mkdir -p data/base; cp -r data/Base/. data/base/; rm -rf data/Base; fi
           ls data/base/meta 2>/dev/null | head -80 || true
           for X in SkillKit Power GameBalance Item SetItemBonus Affix; do echo "$X: $(ls data/base/meta/$X 2>/dev/null | wc -l)"; done
