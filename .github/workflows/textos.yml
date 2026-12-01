@@ -45,23 +45,25 @@ jobs:
         working-directory: d4data
         run: |
           EXE=$GITHUB_WORKSPACE/cascbin/CASCConsole.dll
-          echo "usando $EXE"
-          dotnet "$EXE" -o -m Pattern -e "base/CoreTOC.dat" -d data/ -l enUS -p fenris || dotnet "$EXE" -o -m Pattern -e "base/*.dat" -d data/ -l enUS -p fenris
-          for L in deDE enUS esES esMX frFR itIT jaJP koKR plPL ptBR ruRU trTR zhCN zhTW; do
+          dotnet "$EXE" -o -m Pattern -e "base/*.dat" -d data/ -l enUS -p fenris
+          for L in deDE esES esMX frFR itIT jaJP koKR plPL ptBR ruRU trTR zhCN zhTW; do
             echo "== $L"
-            dotnet "$EXE" -o -m Pattern -e "${L}_Text\\meta\\StringList\\Power_*" -d data/ -l $L -p fenris
+            dotnet "$EXE" -o -m Pattern -e "base/StringList-*" -d data/ -l $L -p fenris
           done
-          ls data; du -sh data/* | head -30
           if [ -d data/Base ] && [ ! -d data/base ]; then mv data/Base data/base; fi
+          ls -la data/base | grep -i "stringlist\|CoreTOC" | head -40
 
-      - name: Converter para JSON
+      - name: Converter para JSON (só os textos)
         working-directory: d4data
         run: |
-          mkdir -p json
-          node parse.js data/ > parse.log 2>&1 || (tail -50 parse.log; exit 1)
+          # o conversor lê só inglês e Global; liberamos os outros idiomas apenas para StringList (grupo 42)
+          sed -i "s/if (!(language == 'Global' || language == 'enUS')) {/if (!(language == 'Global' || language == 'enUS' || snoGroup == 42)) {/" parse.js
+          grep -n "snoGroup == 42))" parse.js
+          mkdir -p json/base
+          node parse.js data/ > parse.log 2>&1 || (tail -60 parse.log; exit 1)
           tail -5 parse.log
-          ls json | head -30
-          for L in ptBR deDE; do ls json/${L}_Text/meta/StringList | wc -l; done
+          ls json
+          for L in ptBR deDE enUS; do echo "$L: $(ls json/${L}_Text/meta/StringList 2>/dev/null | wc -l) arquivos"; done
 
       - name: Gravar os textos no programa
         run: python3 tools/gerar_textos.py d4data/json
