@@ -20,7 +20,18 @@ KITS = {'Barbarian': 'Barbarian', 'Druid': 'Druid', 'Necromancer': 'Necromancer'
 def load(p): return json.load(open(p, encoding='utf-8'))
 
 R = load(D4 + 'base/meta/GameBalance/SkillTreeRewards.gam.json')
-REW = {e['tHeader']['szName']: e for t in R['ptData'] for e in t.get('tEntries', [])}
+def _entradas(o):
+    # acha as recompensas em qualquer formato (o patch 3.3.0 mudou a estrutura do arquivo)
+    if isinstance(o, dict):
+        h = o.get('tHeader')
+        if isinstance(h, dict) and h.get('szName') and 'eType' in o:
+            yield o
+        for v in o.values(): yield from _entradas(v)
+    elif isinstance(o, list):
+        for v in o: yield from _entradas(v)
+REW = {e['tHeader']['szName']: e for e in _entradas(R)}
+print('recompensas da árvore:', len(REW), '· chaves do arquivo:', list(R.keys())[:8])
+if len(REW) < 500: raise SystemExit('poucas recompensas: o formato do arquivo mudou')
 
 def strings(power):
     f = D4 + f'enUS_Text/meta/StringList/Power_{power}.stl.json'
