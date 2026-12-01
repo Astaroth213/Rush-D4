@@ -39,7 +39,7 @@ jobs:
         if: steps.ver.outputs.novo == 'sim'
         shell: bash
         run: |
-          node -e "const fs=require('fs');const h=fs.readFileSync('index.html','utf8');if(!/<title>Rush D4<\/title>/.test(h))throw 'index.html sem título';for(const f of fs.readdirSync('data')){const d=JSON.parse(fs.readFileSync('data/'+f,'utf8'));if(Object.keys(d.u).length<100)throw 'dados incompletos '+f}console.log('ok')"
+          node -e "const fs=require('fs');const h=fs.readFileSync('index.html','utf8');if(!/<title>Rush D4<\/title>/.test(h))throw 'index.html sem título';for(const f of fs.readdirSync('data')){const d=JSON.parse(fs.readFileSync('data/'+f,'utf8'));if(f==='arvores.json'){if(Object.keys(d.classes||{}).length<5)throw 'arvores incompletas';continue}if(f==='chefes.json'){if(!(d.chefes||[]).length)throw 'chefes incompletos';continue}if(Object.keys(d.u||{}).length<100)throw 'dados incompletos '+f}console.log('ok')"
 
       - name: Montar o instalador
         if: steps.ver.outputs.novo == 'sim'
