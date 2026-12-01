@@ -16,7 +16,7 @@ async def main():
     print("url",await pg.evaluate("window.__lastUrl"))
     print("LEV:",(await pg.inner_text("main"))[:700].replace("\n"," | "))
     await pg.screenshot(path="/tmp/d4_lev.png")
-    await pg.click("[data-stage='1']");await pg.wait_for_timeout(200)
+    await pg.select_option("#followSel",index=1);await pg.wait_for_timeout(200)
     await pg.check("[data-done*='bar']");await pg.wait_for_timeout(200)
     print("stage2:",(await pg.inner_text("main"))[300:800].replace("\n"," | "))
     await pg.click("nav [data-v=itens]");await pg.wait_for_timeout(300)

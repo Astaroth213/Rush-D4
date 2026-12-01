@@ -16,7 +16,10 @@ BYNAME = {}
 for k, v in EN.items():
     for kk in k.split(';'):
         if kk.startswith('Talisman_'): continue
-        BYNAME.setdefault(norm(v[0]), kk)
+        BYNAME.setdefault(norm(v[0]), [])
+        if kk not in BYNAME[norm(v[0])]: BYNAME[norm(v[0])].append(kk)
+# o código "base" primeiro (sem prefixo de temporada), para o nome
+for n in BYNAME: BYNAME[n].sort(key=lambda x: (x.startswith('S') and x[1:3].isdigit(), x))
 
 CHAVES = {
     'covil': {'pt': 'Chave de Covil', 'en': 'Lair Key',
@@ -113,7 +116,7 @@ def ids(names):
     out = []
     for n in names:
         k = BYNAME.get(norm(n))
-        if k: out.append(k)
+        if k: out.append(';'.join(k))
         else: faltou.add(n); out.append('?' + n)
     return out
 
@@ -123,8 +126,7 @@ for bid, pt, en, nivel, local, chave, trofeu, itens in B:
                    'itens': {c: ids(v) for c, v in itens.items()}})
 dv = {}
 for n, outro in DIVERGE.items():
-    k = BYNAME.get(norm(n))
-    if k: dv[k] = outro
+    for k in BYNAME.get(norm(n), []): dv[k] = outro
 out = {'temporada': 15, 'nome': "Hell's Legacy", 'atualizado': '2026-11-30', 'patch': '3.2.4',
        'regras': ['Chefes de covil abrem a partir do Tormento 1. A luta é livre; a chave abre o baú (Hoard) depois.',
                   'Belial deixa escolher a lista de outro chefe e tem chance bem maior de item mítico.',

@@ -1,10 +1,12 @@
 {
-  "version": "0.3.1",
+  "version": "0.4.0",
   "data": "2026-11-30",
-  "dados": "2026-11-30-arvores",
+  "dados": "2026-11-30-v040",
   "notas": [
-    "A Fornalha e outros talismãs únicos agora mostram o chefe certo (Baal, Mefisto e Diablo)",
-    "Nomes da árvore legíveis em qualquer zoom; com a árvore inteira aparecem só os nomes das habilidades da build"
+    "Leveling: árvore de habilidades nível a nível (Nível 4, 8, 12...), com o que colocar e o que tirar em cada respec",
+    "Seletor \"Seguindo\" no topo: escolha a versão da build que está seguindo (Leveling, Starter, Midgame, Endgame...)",
+    "Ao importar, já segue a versão do número no link (#2, #5...) ou a que o Planner deixou marcada",
+    "Chefes: itens com mais de um código no jogo agora são achados (ex.: míticos)"
   ],
   "exe_minimo": "0.3.0"
 }

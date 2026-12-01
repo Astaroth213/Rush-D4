@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="rush-d4-version" content="0.3.1">
+<meta name="rush-d4-version" content="0.4.0">
 <title>Rush D4</title>
 <style>
 :root{--bg:#110d0d;--side:#170f0f;--card:#181111;--card2:#221818;--line:#2c1d1d;--txt:#ede4da;--mut:#b9ada1;--acc:#e8735f;--acc2:#f39a88;--sel:#2a1515;--on:#3a1a16}
@@ -62,6 +62,25 @@ td{padding:9px 8px;border-top:1px solid var(--line);vertical-align:top}
 nav button.updb{margin:0 0 6px;border:1px solid #5a3030;text-align:center;font-size:14px}
 #banner:empty{display:none}
 .btn.sm{padding:6px 10px;font-size:13px}
+.follow{display:flex;align-items:center;gap:8px;padding:5px 6px 5px 12px;border-radius:12px;background:#2a1515;border:1px solid #6b3a30;font-size:13px}
+.follow b{color:#f39a88}
+.follow select{font-weight:600;border-color:#6b3a30;color:#f4d9c9;max-width:230px}
+.levtree{display:grid;grid-template-columns:250px minmax(0,1fr) 300px;gap:12px;align-items:stretch}
+.levtree .treewrap{height:calc(100vh - 230px);min-height:420px}
+.levgrid{display:block}
+button.lvb{all:unset;box-sizing:border-box;width:100%;display:flex;gap:10px;align-items:center;padding:8px 10px;border-radius:10px;cursor:pointer}
+button.lvb.on{background:#2a1515}
+button.lvb.on b{color:#f39a88}
+button.lvb:focus-visible{outline:2px solid #e8735f}
+.lg{font-size:12px;padding:4px 9px;border-radius:999px;background:#241a1a;color:#cfc3b6}
+.lg.add{background:#3a2020;color:#f39a88}.lg.rem{background:#2a1616;color:#ffd2c9}
+.treewrap.diff circle.n.on{fill:#a8544a}
+.treewrap.diff line.eon{stroke:#8a4a3e}
+.treewrap.diff circle.n.add{fill:#f39a88;stroke:#fff;stroke-width:30}
+.treewrap circle.n.rem{fill:transparent;stroke:#e05555;stroke-width:26;stroke-dasharray:40 26}
+.treewrap text.nl.add{fill:#fff}
+label.row.remrow{background:#2a1616;color:#ffd2c9}
+@media (max-width:1200px){.levtree{grid-template-columns:220px minmax(0,1fr)}.levtree>aside:last-child{grid-column:1/-1}}
 .treegrid{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:14px;align-items:start}
 .treecard{gap:8px}
 .tbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
@@ -126,8 +145,8 @@ li.boss.hit{outline:2px solid #6b3a30}
 /* ================= Estado ================= */
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const LANGS=[["ptBR","Português (Brasil)"],["enUS","English"],["esMX","Español (Latinoamérica)"],["esES","Español (España)"],["frFR","Français"],["deDE","Deutsch"],["itIT","Italiano"],["plPL","Polski"],["ruRU","Русский"],["trTR","Türkçe"],["jaJP","日本語"],["koKR","한국어"],["zhCN","简体中文"],["zhTW","繁體中文"]];
-const S={view:LS.get("rd4View","builds"),lang:LS.get("rd4Lang","ptBR"),builds:LS.get("rd4Builds",[]),active:LS.get("rd4Active",null),done:LS.get("rd4Done",{}),stage:LS.get("rd4Stage",{}),endv:LS.get("rd4EndV",{}),pstep:LS.get("rd4PStep",{}),hideHave:LS.get("rd4Hide",false)};
-const save=()=>{LS.set("rd4View",S.view);LS.set("rd4Lang",S.lang);LS.set("rd4Builds",S.builds);LS.set("rd4Active",S.active);LS.set("rd4Done",S.done);LS.set("rd4Stage",S.stage);LS.set("rd4EndV",S.endv);LS.set("rd4PStep",S.pstep);LS.set("rd4Hide",S.hideHave)};
+const S={view:LS.get("rd4View","builds"),lang:LS.get("rd4Lang","ptBR"),builds:LS.get("rd4Builds",[]),active:LS.get("rd4Active",null),done:LS.get("rd4Done",{}),stage:LS.get("rd4Stage",{}),endv:LS.get("rd4EndV",{}),pstep:LS.get("rd4PStep",{}),hideHave:LS.get("rd4Hide",false),follow:LS.get("rd4Follow",{}),lstep:LS.get("rd4LStep",{})};
+const save=()=>{LS.set("rd4View",S.view);LS.set("rd4Lang",S.lang);LS.set("rd4Builds",S.builds);LS.set("rd4Active",S.active);LS.set("rd4Done",S.done);LS.set("rd4Stage",S.stage);LS.set("rd4EndV",S.endv);LS.set("rd4PStep",S.pstep);LS.set("rd4Hide",S.hideHave);LS.set("rd4Follow",S.follow);LS.set("rd4LStep",S.lstep)};
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const $=s=>document.querySelector(s);
 
@@ -203,7 +222,7 @@ function normaliseMaxroll(raw,url){
     for(let j=i+1;j<profiles.length;j++){const o=profiles[j].items.find(x=>x.slot===it.slot&&x.id===it.id&&x.aspects.length);if(o){it.sug={asp:o.aspects[0],from:profiles[j].name.trim()};return}}
     for(let j=0;j<profiles.length;j++){const o=profiles[j].items.find(x=>x.slot===it.slot&&x.aspects.length&&/Legendary/.test(x.id));if(o){it.sug={asp:o.aspects[0],from:profiles[j].name.trim()};return}}
   }));
-  return{pv:5,id:String(raw.id||""),src:"maxroll",url:url||("https://maxroll.gg/d4/planner/"+raw.id),name:String(raw.name||"Build"),cls:String(raw.class||""),season:raw.season||null,date:raw.date||"",profiles,imported:new Date().toISOString()};
+  return{pv:6,pact:Number.isInteger(d.activeProfile)?d.activeProfile:null,id:String(raw.id||""),src:"maxroll",url:url||("https://maxroll.gg/d4/planner/"+raw.id),name:String(raw.name||"Build"),cls:String(raw.class||""),season:raw.season||null,date:raw.date||"",profiles,imported:new Date().toISOString()};
 }
 const isLev=p=>/level|lvl|leveling|campaign|campanha|starter|inicial|1-\d|\b[1-5]?\d\s*-\s*[1-6]0\b/i.test(p.name)||(p.level>0&&p.level<60);
 
@@ -243,7 +262,7 @@ function whereDrops(it){
   const known=DROPS[it.id];if(known)return known;
   if(/Único|Mítico|único/.test(it.kind)){const bl=typeof bossLine==="function"?bossLine(it):"";if(bl)return bl}
   if(it.kind==="Mítico")return"Chefes de topo e Belial (sorteio de míticos); também pode ser criado no Cubo Horádrico.";
-  if(it.kind==="Único")return"Chefes do Ladder (cada um tem uma lista) e drops gerais em Tormento. Tabela da temporada: em breve no app.";
+  if(it.kind==="Único")return"Não achei este único na tabela de chefes da temporada. Pode cair de forma geral em Tormento; confira no Planner.";
   if(it.kind==="Talismã de conjunto")return"Talismã de conjunto: o número do conjunto e da peça vêm da Maxroll. Abra o Planner para ver o nome e o bônus do conjunto.";
   if(it.kind==="Talismã")return"Qualquer talismã mágico serve nesta etapa; troque quando achar os de conjunto.";
   if(it.kind==="Selo mítico")return"Selos míticos: sorteio de míticos nos chefes de topo.";
@@ -265,7 +284,13 @@ function toggleDone(k,v){S.done[S.active]=S.done[S.active]||{};if(v)S.done[S.act
 function header(extra){
   const b=B();
   const langSel=`<label class="mut" style="display:flex;align-items:center;gap:8px">Idioma do jogo <select id="langSel">${LANGS.map(([k,n])=>`<option value="${k}"${k===S.lang?" selected":""}>${esc(n)}</option>`).join("")}</select></label>`;
-  return `<header class="top"><h1>${b?esc(b.name):"Rush D4"}</h1>${b&&b.cls?`<span class="chip">${esc(b.cls)}</span>`:""}${b&&b.season?`<span class="chip">Temporada ${esc(b.season)}</span>`:""}${extra||""}<div style="flex:1"></div>${langSel}</header>`;
+  return `<header class="top"><h1>${b?esc(b.name):"Rush D4"}</h1>${b&&b.cls?`<span class="chip">${esc(b.cls)}</span>`:""}${b&&b.season?`<span class="chip">Temporada ${esc(b.season)}</span>`:""}${extra||""}${b?followSel(b):""}<div style="flex:1"></div>${langSel}</header>`;
+}
+function followIdx(b){let f=S.follow[b.id];if(f==null||!b.profiles[f])f=(b.pact!=null&&b.profiles[b.pact])?b.pact:(profilesSplit(b).end[0]||{i:0}).i;return f}
+function setFollow(b,i){if(!b.profiles[i])return;S.follow[b.id]=i;const {lev}=profilesSplit(b);const li=lev.findIndex(o=>o.i===i);if(li>=0)S.stage[b.id]=li;else S.endv[b.id]=i;save()}
+function followSel(b){
+  const f=followIdx(b),n=b.profiles.length,nx=b.profiles[f+1];
+  return `<label class="follow"><b>Seguindo</b><select id="followSel" aria-label="Versão da build que você está seguindo">${b.profiles.map((p,i)=>`<option value="${i}"${i===f?" selected":""}>${esc(p.name.trim())}${isLev(p)?" (leveling)":""}</option>`).join("")}</select><span class="mut" style="font-size:12px;padding-right:6px" title="${nx?"Próximo: "+esc(nx.name.trim()):"Última versão"}">${f+1}/${n}</span></label>`;
 }
 function noBuild(){return `${header()}<div class="card empty-state"><h2>Nenhuma build escolhida</h2><p class="msg">Importe uma build da Maxroll em "Minhas builds" para começar.</p><div><button class="btn" data-go="builds">Ir para Minhas builds</button></div></div>`}
 
@@ -302,7 +327,7 @@ function vLev(){
   const b=B();if(!b)return noBuild();
   const {lev,end}=profilesSplit(b);
   if(!lev.length)return `${header('<span class="chip on">Leveling</span>')}<div class="card empty-state"><h2>Esta build não tem versão de leveling</h2><p class="msg">O Planner dela só tem versões de endgame. Use as abas de Endgame, ou importe um Planner de leveling da Maxroll.</p><div><button class="btn" data-go="hab">Ir para o Endgame</button></div></div>`;
-  let cur=S.stage[b.id];if(cur==null||cur>=lev.length)cur=0;
+  const fi=lev.findIndex(o=>o.i===followIdx(b));let cur=fi>=0?fi:S.stage[b.id];if(cur==null||cur>=lev.length)cur=0;
   const st=lev[cur],p=st.p,sk="L"+st.i;
   const prev=cur>0?lev[cur-1].p:null;
   const ik=x=>x.slot+"|"+x.id+"|"+x.aspects.join(",");
@@ -315,9 +340,10 @@ function vLev(){
     return `<li><button data-stage="${j}"${j===cur?' aria-current="step"':""}><span class="dot${j===cur?" now":all?" done":""}" aria-hidden="true"></span><span><b>${esc(o.p.name)}</b><span class="en">${o.p.level&&new Set(lev.map(x=>x.p.level)).size>1?"até o nível "+o.p.level:"etapa "+(j+1)}</span></span></button></li>`}).join("");
   const steps=p.paragon.steps;
   const par=steps.length?steps[Math.min(p.paragon.position,steps.length-1)].boards.map(bd=>`<li class="row"><span>${dual(boardName(bd.id),boardName(bd.id,EN()))}${bd.glyph?`<span class="en">Glifo: ${esc(glyphName(bd.glyph))}</span>`:""}</span></li>`).join(""):"";
-  return `${header('<span class="chip on">Leveling</span>')}
-  <div style="display:grid;grid-template-columns:260px minmax(0,1fr);gap:16px" class="levgrid">
-   <section class="card"><b>Etapas da build</b><ol class="tl">${tl}</ol><div style="flex:1"></div>${end.length?`<button class="btn ghost" data-go="hab">Cheguei no endgame</button>`:""}</section>
+  const lt=levTree(b,lev,cur,st);
+  return `${header(fi<0?'<span class="chip on">Leveling</span>':"")}
+  ${lt}
+  <div class="levgrid">
    <section class="card"><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><h2>${esc(p.name)}</h2><span class="chip">${nd} de ${tasks.length} feitos</span></div>
     <div><div class="sec" style="margin-bottom:8px">Barra de habilidades</div>${barHtml(p.bar)}
      <label class="row" style="margin-top:8px"><input type="checkbox" data-done="${esc(barKey)}"${isDone(barKey)?" checked":""}><span>Montei a barra desta etapa</span></label></div>
@@ -326,13 +352,13 @@ function vLev(){
      <div><div class="sec" style="margin-bottom:8px">Onde conseguir</div><ul class="list">${items.slice(0,6).map(it=>`<li class="row"><span><b>${esc(itemName(it))}</b><span class="en">${esc(whereDrops(it))}</span></span></li>`).join("")||'<li class="msg">—</li>'}</ul>
      ${par?`<div class="sec" style="margin:12px 0 8px">Paragon</div><ul class="list">${par}</ul>`:""}</div>
     </div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap">${cur<lev.length-1?`<button class="btn" data-stage="${cur+1}">Ir para a próxima etapa</button>`:""}<button class="btn ghost" id="copyNames">Copiar nomes desta etapa</button></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">${cur<lev.length-1?`<button class="btn${lt?" ghost":""}" data-follow="${lev[cur+1].i}">Ir para ${esc(lev[cur+1].p.name.trim())}</button>`:end.length?`<button class="btn ghost" data-tofollow-end="1">Cheguei no endgame</button>`:""}<button class="btn ghost" id="copyNames">Copiar nomes desta etapa</button></div>
    </section></div>`;
 }
 
 function endSel(b){
-  const {end}=profilesSplit(b);let v=S.endv[b.id];if(v==null||!end.find(o=>o.i===v))v=end[0].i;
-  const sel=`<label class="mut" style="display:flex;align-items:center;gap:8px">Versão <select id="endSel">${end.map(o=>`<option value="${o.i}"${o.i===v?" selected":""}>${esc(o.p.name)}</option>`).join("")}</select></label>`;
+  const {end}=profilesSplit(b);const f=followIdx(b);let v=end.find(o=>o.i===f)?f:S.endv[b.id];if(v==null||!end.find(o=>o.i===v))v=end[0].i;
+  const sel=f===v?"":`<span class="chip">Mostrando ${esc(b.profiles[v].name.trim())}</span>`;
   return{p:b.profiles[v],i:v,sel};
 }
 function vPar(){
@@ -421,55 +447,97 @@ function skillName(id,cls){
 }
 const skillNameEn=(id,cls)=>{const A=ARV();const c=CLS_KEY(cls||(B()||{}).cls);return (A&&A.classes[c]&&A.classes[c].ativos[id])||""};
 
-/* ---------- Árvore (opção A: desenhada como no jogo) ---------- */
-const TV={};let TREE_SEL={};
+/* ---------- Árvore: desenho reaproveitável (Habilidades e Leveling) ---------- */
+const TV={};let TREE_SEL={};const TCTX={};
 function treeOf(b){const A=ARV();if(!A)return null;return A.classes[CLS_KEY(b.cls)]||null}
-function treePts(p){const t=(p.trees&&p.trees[0])||null;const o={};if(t)for(const k in t.d)o[+k]=+t.d[k];return o}
+function ptsOfStep(st){const o={};if(st&&st.d)for(const k in st.d){const v=+st.d[k];if(v>0)o[+k]=v}return o}
+function treePts(p){return ptsOfStep((p.trees&&p.trees[p.trees.length-1])||null)}
 function nodeLabel(n){return n.t==="s"?sklT(n.n):n.n}
+function ownerOf(T,n){return n.t==="m"?T.nodes.find(x=>x.t==="s"&&x.p===n.p):n}
+/* cur = pontos agora; prev = pontos antes (null = sem comparação) */
+function treeSvgHtml(T,cur,prev,key,selId,onClick){
+  TCTX[key]={T,cur,prev,onClick};
+  const N={};T.nodes.forEach(n=>N[n.i]=n);
+  const adj={};T.edges.forEach(([a,c])=>{(adj[a]=adj[a]||[]).push(c);(adj[c]=adj[c]||[]).push(a)});
+  const lit=new Set(Object.keys(cur).map(Number));
+  for(let it=0;it<4;it++)T.nodes.forEach(n=>{if(n.t!=="g"||lit.has(n.i))return;const nb=adj[n.i]||[];const c=nb.filter(x=>lit.has(x)).length;const viaGate=nb.some(x=>N[x]&&N[x].t==="g"&&!lit.has(x)&&(adj[x]||[]).some(y=>y!==n.i&&lit.has(y)));if(c>=2||(c>=1&&viaGate))lit.add(n.i)});
+  const edges=T.edges.map(([a,c])=>{if(!N[a]||!N[c])return"";const on=lit.has(a)&&lit.has(c);return `<line x1="${N[a].x}" y1="${-N[a].y}" x2="${N[c].x}" y2="${-N[c].y}" class="${on?"eon":"eoff"}"/>`}).join("");
+  const R={s:120,m:72,g:34};
+  const nodes=T.nodes.map(n=>{
+    const v=cur[n.i]||0,pv=prev?(prev[n.i]||0):v;
+    const cls=["n",n.t];if(v)cls.push("on");if(prev&&v>pv)cls.push("add");if(prev&&v<pv)cls.push("rem");if(selId===n.i)cls.push("sel");
+    let h=`<circle cx="${n.x}" cy="${-n.y}" r="${R[n.t]}" class="${cls.join(" ")}" data-n="${n.i}"/>`;
+    if(n.t==="s"){
+      if(v)h+=`<text x="${n.x}" y="${-n.y+42}" class="nv">${v}</text>`;
+      h+=`<text x="${n.x}" y="${-n.y-170}" class="nl${v||(prev&&pv)?" on":""}${prev&&v>pv?" add":""}">${esc(nodeLabel(n))}</text>`;
+    }else if(n.t==="m"&&v){h+=`<text x="${n.x}" y="${-n.y+26}" class="nv nvm">${v}</text>`}
+    return h}).join("");
+  return `<div class="treewrap${prev?" diff":""}" data-key="${esc(key)}"><svg width="100%" height="100%"><g class="tg">${edges}${nodes}</g></svg><div class="tip" hidden></div></div>`;
+}
+function treeTools(key,mini){return `<button class="btn ghost sm" data-tfit="${esc(key)}" title="Centralizar nos pontos" aria-label="Centralizar nos pontos">${mini?"◎":"Centralizar"}</button><button class="btn ghost sm" data-tall="${esc(key)}" title="Ver a árvore inteira" aria-label="Ver a árvore inteira">${mini?"⤢":"Árvore inteira"}</button><button class="btn ghost sm" data-tin="${esc(key)}" aria-label="Aproximar">+</button><button class="btn ghost sm" data-tout="${esc(key)}" aria-label="Afastar">−</button>`}
+function treeAfter(){
+  document.querySelectorAll(".treewrap").forEach(wrap=>{
+    const key=wrap.dataset.key,ctx=TCTX[key];if(!ctx)return;
+    const {T,cur,prev}=ctx;const g=wrap.querySelector(".tg"),tip=wrap.querySelector(".tip");const N={};T.nodes.forEach(n=>N[n.i]=n);
+    const apply=()=>{const v=TV[key];g.setAttribute("transform",`translate(${v.x},${v.y}) scale(${v.k})`);const z=Math.max(1,Math.min(3,0.09/v.k));wrap.style.setProperty("--tz",z);wrap.classList.toggle("far",0.09/v.k>1.9)};
+    const fit=(only)=>{const W=wrap.clientWidth||800,H=wrap.clientHeight||600;let ns=T.nodes;if(only){const u=ns.filter(n=>cur[n.i]||(prev&&prev[n.i]));if(u.length)ns=u}
+      let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;ns.forEach(n=>{x0=Math.min(x0,n.x);x1=Math.max(x1,n.x);y0=Math.min(y0,-n.y);y1=Math.max(y1,-n.y)});
+      const pad=only?900:500;x0-=pad;x1+=pad;y0-=pad;y1+=pad;const k=Math.min(W/(x1-x0),H/(y1-y0));
+      TV[key]={k,x:W/2-k*(x0+x1)/2,y:H/2-k*(y0+y1)/2};apply()};
+    if(!TV[key])fit(true);else apply();
+    const zoom=(f,cx,cy)=>{const v=TV[key];const W=wrap.clientWidth,H=wrap.clientHeight;cx=cx==null?W/2:cx;cy=cy==null?H/2:cy;const k=Math.max(0.01,Math.min(0.6,v.k*f));const r=k/v.k;v.x=cx-(cx-v.x)*r;v.y=cy-(cy-v.y)*r;v.k=k;apply()};
+    wrap._tree={fit,zoom};
+    wrap.addEventListener("wheel",ev=>{ev.preventDefault();const r=wrap.getBoundingClientRect();zoom(ev.deltaY<0?1.2:1/1.2,ev.clientX-r.left,ev.clientY-r.top)},{passive:false});
+    let drag=null,moved=false;
+    wrap.addEventListener("pointerdown",ev=>{drag={x:ev.clientX,y:ev.clientY,vx:TV[key].x,vy:TV[key].y};moved=false;wrap.setPointerCapture(ev.pointerId);wrap.classList.add("drag")});
+    wrap.addEventListener("pointermove",ev=>{
+      if(drag){const dx=ev.clientX-drag.x,dy=ev.clientY-drag.y;if(Math.abs(dx)+Math.abs(dy)>3)moved=true;TV[key].x=drag.vx+dx;TV[key].y=drag.vy+dy;apply();tip.hidden=true;return}
+      const el=document.elementFromPoint(ev.clientX,ev.clientY);const id=el&&el.dataset&&el.dataset.n;
+      if(!id){tip.hidden=true;return}
+      const n=N[+id];if(!n||n.t==="g"){tip.hidden=true;return}
+      const v=cur[n.i]||0,pv=prev?(prev[n.i]||0):v;const owner=n.t==="m"?ownerOf(T,n):null;
+      const est=prev&&v>pv?`<span style="color:#f39a88">+${v-pv} agora (fica ${v} de ${n.m})</span>`:prev&&v<pv?`<span style="color:#ff9a9a">tirar ${pv-v} (fica ${v})</span>`:v?`<span style="color:#f39a88">${v} de ${n.m} na build</span>`:"fora da build";
+      tip.innerHTML=`<b>${esc(nodeLabel(n))}</b>${S.lang!=="enUS"&&n.t==="s"&&nodeLabel(n)!==n.n?`<span class="en">${esc(n.n)}</span>`:""}<div class="mut" style="font-size:12px;margin:2px 0 6px">${n.t==="s"?"Habilidade":"Modificador de "+esc(owner?sklT(owner.n):"")} · ${est}</div>${n.d?`<div style="white-space:pre-line">${esc(n.d)}</div>`:""}`;
+      tip.hidden=false;const r=wrap.getBoundingClientRect();let x=ev.clientX-r.left+16,y=ev.clientY-r.top+16;
+      if(x+tip.offsetWidth>r.width-8)x=ev.clientX-r.left-tip.offsetWidth-16;if(y+tip.offsetHeight>r.height-8)y=Math.max(8,ev.clientY-r.top-tip.offsetHeight-16);
+      tip.style.left=x+"px";tip.style.top=y+"px";
+    });
+    wrap.addEventListener("pointerleave",()=>{tip.hidden=true});
+    wrap.addEventListener("pointerup",ev=>{const was=drag;drag=null;wrap.classList.remove("drag");
+      if(was&&!moved&&ctx.onClick){const el=document.elementFromPoint(ev.clientX,ev.clientY);const id=el&&el.dataset&&el.dataset.n;if(id&&N[+id]&&N[+id].t!=="g")ctx.onClick(+id)}});
+  });
+}
+const wrapOf=k=>[...document.querySelectorAll(".treewrap")].find(w=>w.dataset.key===k);
+
+/* ---------- Aba Habilidades (endgame) ---------- */
 function vHab(){
   const b=B();if(!b)return noBuild();const e=endSel(b);
   const T=treeOf(b);
   if(!T){
     const sem=!ARV();
-    return `${header(e.sel)}<section class="card"><h2>Barra de habilidades · ${esc(e.p.name)}</h2>${barHtml(e.p.bar)}
+    return `${header()}<section class="card"><h2>Barra de habilidades · ${esc(e.p.name)}</h2>${barHtml(e.p.bar)}
      <p class="msg">${sem?"A árvore de habilidades precisa da versão nova do programa. Clique em <b>Procurar atualização</b> e depois em <b>Instalar a versão nova</b>.":"Não tenho a árvore desta classe ainda."}</p></section>`;
   }
   const pts=treePts(e.p);const N={};T.nodes.forEach(n=>N[n.i]=n);
-  const used=T.nodes.filter(n=>(pts[n.i]||0)>0);
-  const total=used.reduce((s,n)=>s+(pts[n.i]||0),0);
+  const used=T.nodes.filter(n=>pts[n.i]);
+  const total=used.reduce((s,n)=>s+pts[n.i],0);
   const skills=used.filter(n=>n.t==="s").sort((a,c)=>{const ia=e.p.bar.indexOf(a.p),ic=e.p.bar.indexOf(c.p);return (ia<0?99:ia)-(ic<0?99:ic)});
   const sk="E"+e.i, key=b.id+"|"+e.i;
-  let sel=N[TREE_SEL[key]]||skills[0]||null;
-  const lit=new Set(used.map(n=>n.i));
-  // ligações e nós de passagem acesos quando ligam dois pontos usados
-  const adj={};T.edges.forEach(([a,c])=>{(adj[a]=adj[a]||[]).push(c);(adj[c]=adj[c]||[]).push(a)});
-  T.nodes.forEach(n=>{if(n.t==="g"&&(adj[n.i]||[]).filter(x=>(pts[x]!=null)).length>=1&&(adj[n.i]||[]).some(x=>lit.has(x)))lit.add(n.i)});
-  const inB=new Set(Object.keys(pts).map(Number));
-  const edges=T.edges.map(([a,c])=>{if(!N[a]||!N[c])return"";const on=(lit.has(a)||inB.has(a))&&(lit.has(c)||inB.has(c))&&(lit.has(a)||lit.has(c));return `<line x1="${N[a].x}" y1="${-N[a].y}" x2="${N[c].x}" y2="${-N[c].y}" class="${on?"eon":"eoff"}"/>`}).join("");
-  const R={s:120,m:72,g:34};
-  const nodes=T.nodes.map(n=>{
-    const on=lit.has(n.i),v=pts[n.i]||0,isSel=sel&&sel.i===n.i;
-    let h=`<circle cx="${n.x}" cy="${-n.y}" r="${R[n.t]}" class="n ${n.t} ${on?"on":""}${isSel?" sel":""}" data-n="${n.i}"/>`;
-    if(n.t==="s"){
-      if(v)h+=`<text x="${n.x}" y="${-n.y+42}" class="nv">${v}</text>`;
-      h+=`<text x="${n.x}" y="${-n.y-170}" class="nl${on?" on":""}">${esc(nodeLabel(n))}</text>`;
-    }else if(n.t==="m"&&v){h+=`<text x="${n.x}" y="${-n.y+26}" class="nv nvm">${v}</text>`}
-    return h}).join("");
+  const sel=N[TREE_SEL[key]]||skills[0]||null;
   const side=sel?treeSide(sel,pts,T,e,sk,b):`<p class="msg">Esta versão não tem pontos na árvore.</p>`;
   const lst=skills.map(n=>`<li><button class="tsk${sel&&sel.i===n.i?" on":""}" data-tnode="${n.i}"><span style="flex:1">${esc(sklT(n.n))}</span><span class="mut" style="font-size:12px">${pts[n.i]}/${n.m}</span></button></li>`).join("");
-  return `${header(e.sel)}<div class="treegrid">
+  return `${header()}<div class="treegrid">
    <section class="card treecard" aria-label="Árvore de habilidades">
-    <div class="tbar"><span class="tag">${total} pontos da build</span><span class="mut" style="font-size:12px">${CLS_NOME[CLS_KEY(b.cls)]||esc(b.cls)} · dados do jogo ${esc(ARV().jogo||"")}</span><div style="flex:1"></div>
-     <button class="btn ghost sm" id="tFit" title="Centralizar nos pontos da build">Centralizar</button><button class="btn ghost sm" id="tAll" title="Ver a árvore inteira">Árvore inteira</button><button class="btn ghost sm" id="tIn" aria-label="Aproximar">+</button><button class="btn ghost sm" id="tOut" aria-label="Afastar">−</button></div>
-    <div class="treewrap" id="treeWrap" data-key="${esc(key)}"><svg id="treeSvg" width="100%" height="100%"><g id="treeG">${edges}${nodes}</g></svg><div class="tip" id="tip" hidden></div></div>
+    <div class="tbar"><span class="tag">${total} pontos da build</span><span class="mut" style="font-size:12px">${CLS_NOME[CLS_KEY(b.cls)]||esc(b.cls)} · dados do jogo ${esc(ARV().jogo||"")}</span><div style="flex:1"></div>${treeTools(key)}</div>
+    ${treeSvgHtml(T,pts,null,key,sel&&sel.i,id=>{TREE_SEL[key]=id;render()})}
     <p class="mut" style="font-size:12px;margin:0">Passe o mouse num ponto para ver o que ele faz · arraste para mover · roda do mouse para zoom · clique para escolher</p>
    </section>
    <aside class="card" style="gap:10px">${side}<div class="sec" style="margin-top:6px">Habilidades da build</div><ul class="list">${lst}</ul></aside></div>`;
 }
 function treeSide(n,pts,T,e,sk,b){
   const v=pts[n.i]||0;
-  const owner=n.t==="m"?T.nodes.find(x=>x.t==="s"&&x.p===n.p):n;
-  const mods=T.nodes.filter(x=>x.t==="m"&&x.p===owner.p&&(pts[x.i]||0)>0);
+  const owner=ownerOf(T,n);
+  const mods=T.nodes.filter(x=>x.t==="m"&&x.p===owner.p&&pts[x.i]);
   const k=dk(sk,"tree",owner.i);
   const tecla=e.p.bar.indexOf(owner.p);
   return `<div class="sec">${n.t==="s"?"Habilidade":"Modificador"}</div>
@@ -478,45 +546,56 @@ function treeSide(n,pts,T,e,sk,b){
    ${n.d?`<div class="tdesc">${esc(n.d)}</div>`:""}
    ${owner.i!==n.i?`<button class="btn ghost sm" data-tnode="${owner.i}">Ver ${esc(sklT(owner.n))}</button>`:""}
    <label class="row${isDone(k)?" done":""}"><input type="checkbox" data-done="${esc(k)}"${isDone(k)?" checked":""}><span>Coloquei os ${pts[owner.i]||0} pontos em ${esc(sklT(owner.n))}</span></label>
-   ${mods.length?`<div class="sec">Modificadores da build</div><ul class="list">${mods.map(m=>{const km=dk(sk,"tree",m.i);return `<li><label class="row${isDone(km)?" done":""}" data-tip="${m.i}"><input type="checkbox" data-done="${esc(km)}"${isDone(km)?" checked":""}><span style="flex:1">${esc(m.n)}</span><span class="mut" style="font-size:12px">${pts[m.i]}/${m.m}</span></label></li>`}).join("")}</ul>`:""}
+   ${mods.length?`<div class="sec">Modificadores da build</div><ul class="list">${mods.map(m=>{const km=dk(sk,"tree",m.i);return `<li><label class="row${isDone(km)?" done":""}"><input type="checkbox" data-done="${esc(km)}"${isDone(km)?" checked":""}><span style="flex:1">${esc(m.n)}</span><span class="mut" style="font-size:12px">${pts[m.i]}/${m.m}</span></label></li>`}).join("")}</ul>`:""}
    <p class="mut" style="font-size:12px;margin:0">Os nomes dos modificadores e as descrições estão em inglês, como nos dados do jogo. O "#" é um número que muda com os pontos.</p>`;
 }
-function treeAfter(){
-  const wrap=$("#treeWrap");if(!wrap)return;
-  const g=$("#treeG"),svg=$("#treeSvg"),tip=$("#tip");const key=wrap.dataset.key;
-  const b=B();const e=endSel(b);const T=treeOf(b);const pts=treePts(e.p);const N={};T.nodes.forEach(n=>N[n.i]=n);
-  const apply=()=>{const v=TV[key];g.setAttribute("transform",`translate(${v.x},${v.y}) scale(${v.k})`);const z=Math.max(1,Math.min(3,0.09/v.k));wrap.style.setProperty("--tz",z);wrap.classList.toggle("far",0.09/v.k>1.9)};
-  const fit=(only)=>{const W=wrap.clientWidth||800,H=wrap.clientHeight||600;let ns=T.nodes;if(only){const u=ns.filter(n=>(pts[n.i]||0)>0);if(u.length)ns=u}
-    let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;ns.forEach(n=>{x0=Math.min(x0,n.x);x1=Math.max(x1,n.x);y0=Math.min(y0,-n.y);y1=Math.max(y1,-n.y)});
-    const pad=only?900:500;x0-=pad;x1+=pad;y0-=pad;y1+=pad;const k=Math.min(W/(x1-x0),H/(y1-y0));
-    TV[key]={k,x:W/2-k*(x0+x1)/2,y:H/2-k*(y0+y1)/2};apply()};
-  if(!TV[key])fit(true);else apply();
-  const zoom=(f,cx,cy)=>{const v=TV[key];const W=wrap.clientWidth,H=wrap.clientHeight;cx=cx==null?W/2:cx;cy=cy==null?H/2:cy;const k=Math.max(0.01,Math.min(0.6,v.k*f));const r=k/v.k;v.x=cx-(cx-v.x)*r;v.y=cy-(cy-v.y)*r;v.k=k;apply()};
-  wrap.addEventListener("wheel",ev=>{ev.preventDefault();const r=wrap.getBoundingClientRect();zoom(ev.deltaY<0?1.2:1/1.2,ev.clientX-r.left,ev.clientY-r.top)},{passive:false});
-  let drag=null,moved=false;
-  wrap.addEventListener("pointerdown",ev=>{drag={x:ev.clientX,y:ev.clientY,vx:TV[key].x,vy:TV[key].y};moved=false;wrap.setPointerCapture(ev.pointerId);wrap.classList.add("drag")});
-  wrap.addEventListener("pointermove",ev=>{
-    if(drag){const dx=ev.clientX-drag.x,dy=ev.clientY-drag.y;if(Math.abs(dx)+Math.abs(dy)>3)moved=true;TV[key].x=drag.vx+dx;TV[key].y=drag.vy+dy;apply();tip.hidden=true;return}
-    const el=document.elementFromPoint(ev.clientX,ev.clientY);const id=el&&el.dataset&&el.dataset.n;
-    if(!id){tip.hidden=true;return}
-    const n=N[+id];if(!n||n.t==="g"){tip.hidden=true;return}
-    const v=pts[n.i]||0;const owner=n.t==="m"?T.nodes.find(x=>x.t==="s"&&x.p===n.p):null;
-    tip.innerHTML=`<b>${esc(nodeLabel(n))}</b>${S.lang!=="enUS"&&n.t==="s"&&nodeLabel(n)!==n.n?`<span class="en">${esc(n.n)}</span>`:""}<div class="mut" style="font-size:12px;margin:2px 0 6px">${n.t==="s"?"Habilidade":"Modificador de "+esc(owner?sklT(owner.n):"")} · ${v?`<span style="color:#f39a88">${v} de ${n.m} na build</span>`:"fora da build"}</div>${n.d?`<div style="white-space:pre-line">${esc(n.d)}</div>`:""}`;
-    tip.hidden=false;const r=wrap.getBoundingClientRect();let x=ev.clientX-r.left+16,y=ev.clientY-r.top+16;
-    if(x+tip.offsetWidth>r.width-8)x=ev.clientX-r.left-tip.offsetWidth-16;if(y+tip.offsetHeight>r.height-8)y=Math.max(8,ev.clientY-r.top-tip.offsetHeight-16);
-    tip.style.left=x+"px";tip.style.top=y+"px";
-  });
-  wrap.addEventListener("pointerleave",()=>{tip.hidden=true});
-  wrap.addEventListener("pointerup",ev=>{const was=drag;drag=null;wrap.classList.remove("drag");
-    if(was&&!moved){const el=document.elementFromPoint(ev.clientX,ev.clientY);const id=el&&el.dataset&&el.dataset.n;if(id&&N[+id]&&N[+id].t!=="g"){TREE_SEL[key]=+id;render()}}});
-  $("#tFit").onclick=()=>fit(true);$("#tAll").onclick=()=>fit(false);$("#tIn").onclick=()=>zoom(1.3);$("#tOut").onclick=()=>zoom(1/1.3);
+
+/* ---------- Leveling: árvore por nível (opção A) ---------- */
+function lvlLabel(nm){
+  const s=String(nm||"").trim();let m=/^(?:lvl|level|nível|nivel|lv)\.?\s*(\d+)\s*[-:·]?\s*(.*)$/i.exec(s);
+  if(m)return{t:"Nível "+m[1],s:m[2]||""};
+  if(/^all points$/i.test(s))return{t:"Tudo",s:"todos os pontos"};
+  if(/^standard$/i.test(s)||!s)return{t:"Pontos da etapa",s:""};
+  return{t:s,s:""};
+}
+function levDiff(T,cur,prev){
+  const add=[],rem=[];const N={};T.nodes.forEach(n=>N[n.i]=n);
+  for(const k in cur){const n=N[k];if(!n)continue;const d=cur[k]-(prev[k]||0);if(d>0)add.push([n,d])}
+  for(const k in prev){const n=N[k];if(!n)continue;const d=prev[k]-(cur[k]||0);if(d>0)rem.push([n,d])}
+  add.sort((a,c)=>(a[0].t!=="s")-(c[0].t!=="s")||c[1]-a[1]);
+  return{add,rem};
+}
+function levTree(b,lev,cur,st){
+  const T=treeOf(b);const p=st.p;const steps=(p.trees||[]).filter(x=>x&&x.d);
+  if(!T||!steps.length)return"";
+  const key0=b.id+"|L"+st.i;
+  let li=S.lstep[key0];if(li==null||li>=steps.length)li=0;
+  const prevProfSteps=cur>0&&steps.length===1?(lev[cur-1].p.trees||[]):[];
+  const prevPts=li>0?ptsOfStep(steps[li-1]):ptsOfStep(prevProfSteps[prevProfSteps.length-1]);
+  const curPts=ptsOfStep(steps[li]);
+  const {add,rem}=levDiff(T,curPts,prevPts);
+  const sk="L"+st.i;const tk=(n,kind)=>dk(sk,"lvl",li,n.i,kind);
+  const stepDone=j=>{const pp=j>0?ptsOfStep(steps[j-1]):ptsOfStep(prevProfSteps[prevProfSteps.length-1]);const d=levDiff(T,ptsOfStep(steps[j]),pp);const ks=d.add.map(([n])=>dk(sk,"lvl",j,n.i,"add")).concat(d.rem.map(([n])=>dk(sk,"lvl",j,n.i,"rem")));return ks.length&&ks.every(isDone)};
+  const list=steps.map((x,j)=>{const L=lvlLabel(x.name);const on=j===li,dn=stepDone(j);return `<li><button class="lvb${on?" on":""}" data-lstep="${j}"${on?' aria-current="step"':""}><span class="dot${on?" now":dn?" done":""}" aria-hidden="true"></span><span><b>${esc(L.t)}</b>${L.s?`<span class="en">${esc(L.s)}</span>`:""}</span></button></li>`}).join("");
+  const L=lvlLabel(steps[li].name);
+  const nextBtn=li<steps.length-1?`<button class="btn" data-lstep="${li+1}">Próximo: ${esc(lvlLabel(steps[li+1].name).t)} →</button>`:cur<lev.length-1?`<button class="btn" data-follow="${lev[cur+1].i}">Ir para ${esc(lev[cur+1].p.name.trim())} →</button>`:`<button class="btn" data-tofollow-end="1">Cheguei no endgame →</button>`;
+  const item=(n,v,kind)=>{const k=tk(n,kind);const own=n.t==="m"?ownerOf(T,n):null;return `<li><label class="row${kind==="rem"?" remrow":""}${isDone(k)?" done":""}"><input type="checkbox" data-done="${esc(k)}"${isDone(k)?" checked":""}><span style="flex:1"><b>${kind==="rem"?"−":"+"}${v}</b> ${kind==="rem"?"tirar de ":""}${esc(nodeLabel(n))}${own?` <span class="mut">· ${esc(sklT(own.n))}</span>`:""}</span></label></li>`};
+  const tkey=b.id+"|L"+st.i+"|"+li;
+  return `<div class="levtree">
+   <aside class="card" style="gap:6px"><b>${esc(p.name.trim())} · pontos por nível</b><ol class="tl">${list}</ol><div style="flex:1"></div>${nextBtn}</aside>
+   <section class="card treecard"><div class="tbar"><span class="lg add">● colocar agora</span><span class="lg on">● já tinha</span>${rem.length?'<span class="lg rem">◌ tirar (respec)</span>':""}<div style="flex:1"></div>${treeTools(tkey,true)}</div>
+    ${treeSvgHtml(T,curPts,prevPts,tkey,null,null)}</section>
+   <aside class="card" style="gap:8px"><div class="sec">${esc(L.t)}${L.s?" · "+esc(L.s):""}</div><b>O que fazer agora</b>
+    ${add.length||rem.length?`<ul class="list">${add.map(([n,v])=>item(n,v,"add")).join("")}${rem.map(([n,v])=>item(n,v,"rem")).join("")}</ul>`:'<p class="msg">Nada muda na árvore neste nível.</p>'}
+    ${rem.length?'<p class="mut" style="font-size:12px;margin:0">Respec: tire os pontos marcados em vermelho e coloque nos novos.</p>':""}
+    <p class="mut" style="font-size:12px;margin:0">Passe o mouse num ponto da árvore para ver o que ele faz.</p></aside></div>`;
 }
 
 /* ---------- Chefes ---------- */
 const NIVEL_ORD={"Iniciante":0,"Temporada":1,"Maior":2,"Pesadelo":2,"Hordas":2,"Exaltado":3};
 function chefesDo(id){
   const C=CHF();if(!C)return{bosses:[],geral:false,mitico:false,div:null};
-  const ids=String(id).split(";").flatMap(x=>[x,x.replace(/^Talisman_Charm_Unique_/,"").replace(/_x\d+$/,"")]);const has=l=>l.some(x=>ids.includes(x));
+  const ids=String(id).split(";").flatMap(x=>[x,x.replace(/^Talisman_Charm_Unique_/,"").replace(/_x\d+$/,"")]);const has=l=>l.some(x=>x.split(";").some(y=>ids.includes(y)));
   const bosses=C.chefes.filter(c=>Object.values(c.itens).some(has));
   const dv=ids.map(x=>C.divergem[x]).find(Boolean);
   return{bosses,geral:has(C.geral),mitico:has(C.miticos),div:dv?C.chefes.find(c=>c.id===dv):null};
@@ -533,8 +612,8 @@ function rotaChefes(b,e){
   }
   return out.sort((a,d)=>d.score-a.score||(NIVEL_ORD[a.c.nivel]||0)-(NIVEL_ORD[d.c.nivel]||0));
 }
-const uname=id=>id.startsWith("?")?id.slice(1):itemName({id,aspects:[],kind:"Único",slot:""});
-const unameEn=id=>id.startsWith("?")?id.slice(1):itemName({id,aspects:[],kind:"Único",slot:""},EN());
+const uname=id=>id.startsWith("?")?id.slice(1):itemName({id:id.split(";")[0],aspects:[],kind:"Único",slot:""});
+const unameEn=id=>id.startsWith("?")?id.slice(1):itemName({id:id.split(";")[0],aspects:[],kind:"Único",slot:""},EN());
 function chaveBox(c){
   const k=chaveDe(c);if(!k)return"";
   return `<div class="keybox"><div style="display:flex;gap:8px;align-items:baseline;flex-wrap:wrap"><b>Para entrar / abrir o baú: ${esc(k.pt)}</b><span class="mut" style="font-size:12px">${esc(k.en)}</span></div>
@@ -550,15 +629,15 @@ function vChefes(){
   const rIds=new Set(rota.map(r=>r.c.id));
   const us=b?buildUniques(b,e):[];
   const sk=e?"E"+e.i:"";
-  const mineSet=new Set(us.map(u=>u.it.id));
-  const tem=id=>us.some(u=>u.it.id===id&&u.tem);
+  const mineSet=new Set(us.map(u=>u.it.id));const isMine=id=>id.split(";").some(x=>mineSet.has(x)||[...mineSet].some(m=>m.replace(/^Talisman_Charm_Unique_/,"")===x));
+  const tem=id=>us.some(u=>u.tem&&id.split(";").some(x=>x===u.it.id||x===u.it.id.replace(/^Talisman_Charm_Unique_/,"")));
   const chip=(id,mine)=>`<span class="chip${mine?" mine":""}${mine&&tem(id)?" have":""}">${mine?"★ ":""}${esc(uname(id))}</span>`;
   const card=c=>{
     let lists;
     if(c.itens["*"])lists=c.itens["*"];
     else if(todas||!cls)lists=[...new Set(Object.values(c.itens).flat())];
     else lists=c.itens[cls]||[];
-    const mine=lists.filter(id=>mineSet.has(id)),other=lists.filter(id=>!mineSet.has(id));
+    const mine=lists.filter(isMine),other=lists.filter(id=>!isMine(id));
     const r=rota.find(x=>x.c===c);
     return `<li class="boss${r?" hit":""}"><div style="display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap"><div style="flex:1;min-width:220px">${dual(c.pt,c.en)}<div class="mut" style="font-size:12px">${esc(c.nivel)} · ${esc(c.local)}</div></div>${r?`<span class="tag hot">${r.falta.length?r.falta.length+" que faltam na build":"build completa aqui"}</span>`:""}</div>
       <div class="chips">${mine.map(id=>chip(id,true)).join("")}${other.map(id=>chip(id,false)).join("")}</div>${chaveBox(c)}</li>`;
@@ -598,7 +677,7 @@ function bossLine(it){
 
 /* ================= Render ================= */
 const VIEWS={builds:vBuilds,lev:vLev,hab:vHab,par:vPar,itens:vItens,chefes:vChefes,farm:vFarm,cfg:vCfg};
-const AFTER={hab:treeAfter};
+const AFTER={hab:treeAfter,lev:treeAfter};
 async function render(){
   try{await Promise.all([loadLang(S.lang),loadLang("enUS"),loadExtra("arvores"),loadExtra("chefes")])}catch(e){}
   document.querySelectorAll("nav button[data-v]").forEach(x=>{if(x.dataset.v===S.view)x.setAttribute("aria-current","page");else x.removeAttribute("aria-current")});
@@ -619,7 +698,11 @@ document.addEventListener("click",async ev=>{
   if(t.dataset.tnode){const b=B();const e=endSel(b);TREE_SEL[b.id+"|"+e.i]=+t.dataset.tnode;render();return}
   if(t.id==="chefCls"){S.chefAll=false;render();return}
   if(t.id==="chefTodas"){S.chefAll=true;render();return}
-  if(t.dataset.stage!=null){const b=B();S.stage[b.id]=+t.dataset.stage;save();render();return}
+  if(t.dataset.stage!=null){const b=B();const {lev}=profilesSplit(b);if(lev[+t.dataset.stage])setFollow(b,lev[+t.dataset.stage].i);render();return}
+  if(t.dataset.follow!=null){const b=B();setFollow(b,+t.dataset.follow);S.view=isLev(b.profiles[+t.dataset.follow])?"lev":S.view;save();render();return}
+  if(t.dataset.tofollowEnd){const b=B();const e=profilesSplit(b).end[0];if(e)setFollow(b,e.i);S.view="hab";save();render();return}
+  if(t.dataset.lstep!=null){const b=B();const {lev}=profilesSplit(b);const fi=lev.findIndex(o=>o.i===followIdx(b));const st=lev[fi>=0?fi:(S.stage[b.id]||0)];S.lstep[b.id+"|L"+st.i]=+t.dataset.lstep;save();render();return}
+  if(t.dataset.tfit||t.dataset.tall||t.dataset.tin||t.dataset.tout){const k=t.dataset.tfit||t.dataset.tall||t.dataset.tin||t.dataset.tout;const w=wrapOf(k);if(w&&w._tree){if(t.dataset.tfit)w._tree.fit(true);else if(t.dataset.tall)w._tree.fit(false);else w._tree.zoom(t.dataset.tin?1.3:1/1.3)}return}
   if(t.dataset.pstep!=null){const b=B();const e=endSel(b);S.pstep[b.id+"|"+e.i]=+t.dataset.pstep;save();render();return}
   if(t.dataset.use){S.active=t.dataset.use;save();render();return}
   if(t.dataset.del){if(!confirm("Apagar esta build do programa?"))return;S.builds=S.builds.filter(b=>b.id!==t.dataset.del);if(S.active===t.dataset.del)S.active=S.builds[0]?S.builds[0].id:null;save();render();return}
@@ -632,8 +715,8 @@ document.addEventListener("click",async ev=>{
     try{const raw=await fetchMaxroll(p.id);const b=normaliseMaxroll(raw,"https://maxroll.gg/d4/planner/"+p.id);
       if(!b.profiles.length)throw new Error("o Planner veio sem versões");
       b.id=p.id;S.builds=S.builds.filter(x=>x.id!==b.id).concat([b]);S.active=b.id;
-      if(p.profile!=null&&b.profiles[p.profile-1]&&!isLev(b.profiles[p.profile-1]))S.endv[b.id]=p.profile-1;
-      save();S.view=profilesSplit(b).lev.length?"lev":"itens";save();render();
+      delete S.follow[b.id];setFollow(b,p.profile!=null&&b.profiles[p.profile-1]?p.profile-1:followIdx(b));
+      S.view=isLev(b.profiles[followIdx(b)])?"lev":"itens";save();render();
     }catch(e){msg.textContent="Não consegui importar: "+e.message+". Confira o link e a internet.";msg.className="msg err";t.disabled=false}
     return}
   if(t.id==="copyNames"){const txt=namesOfCurrent();try{await navigator.clipboard.writeText(txt);t.textContent="Nomes copiados"}catch(e){prompt("Copie os nomes:",txt)}return}
@@ -642,7 +725,7 @@ document.addEventListener("click",async ev=>{
 document.addEventListener("change",ev=>{
   const t=ev.target;
   if(t.id==="langSel"){S.lang=t.value;save();render();return}
-  if(t.id==="endSel"){const b=B();S.endv[b.id]=+t.value;save();render();return}
+  if(t.id==="followSel"){const b=B();const i=+t.value;setFollow(b,i);const lv=isLev(b.profiles[i]);if(lv&&S.view!=="lev"&&S.view!=="builds"&&S.view!=="cfg")S.view="lev";else if(!lv&&S.view==="lev")S.view="hab";save();render();return}
   if(t.id==="hideHave"){S.hideHave=t.checked;save();render();return}
   if(t.id==="chefOnly"){S.chefOnly=t.checked;render();return}
   if(t.dataset&&t.dataset.done){toggleDone(t.dataset.done,t.checked);render();return}
@@ -683,7 +766,7 @@ document.addEventListener("click",async ev=>{
 });
 showVer();
 render();
-(async()=>{for(const b of S.builds.filter(x=>x.src==="maxroll"&&(x.pv||1)<5)){try{const nb=normaliseMaxroll(await fetchMaxroll(b.id),b.url);nb.id=b.id;S.builds=S.builds.map(x=>x.id===b.id?nb:x);save();render()}catch(e){}}})();
+(async()=>{for(const b of S.builds.filter(x=>x.src==="maxroll"&&(x.pv||1)<6)){try{const nb=normaliseMaxroll(await fetchMaxroll(b.id),b.url);nb.id=b.id;S.builds=S.builds.map(x=>x.id===b.id?nb:x);save();render()}catch(e){}}})();
 </script>
 </body>
 </html>

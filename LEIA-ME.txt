@@ -1,4 +1,4 @@
-RUSH D4 - COMO INSTALAR                          versao 0.3.0
+RUSH D4 - COMO INSTALAR                          versao 0.4.0
 
 1. Abra github.com/Astaroth213/Rush-D4/releases/latest
 2. Baixe o arquivo Rush-D4-Instalador.exe e de dois cliques.
@@ -18,8 +18,10 @@ COMO USAR
   e clique em Importar. O programa busca a build so nesse momento e guarda uma copia.
 - Idioma do jogo (no topo): os nomes de itens, aspectos, unicos, runas, tabuleiros e
   glifos aparecem no idioma do seu jogo, com o nome em ingles embaixo.
-- Leveling: as versoes de leveling do Planner viram etapas, com a barra de habilidades,
-  os itens novos de cada etapa e onde conseguir.
+- Seguindo (no topo): escolha qual versao do Planner voce esta seguindo agora
+  (Leveling, Starter, Midgame, Endgame...). As abas abrem nessa versao.
+- Leveling: a arvore de habilidades nivel a nivel, com o que colocar e o que tirar
+  (respec) em cada nivel, mais a barra, os itens novos e onde conseguir.
 - Endgame: Habilidades (arvore desenhada com os pontos da build), Paragon, Itens e drops,
   Chefes (qual farmar primeiro, chaves e como conseguir) e Farm.
 
@@ -36,5 +38,4 @@ SEGURANCA
 
 O QUE AINDA FALTA (proximas versoes)
 - Nomes dos modificadores da arvore e descricoes no seu idioma (por enquanto em ingles).
-- Arvore de habilidades tambem nas etapas do Leveling.
 - Importar do Mobalytics e do D4Builds.
