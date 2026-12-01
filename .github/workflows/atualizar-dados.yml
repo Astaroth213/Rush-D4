@@ -72,11 +72,13 @@ jobs:
           for L in deDE esES esMX frFR itIT jaJP koKR plPL ptBR ruRU trTR zhCN zhTW; do
             dotnet "$EXE" -o -m Pattern -e "base/StringList-Text-$L*" -d data/ -l $L -p fenris > /dev/null || dotnet "$EXE" -o -m Pattern -e "base/StringList-*" -d data/ -l $L -p fenris > /dev/null
           done
-          for P in "Base\\meta\\SkillKit\\*" "Base\\meta\\Power\\*" "Base\\meta\\GameBalance\\SkillTreeRewards.gam" "Base\\meta\\Item\\*" "Base\\meta\\SetItemBonus\\*" "Base\\meta\\Affix\\Talisman_*"; do
-            echo "== $P"; dotnet "$EXE" -o -m Pattern -e "$P" -d data/ -l enUS -p fenris | tail -2
-          done
+          dotnet "$EXE" -o -m Pattern -e "Base\\meta\\*" -d data/ -l enUS -p fenris | tail -2
           if [ -d data/Base ]; then mkdir -p data/base; cp -r data/Base/. data/base/; rm -rf data/Base; fi
-          ls data/base/meta 2>/dev/null; du -sh data/base/meta/* 2>/dev/null | head
+          ls data/base/meta 2>/dev/null | head -80 || true
+          for X in SkillKit Power GameBalance Item SetItemBonus Affix; do echo "$X: $(ls data/base/meta/$X 2>/dev/null | wc -l)"; done
+          # só o que o programa usa, para a conversão ser rápida
+          for D in $(ls data/base/meta); do case "$D" in SkillKit|Power|GameBalance|Item|SetItemBonus|Affix) ;; *) rm -rf "data/base/meta/$D";; esac; done
+          du -sh data/base/meta/* || true
 
       - name: Converter para JSON
         if: steps.ver.outputs.mudou == 'sim'
