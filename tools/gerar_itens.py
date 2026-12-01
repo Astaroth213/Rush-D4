@@ -43,6 +43,12 @@ for s in sorted({v for v in itens.values() if v}):
 print(len(itens), 'itens (únicos e talismãs) ·', len(conjuntos), 'conjuntos')
 MANTER_CONJ = len(conjuntos) < 10
 if MANTER_CONJ: print('::warning::conjuntos não lidos (formato novo do jogo); mantendo os anteriores')
+if MANTER_CONJ:
+    _a = json.load(open(os.path.join(REPO, 'data', 'arvores.json'), encoding='utf-8'))
+    if 'conjuntos' not in _a.get('pendente', []):
+        _a.setdefault('pendente', []).append('conjuntos')
+        if _a.get('jogo_novo') is None: _a['jogo_novo'] = _a.get('jogo')
+        json.dump(_a, open(os.path.join(REPO, 'data', 'arvores.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
 
 def stl(pasta, nome):
     f = pasta + nome + '.stl.json'

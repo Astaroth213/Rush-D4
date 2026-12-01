@@ -10,6 +10,8 @@ name: Atualizar dados do jogo
 on:
   schedule:
     - cron: "41 19 * * 2"
+    # nos outros dias só confere (rápido); refaz tudo se houver versão nova ou dados pendentes
+    - cron: "11 20 * * 0,1,3,4,5,6"
   workflow_dispatch:
 
 permissions:
@@ -58,6 +60,8 @@ jobs:
           dotnet "$EXE" -o -m Pattern -e "base/*.dat" -d data/ -l enUS -p fenris | tee casc.log
           V=$(grep -o "Loaded fenris [0-9.]*" casc.log | head -1 | awk '{print $3}')
           A=$(python3 -c "import json;print(json.load(open('../data/arvores.json')).get('jogo',''))")
+          P=$(python3 -c "import json;print(','.join(json.load(open('../data/arvores.json')).get('pendente',[])))")
+          [ -n "$P" ] && echo "pendente desde a última vez: $P"
           echo "jogo novo: $V · no programa: $A"
           echo "v=$V" >> "$GITHUB_OUTPUT"
           if [ -z "$V" ]; then echo "não consegui ler a versão"; exit 1; fi
@@ -167,6 +171,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          T="Versão nova do jogo: ${{ steps.ver.outputs.v }}"
+          if gh api "repos/$GITHUB_REPOSITORY/issues?state=all&per_page=50" --jq '.[].title' | grep -qxF "$T"; then echo "aviso já existe"; exit 0; fi
           gh issue create --repo "$GITHUB_REPOSITORY" --title "Versão nova do jogo: ${{ steps.ver.outputs.v }}" --body "O Diablo IV mudou para a versão ${{ steps.ver.outputs.v }}. As árvores, os textos, os únicos e os conjuntos de talismãs já foram atualizados no programa.
 
           Falta conferir à mão: a tabela de drops dos chefes (data/chefes.json), que vem dos guias da temporada. Em temporada nova, peça para atualizar a tabela de chefes." || true

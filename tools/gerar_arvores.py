@@ -105,6 +105,10 @@ if os.path.exists(ANT):
         if vt and (hab < 12 or mods_ < 60):
             print(f'{cls}: árvore nova incompleta ({hab} habilidades, {mods_} modificadores); mantendo a anterior')
             out['classes'][cls] = vt
+            out.setdefault('pendente', []).append(cls)
+    if out.get('pendente'):
+        # guarda a versão anterior: o fluxo tenta de novo até o conversor ler o formato novo
+        out['jogo_novo'] = out['jogo']; out['jogo'] = velho.get('jogo', '')
 json.dump(out, open(os.path.join(REPO, 'data', 'arvores.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
 print('arvores.json', os.path.getsize(os.path.join(REPO, 'data', 'arvores.json')) // 1024, 'KB')
 
