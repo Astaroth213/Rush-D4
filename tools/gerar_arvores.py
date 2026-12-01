@@ -11,7 +11,7 @@ Uso: python3 tools/gerar_arvores.py <pasta d4data> <pasta Diablo4Companion/Data>
 import json, os, re, sys
 
 D4 = sys.argv[1].rstrip('/') + '/json/'
-CP = sys.argv[2].rstrip('/') + '/'
+CP = (sys.argv[2].rstrip('/') + '/') if len(sys.argv) > 2 else ''
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 LANGS = ['deDE', 'enUS', 'esES', 'esMX', 'frFR', 'itIT', 'jaJP', 'koKR', 'plPL', 'ptBR', 'ruRU', 'trTR', 'zhCN', 'zhTW']
 KITS = {'Barbarian': 'Barbarian', 'Druid': 'Druid', 'Necromancer': 'Necromancer', 'Paladin_NEW': 'Paladin',
@@ -31,27 +31,16 @@ def mods(power):
     if not os.path.exists(f): return {}
     return {m['szName']: m['dwModId'] for m in load(f).get('arMods', [])}
 
-def limpar(t):
-    """Texto do jogo -> texto simples para a dica ao passar o mouse."""
-    if not t: return ''
-    t = t.replace('\r', '')
-    t = re.sub(r'\{if:[^}]*\}.*?\{/if\}', '', t, flags=re.S)
-    t = re.sub(r'\{icon:[^}]*\}', '•', t)
-    t = re.sub(r'\[[^\]]*\]', '#', t)                      # [{SF_11}|1|] etc.
-    t = re.sub(r'\{(payload|SF_|dot|Combat|Buff|Script|Mod|Power|Attribute)[^}]*\}', '#', t)
-    t = re.sub(r'\|\d*([^:|;]+):([^;]+);', r'\2', t)       # |4second:seconds; -> seconds
-    t = re.sub(r'\{/?c[^}]*\}', '', t)                     # {c_number} {/c} {c_label}
-    t = re.sub(r'\{[^}]*\}', '', t)
-    t = re.sub(r'#(\s*#)+', '#', t)
-    t = re.sub(r'[ \t]+', ' ', t)
-    t = re.sub(r'\n\s*\n+', '\n', t).strip()
-    return t[:900]
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from d4texto import Ctx, limpar as limpar_ctx, idioma
+idioma('enUS')
 
 cache = {}
 def power(p):
     if p not in cache:
         S = strings(p)
-        cache[p] = (S, mods(p))
+        f = D4 + f'base/meta/Power/{p}.pow.json'
+        cache[p] = (S, mods(p), Ctx(load(f)) if os.path.exists(f) else Ctx())
     return cache[p]
 
 out = {'jogo': open(D4 + '../buildVersion.txt').read().strip() if os.path.exists(D4 + '../buildVersion.txt') else '', 'classes': {}}
@@ -66,18 +55,18 @@ for kit, cls in KITS.items():
         if n.get('nExclusiveGroupId', -1) != -1: e['ex'] = n['nExclusiveGroupId']
         if r:
             p = (r.get('snoPower') or {}).get('name') or ''
-            S, M = power(p) if p else ({}, {})
+            S, M, CX = power(p) if p else ({}, {}, Ctx())
             e['p'] = p
             e['m'] = r.get('dwMaxTalentRanks', 1)
             if r['eType'] == 0:
-                e['t'] = 's'; e['n'] = S.get('name', p); e['d'] = limpar(S.get('desc', ''))
+                e['t'] = 's'; e['n'] = S.get('name', p); e['d'] = limpar_ctx(S.get('desc', ''), CX)
                 todos_nomes.add(e['n'])
             else:
                 mid = M.get(r.get('szPowerMod'))
                 e['t'] = 'm'
                 if mid is not None: e['mi'] = mid
                 e['n'] = (S.get(f'Mod{mid}_Name') if mid is not None else '') or g
-                e['d'] = limpar(S.get(f'Mod{mid}_Description', '')) if mid is not None else ''
+                e['d'] = limpar_ctx(S.get(f'Mod{mid}_Description', ''), CX) if mid is not None else ''
         else:
             e['t'] = 'g'
         nodes.append(e)
@@ -96,6 +85,8 @@ json.dump(out, open(os.path.join(REPO, 'data', 'arvores.json'), 'w', encoding='u
 print('arvores.json', os.path.getsize(os.path.join(REPO, 'data', 'arvores.json')) // 1024, 'KB')
 
 # ---------- nomes traduzidos das habilidades (afixos "+# para X") ----------
+if not CP:
+    print('sem a pasta do Diablo4Companion: mantendo a chave "k" atual'); sys.exit(0)
 A = {l: {x['IdSno']: x for x in load(CP + f'Affixes.{l}.json')} for l in LANGS}
 en = A['enUS']
 cand = [k for k, v in en.items() if re.search(r'SkillRankBonus', v['IdName']) and not re.search(r'Category|Generic|All', v['IdName']) and v['Description'].startswith('+# to ')]

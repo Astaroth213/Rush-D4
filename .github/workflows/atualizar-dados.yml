@@ -1,0 +1,142 @@
+name: Atualizar dados do jogo
+
+# Toda terça (dia de patch) confere a versão do Diablo IV na rede da Blizzard.
+# Se mudou (ou se você clicar em "Run workflow"), baixa os arquivos do jogo e refaz:
+#   - data/arvores.json (árvores de habilidades das classes)
+#   - textos das habilidades e modificadores, nomes de únicos e talismãs e conjuntos (14 idiomas)
+#   - ligação dos itens da tabela de chefes
+# Confere o resultado, publica em main (o programa baixa sozinho pelo "Procurar atualização")
+# e abre um aviso (issue) para conferir a tabela de drops dos chefes, que vem dos guias da temporada.
+on:
+  schedule:
+    - cron: "41 14 * * 2"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: atualizar-dados
+  cancel-in-progress: false
+
+jobs:
+  atualizar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 18
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 9.0.x
+
+      - name: Baixar as ferramentas abertas (d4data + CASCExplorer)
+        run: |
+          git clone --depth 1 --filter=blob:none --sparse https://github.com/DiabloTools/d4data d4data
+          cd d4data
+          git sparse-checkout set --no-cone /parse.js /definitions.json /attributeList.json /TactKey.js /json/snoGroups.json /json/snoFileInfo.json
+          git clone https://github.com/WoW-Tools/CASCExplorer CASCExplorer
+          cd CASCExplorer && git submodule update --init --recursive
+          dotnet build CASCConsole/CASCConsole.csproj -c Release -f net9.0 -o ../../cascbin
+
+      - name: Chaves públicas do jogo
+        working-directory: d4data
+        continue-on-error: true
+        run: curl -fsS https://d4armory.io/api/keys | node TactKey.js
+
+      - name: Conferir a versão do jogo
+        id: ver
+        working-directory: d4data
+        run: |
+          EXE=$GITHUB_WORKSPACE/cascbin/CASCConsole.dll
+          dotnet "$EXE" -o -m Pattern -e "base/*.dat" -d data/ -l enUS -p fenris | tee casc.log
+          V=$(grep -o "Loaded fenris [0-9.]*" casc.log | head -1 | awk '{print $3}')
+          A=$(python3 -c "import json;print(json.load(open('../data/arvores.json')).get('jogo',''))")
+          echo "jogo novo: $V · no programa: $A"
+          echo "v=$V" >> "$GITHUB_OUTPUT"
+          if [ -z "$V" ]; then echo "não consegui ler a versão"; exit 1; fi
+          if [ "$V" = "$A" ] && [ "${{ github.event_name }}" != "workflow_dispatch" ]; then echo "mudou=nao" >> "$GITHUB_OUTPUT"; else echo "mudou=sim" >> "$GITHUB_OUTPUT"; fi
+          if [ "$V" != "$A" ]; then echo "novo=sim" >> "$GITHUB_OUTPUT"; else echo "novo=nao" >> "$GITHUB_OUTPUT"; fi
+          echo "$V" > buildVersion.txt
+
+      - name: Baixar os arquivos do jogo
+        if: steps.ver.outputs.mudou == 'sim'
+        working-directory: d4data
+        run: |
+          EXE=$GITHUB_WORKSPACE/cascbin/CASCConsole.dll
+          for L in deDE esES esMX frFR itIT jaJP koKR plPL ptBR ruRU trTR zhCN zhTW; do
+            dotnet "$EXE" -o -m Pattern -e "base/StringList-*" -d data/ -l $L -p fenris > /dev/null
+          done
+          for P in "base\\meta\\SkillKit\\*" "base\\meta\\Power\\*" "base\\meta\\GameBalance\\SkillTreeRewards.gam" "base\\meta\\Item\\*" "base\\meta\\SetItemBonus\\*" "base\\meta\\Affix\\Talisman_*"; do
+            echo "== $P"; dotnet "$EXE" -o -m Pattern -e "$P" -d data/ -l enUS -p fenris | tail -2
+          done
+          if [ -d data/Base ] && [ ! -d data/base ]; then mv data/Base data/base; fi
+          du -sh data/base/meta/* 2>/dev/null | head
+
+      - name: Converter para JSON
+        if: steps.ver.outputs.mudou == 'sim'
+        working-directory: d4data
+        run: |
+          sed -i "s/if (!(language == 'Global' || language == 'enUS')) {/if (!(language == 'Global' || language == 'enUS' || snoGroup == 42)) {/" parse.js
+          mkdir -p json/base
+          node parse.js data/ > parse.log 2>&1 || (tail -60 parse.log; exit 1)
+          tail -3 parse.log
+          for X in SkillKit Power GameBalance Item SetItemBonus Affix; do echo "$X: $(ls json/base/meta/$X 2>/dev/null | wc -l)"; done
+          echo "ptBR textos: $(ls json/ptBR_Text/meta/StringList | wc -l)"
+
+      - name: Refazer os dados do programa
+        if: steps.ver.outputs.mudou == 'sim'
+        run: |
+          python3 tools/gerar_arvores.py d4data
+          python3 tools/gerar_textos.py d4data/json
+          python3 tools/gerar_itens.py d4data/json
+          python3 tools/gerar_chefes.py
+
+      - name: Conferir antes de publicar
+        if: steps.ver.outputs.mudou == 'sim'
+        run: |
+          python3 - <<'EOF'
+          import json, glob
+          a = json.load(open('data/arvores.json'))
+          assert len(a['classes']) >= 8, 'faltam classes'
+          for c, t in a['classes'].items():
+              assert len(t['nodes']) > 150 and len(t['edges']) > 150, c
+          for f in glob.glob('data/[a-z][a-z][A-Z][A-Z].json'):
+              d = json.load(open(f))
+              assert len(d['u']) > 500, f + ' u'
+              assert len(d.get('kt', {})) > 150, f + ' kt'
+              assert len(d.get('cs', {})) > 20, f + ' cs'
+          c = json.load(open('data/chefes.json'))
+          assert len(c['chefes']) >= 10
+          print('tudo certo')
+          EOF
+
+      - name: Publicar
+        if: steps.ver.outputs.mudou == 'sim'
+        run: |
+          git config user.name "Astaroth213"
+          git config user.email "Astaroth213@users.noreply.github.com"
+          if git diff --quiet -- data/; then echo "os dados não mudaram"; exit 0; fi
+          python3 - <<EOF
+          import json, datetime
+          v = json.load(open('versao.json'))
+          v['dados'] = datetime.date.today().isoformat() + '-' + '${{ steps.ver.outputs.v }}'
+          json.dump(v, open('versao.json', 'w'), indent=2, ensure_ascii=False)
+          EOF
+          git add data/ versao.json
+          git commit -m "Dados do jogo ${{ steps.ver.outputs.v }} (atualizado pelo GitHub)"
+          git push origin HEAD:main
+
+      - name: Avisar para conferir a tabela de chefes
+        if: steps.ver.outputs.novo == 'sim'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh issue create --repo "$GITHUB_REPOSITORY" --title "Versão nova do jogo: ${{ steps.ver.outputs.v }}" --body "O Diablo IV mudou para a versão ${{ steps.ver.outputs.v }}. As árvores, os textos, os únicos e os conjuntos de talismãs já foram atualizados no programa.
+
+          Falta conferir à mão: a tabela de drops dos chefes (data/chefes.json), que vem dos guias da temporada. Em temporada nova, peça para atualizar a tabela de chefes." || true

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="rush-d4-version" content="0.5.1">
+<meta name="rush-d4-version" content="0.6.0">
 <title>Rush D4</title>
 <style>
 :root{--bg:#110d0d;--side:#170f0f;--card:#181111;--card2:#221818;--line:#2c1d1d;--txt:#ede4da;--mut:#b9ada1;--acc:#e8735f;--acc2:#f39a88;--sel:#2a1515;--on:#3a1a16}
@@ -117,6 +117,7 @@ li.boss.hit{outline:2px solid #6b3a30}
 .chip.mine{background:#3a2020;color:#f39a88;font-weight:600}
 .chip.have{text-decoration:line-through;opacity:.7}
 .tag.hot{background:#e8735f;color:#1a0e0c;font-weight:700}
+.setbox{border-radius:12px;background:#1a1212;border:1px solid #3a2626;padding:12px 14px;display:flex;flex-direction:column;gap:8px;margin-top:8px}
 .keybox{border-radius:10px;background:#1a1212;border:1px solid #3a2626;padding:10px 12px;display:flex;flex-direction:column;gap:4px}
 .stepn{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#e8735f;color:#1a0e0c;font-weight:800;font-size:13px}
 @media (max-width:1100px){.treegrid{grid-template-columns:1fr}}
@@ -267,7 +268,7 @@ function whereDrops(it){
   if(/Único|Mítico|único/.test(it.kind)){const bl=typeof bossLine==="function"?bossLine(it):"";if(bl)return bl}
   if(it.kind==="Mítico")return"Chefes de topo e Belial (sorteio de míticos); também pode ser criado no Cubo Horádrico.";
   if(it.kind==="Único")return"Não achei este único na tabela de chefes da temporada. Pode cair de forma geral em Tormento; confira no Planner.";
-  if(it.kind==="Talismã de conjunto")return"Talismã de conjunto: o número do conjunto e da peça vêm da Maxroll. Abra o Planner para ver o nome e o bônus do conjunto.";
+  if(it.kind==="Talismã de conjunto"){const s=setDe(it.id);return s?`Peça do conjunto ${s.nome}. Os bônus de ${s.bon.map(x=>x[0]).join(", ")} peças estão em "Conjuntos de talismãs da build", embaixo.`:"Talismã de conjunto: confira o nome e o bônus do conjunto no Planner."}
   if(it.kind==="Talismã")return"Qualquer talismã mágico serve nesta etapa; troque quando achar os de conjunto.";
   if(it.kind==="Selo mítico")return"Selos míticos: sorteio de míticos nos chefes de topo.";
   if(/^Selo/.test(it.kind))return"Qualquer selo lendário; confira os atributos na lista.";
@@ -376,6 +377,14 @@ function vPar(){
   <div style="overflow:auto"><table><thead><tr><th><span class="sr">Feito</span></th><th>Ordem</th><th>Tabuleiro</th><th>Glifo</th><th>Nível do glifo</th><th>Pontos no tabuleiro</th></tr></thead><tbody>${rows}</tbody></table></div>
   <p class="msg">Siga os tabuleiros na ordem. O desenho de cada tabuleiro com os pontos exatos fica no Planner.</p></section>`;
 }
+function setDe(id){const L0=L();const s=L0.ci&&L0.ci[id];if(!s)return null;const c=L0.cs&&L0.cs[s];return c?{id:s,nome:c[0],bon:c[1]}:null}
+function conjuntosHtml(its,sk){
+  const g={};its.forEach(it=>{const s=setDe(it.id);if(s){(g[s.id]=g[s.id]||{s,its:[]}).its.push(it)}});
+  const L1=Object.values(g);if(!L1.length)return"";
+  return `<section class="card"><h2>Conjuntos de talismãs da build</h2>${L1.map(({s,its})=>{const n=its.length,tem=its.filter(it=>isDone(dk(sk,"item",it.slot,it.id))).length;
+    return `<div class="setbox"><div style="display:flex;gap:8px;align-items:baseline;flex-wrap:wrap"><b style="color:#f4d9c9">${esc(s.nome)}</b>${S.lang!=="enUS"&&EN().cs&&EN().cs[s.id]?`<span class="en">${esc(EN().cs[s.id][0])}</span>`:""}<span class="tag">${n} peça${n>1?"s":""} na build · ${tem} que você tem</span></div>
+     <ul class="list">${s.bon.map(([k,t])=>`<li class="row${tem>=k?" done":""}" style="flex-direction:column;align-items:stretch;gap:3px"><b>${k} peças${n>=k?"":" (a build não usa)"}</b><span style="white-space:pre-line;font-size:13px">${esc(t)}</span></li>`).join("")}</ul></div>`}).join("")}</section>`;
+}
 function vItens(){
   const b=B();if(!b)return noBuild();const e=endSel(b);const sk="E"+e.i;
   const its=e.p.items;const have=its.filter(it=>isDone(dk(sk,"item",it.slot,it.id))).length;
@@ -390,7 +399,7 @@ function vItens(){
   return `${header(e.sel)}<div class="grid2"><section class="card"><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><h2>Itens e onde caem</h2><span class="mut">${have} de ${its.length} que você já tem</span><div style="flex:1"></div><label class="mut" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="hideHave"${S.hideHave?" checked":""}>Esconder o que já tenho</label></div>
    <div style="overflow:auto"><table><thead><tr><th><span class="sr">Já tenho</span></th><th>Espaço</th><th>Item (no seu idioma)</th><th>Tipo</th><th>Onde cai</th></tr></thead><tbody>${rows}</tbody></table></div>
    <div><button class="btn ghost" id="copyNames">Copiar nomes para buscar no jogo</button></div></section>
-   <aside class="card"><b>O que farmar primeiro</b>${rotaMini(b,e)}${farmSuggest(miss)}</aside></div>`;
+   <aside class="card"><b>O que farmar primeiro</b>${rotaMini(b,e)}${farmSuggest(miss)}</aside></div>${conjuntosHtml(its,sk)}`;
 }
 function rotaMini(b,e){
   const r=rotaChefes(b,e).filter(x=>x.falta.length).slice(0,4);if(!r.length)return"";

@@ -13,20 +13,12 @@ J = sys.argv[1].rstrip('/') + '/'
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 LANGS = ['deDE', 'enUS', 'esES', 'esMX', 'frFR', 'itIT', 'jaJP', 'koKR', 'plPL', 'ptBR', 'ruRU', 'trTR', 'zhCN', 'zhTW']
 
-def limpar(t):
-    if not t: return ''
-    t = t.replace('\r', '')
-    t = re.sub(r'\{if:[^}]*\}.*?\{/if\}', '', t, flags=re.S)
-    t = re.sub(r'\{icon:[^}]*\}', '•', t)
-    t = re.sub(r'\[[^\]]*\]', '#', t)
-    t = re.sub(r'\{(payload|SF_|dot|Combat|Buff|Script|Mod|Power|Attribute)[^}]*\}', '#', t)
-    t = re.sub(r'\|\d*([^:|;]+):([^;]+);', r'\2', t)
-    t = re.sub(r'\{/?c[^}]*\}', '', t)
-    t = re.sub(r'\{[^}]*\}', '', t)
-    t = re.sub(r'#(\s*#)+', '#', t)
-    t = re.sub(r'[ \t]+', ' ', t)
-    t = re.sub(r'\n\s*\n+', '\n', t).strip()
-    return t[:900]
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from d4texto import Ctx, limpar, idioma
+
+def ctx_de(p):
+    f = J + f'base/meta/Power/{p}.pow.json'
+    return Ctx(json.load(open(f, encoding='utf-8'))) if os.path.exists(f) else Ctx()
 
 arv = json.load(open(os.path.join(REPO, 'data', 'arvores.json'), encoding='utf-8'))
 powers = set()
@@ -42,17 +34,19 @@ for L in LANGS:
     if not os.path.isdir(pasta):
         print(L, 'sem pasta', pasta); continue
     kt = {}
+    idioma(L)
     for p in sorted(powers):
         f = pasta + f'Power_{p}.stl.json'
         if not os.path.exists(f): continue
         S = {e['szLabel']: e['szText'] for e in json.load(open(f, encoding='utf-8')).get('arStrings', [])}
         o = {}
+        cx = ctx_de(p)
         if S.get('name'): o['n'] = S['name']
-        if S.get('desc'): o['d'] = limpar(S['desc'])
+        if S.get('desc'): o['d'] = limpar(S['desc'], cx)
         m = {}
         for mi in sorted(mods.get(p, [])):
             nm = S.get(f'Mod{mi}_Name'); ds = S.get(f'Mod{mi}_Description')
-            if nm or ds: m[str(mi)] = [nm or '', limpar(ds or '')]
+            if nm or ds: m[str(mi)] = [nm or '', limpar(ds or '', cx)]
         if m: o['m'] = m
         if o: kt[p] = o
     f = os.path.join(REPO, 'data', f'{L}.json')
