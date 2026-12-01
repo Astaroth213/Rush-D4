@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="rush-d4-version" content="0.7.1">
+<meta name="rush-d4-version" content="0.7.2">
 <title>Rush D4</title>
 <style>
 :root{--bg:#110d0d;--side:#170f0f;--card:#181111;--card2:#221818;--line:#2c1d1d;--txt:#ede4da;--mut:#b9ada1;--acc:#e8735f;--acc2:#f39a88;--sel:#2a1515;--on:#3a1a16}
@@ -209,18 +209,19 @@ function aspIds(it){
   }
   return out;
 }
+function lista(v){return Array.isArray(v)?v:(v&&typeof v==="object")?Object.values(v):[];}
 function normaliseMaxroll(raw,url){
   const d=raw.data||{},items=d.items||{};
-  const profiles=(d.profiles||[]).filter(Boolean).map((p,i)=>{
+  const profiles=lista(d.profiles).filter(Boolean).map((p,i)=>{
     const its=[];
     for(const k of SLOT_ORDER){
       const ref=(p.items||{})[k];if(ref==null)continue;
       const it=items[String(ref)];if(!it||!it.id)continue;
-      its.push({slot:k,id:it.id,kind:kindOf(it.id,it),myth:!!it.mythic&&/_Unique_/.test(it.id),hor:!!(it.horadric||it.isHoradric||it.horadricSeal||(it.seals&&it.seals.length)),aspects:aspIds(it),explicits:(it.explicits||[]).filter(Boolean).map(a=>({nid:String(a.nid),values:a.values||[],greater:!!a.greater})),tempered:(it.tempered||[]).filter(Boolean).map(a=>({nid:String(a.nid),values:a.values||[]})),sockets:(it.sockets||[]).filter(Boolean)});
+      its.push({slot:k,id:it.id,kind:kindOf(it.id,it),myth:!!it.mythic&&/_Unique_/.test(it.id),hor:!!(it.horadric||it.isHoradric||it.horadricSeal||(it.seals&&it.seals.length)),aspects:aspIds(it),explicits:lista(it.explicits).filter(Boolean).map(a=>({nid:String(a.nid),values:a.values||[],greater:!!a.greater})),tempered:(it.tempered||[]).filter(Boolean).map(a=>({nid:String(a.nid),values:a.values||[]})),sockets:(it.sockets||[]).filter(Boolean)});
     }
-    const steps=((p.paragon&&p.paragon.steps)||[]).filter(Boolean).map((st,j)=>({name:st.name||("Etapa "+(j+1)),boards:(st.data||[]).filter(Boolean).map(b=>({id:b.id,glyph:b.glyph||"",glyphLevel:+b.glyphLevel||0,n:Object.keys(b.nodes||{}).length}))}));
-    const trees=((p.skillTree&&p.skillTree.steps)||[]).filter(Boolean).map(st=>({name:String(st.name||""),d:st.data||{}}));
-    return{name:String(p.name||("Versão "+(i+1))),level:+p.level||0,items:its,bar:(p.skillBar||[]).slice(0,6),trees,shard:p.warlockShard||"",paragon:{steps,position:+(p.paragon&&p.paragon.position)||0}};
+    const steps=lista(p.paragon&&p.paragon.steps).filter(Boolean).map((st,j)=>({name:st.name||("Etapa "+(j+1)),boards:lista(st.data).filter(b=>b&&typeof b==="object").map(b=>({id:b.id||b.board||"",glyph:b.glyph||"",glyphLevel:+b.glyphLevel||0,n:lista(b.nodes).length||Object.keys(b.nodes||{}).length}))}));
+    const trees=lista(p.skillTree&&p.skillTree.steps).filter(Boolean).map(st=>({name:String(st.name||""),d:st.data||{}}));
+    return{name:String(p.name||("Versão "+(i+1))),level:+p.level||0,items:its,bar:lista(p.skillBar).slice(0,6),trees,shard:p.warlockShard||"",paragon:{steps,position:+(p.paragon&&p.paragon.position)||0}};
   });
   profiles.forEach((p,i)=>p.items.forEach(it=>{
     if(it.aspects.length||it.kind!=="Lendário")return;
