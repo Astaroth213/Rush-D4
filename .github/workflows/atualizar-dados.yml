@@ -39,7 +39,8 @@ jobs:
         run: |
           git clone --depth 1 --filter=blob:none --sparse https://github.com/DiabloTools/d4data d4data
           cd d4data
-          git sparse-checkout set --no-cone /parse.js /definitions.json /attributeList.json /TactKey.js /json/snoGroups.json /json/snoFileInfo.json
+          git sparse-checkout set --no-cone /parse.js /definitions.json /attributeList.json /TactKey.js /json/snoGroups.json /json/snoFileInfo.json /json/base/meta/GameBalance/SkillTreeRewards.gam.json
+          cp json/base/meta/GameBalance/SkillTreeRewards.gam.json rewards_anterior.json || true
           git clone https://github.com/WoW-Tools/CASCExplorer CASCExplorer
           cd CASCExplorer && git submodule update --init --recursive
           dotnet build CASCConsole/CASCConsole.csproj -c Release -f net9.0 -o ../../cascbin

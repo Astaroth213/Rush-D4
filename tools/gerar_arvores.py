@@ -20,6 +20,9 @@ KITS = {'Barbarian': 'Barbarian', 'Druid': 'Druid', 'Necromancer': 'Necromancer'
 def load(p): return json.load(open(p, encoding='utf-8'))
 
 R = load(D4 + 'base/meta/GameBalance/SkillTreeRewards.gam.json')
+if 'err' in R and os.path.exists(D4 + '../rewards_anterior.json'):
+    print('conversor não leu as recompensas novas; usando as da versão anterior publicada pela DiabloTools')
+    R = load(D4 + '../rewards_anterior.json')
 def _entradas(o):
     # acha as recompensas em qualquer formato (o patch 3.3.0 mudou a estrutura do arquivo)
     if isinstance(o, dict):
@@ -93,6 +96,15 @@ for kit, cls in KITS.items():
     out['classes'][cls] = {'nodes': nodes, 'edges': edges, 'ativos': ativos}
     print(cls, len(nodes), 'nós', len(edges), 'ligações', len(ativos), 'ativas')
 
+ANT = os.path.join(REPO, 'data', 'arvores.json')
+if os.path.exists(ANT):
+    velho = load(ANT)
+    for cls, t in list(out['classes'].items()):
+        hab = sum(1 for n in t['nodes'] if n['t'] == 's'); mods_ = sum(1 for n in t['nodes'] if n['t'] == 'm')
+        vt = velho.get('classes', {}).get(cls)
+        if vt and (hab < 12 or mods_ < 60):
+            print(f'{cls}: árvore nova incompleta ({hab} habilidades, {mods_} modificadores); mantendo a anterior')
+            out['classes'][cls] = vt
 json.dump(out, open(os.path.join(REPO, 'data', 'arvores.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
 print('arvores.json', os.path.getsize(os.path.join(REPO, 'data', 'arvores.json')) // 1024, 'KB')
 

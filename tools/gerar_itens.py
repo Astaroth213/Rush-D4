@@ -41,6 +41,8 @@ for s in sorted({v for v in itens.values() if v}):
         tiers.append((t.get('nRequired', 0), a, st))
     conjuntos[s] = tiers
 print(len(itens), 'itens (únicos e talismãs) ·', len(conjuntos), 'conjuntos')
+MANTER_CONJ = len(conjuntos) < 10
+if MANTER_CONJ: print('::warning::conjuntos não lidos (formato novo do jogo); mantendo os anteriores')
 
 def stl(pasta, nome):
     f = pasta + nome + '.stl.json'
@@ -67,6 +69,9 @@ for L in LANGS:
             if iid not in u: novos += 1
             desc = u.get(iid, ['', ''])[1] if iid in u else ''
             u[iid] = [nm, desc]
+    if MANTER_CONJ:
+        json.dump(d, open(f, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+        print(L, novos, 'itens novos · conjuntos mantidos'); continue
     d['ci'] = {i: s for i, s in itens.items() if s in conjuntos}
     cs = {}
     for s, tiers in conjuntos.items():
