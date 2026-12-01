@@ -72,7 +72,9 @@ jobs:
           for L in deDE esES esMX frFR itIT jaJP koKR plPL ptBR ruRU trTR zhCN zhTW; do
             dotnet "$EXE" -o -m Pattern -e "base/StringList-Text-$L*" -d data/ -l $L -p fenris > /dev/null || dotnet "$EXE" -o -m Pattern -e "base/StringList-*" -d data/ -l $L -p fenris > /dev/null
           done
-          dotnet "$EXE" -o -m Pattern -e "Base\\meta\\*" -d data/ -l enUS -p fenris | tail -2
+          for P in "base/meta/SkillKit/*" "base/meta/Power/*" "base/meta/GameBalance/SkillTreeRewards.gam" "base/meta/Item/*" "base/meta/SetItemBonus/*" "base/meta/Affix/Talisman_*"; do
+            echo "== $P"; dotnet "$EXE" -o -m Pattern -e "$P" -d data/ -l enUS -p fenris | tail -1
+          done
           echo "arquivos com \\ no nome: $(ls data | grep -c '\\' || true)"; ls data | head -5
           # no Linux o baixador grava "Base\meta\X\arq" como um nome só: transformar em pastas
           python3 - <<'PY'
