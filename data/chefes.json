@@ -58,19 +58,19 @@
    "itens": {
     "Barbarian": [
      "Boots_Unique_Barb_100;Boots_Unique_Barb_100_x2",
-     "2HMace_Unique_Barb_100;2HMace_Unique_Barb_100_x2",
+     "2HMace_Unique_Barb_100;2HMace_Unique_Barb_100_x2;S10_2HMace_Unique_Barb_100_Boots;S10_2HMace_Unique_Barb_100_Chest;S10_2HMace_Unique_Barb_100_Gloves;S10_2HMace_Unique_Barb_100_Helm;S10_2HMace_Unique_Barb_100_Legs",
      "S05_BSK_1HSword_Unique_Generic_001;S05_BSK_Generic_004;S12_BSK_1HSword_Unique_Generic_001"
     ],
     "Druid": [
      "Helm_Unique_Druid_101_x2",
-     "2HStaff_Unique_Druid_001",
+     "2HStaff_Unique_Druid_001;S10_2HStaff_Unique_Druid_001_Boots;S10_2HStaff_Unique_Druid_001_Chest;S10_2HStaff_Unique_Druid_001_Gloves;S10_2HStaff_Unique_Druid_001_Helm;S10_2HStaff_Unique_Druid_001_Legs",
      "S05_BSK_1HSword_Unique_Generic_001;S05_BSK_Generic_004;S12_BSK_1HSword_Unique_Generic_001",
      "Totem_Unique_Druid_101_x1;x1_unique_druid_127"
     ],
     "Necromancer": [
      "Gloves_Unique_Necro_103",
      "S05_BSK_1HSword_Unique_Generic_001;S05_BSK_Generic_004;S12_BSK_1HSword_Unique_Generic_001",
-     "Gloves_Unique_Necro_102"
+     "Gloves_Unique_Necro_102;S10_Gloves_Unique_Necro_102_Boots;S10_Gloves_Unique_Necro_102_Chest;S10_Gloves_Unique_Necro_102_Helm;S10_Gloves_Unique_Necro_102_Legs"
     ],
     "Paladin": [
      "Ring_Unique_Paladin_002",
@@ -80,7 +80,7 @@
     "Rogue": [
      "Pants_Unique_Rogue_100",
      "2HBow_Unique_Rogue_100",
-     "x1_Ring_Unique_Rogue_128;x1_unique_rogue_128",
+     "x1_Ring_Unique_Rogue_128;x1_unique_rogue_128;S10_x1_Ring_Unique_Rogue_128_Boots;S10_x1_Ring_Unique_Rogue_128_Chest;S10_x1_Ring_Unique_Rogue_128_Gloves;S10_x1_Ring_Unique_Rogue_128_Helm;S10_x1_Ring_Unique_Rogue_128_Legs",
      "S05_BSK_1HSword_Unique_Generic_001;S05_BSK_Generic_004;S12_BSK_1HSword_Unique_Generic_001"
     ],
     "Sorcerer": [
@@ -90,7 +90,7 @@
      "S05_BSK_1HSword_Unique_Generic_001;S05_BSK_Generic_004;S12_BSK_1HSword_Unique_Generic_001"
     ],
     "Spiritborn": [
-     "Pants_Unique_Spiritborn_100",
+     "Pants_Unique_Spiritborn_100;S10_Pants_Unique_Spiritborn_100_Boots;S10_Pants_Unique_Spiritborn_100_Chest;S10_Pants_Unique_Spiritborn_100_Gloves;S10_Pants_Unique_Spiritborn_100_Helm",
      "Ring_Unique_Spiritborn_001_x1"
     ],
     "Warlock": [
@@ -111,46 +111,46 @@
    "trofeu": "Living Steel",
    "itens": {
     "Barbarian": [
-     "Gloves_Unique_Barb_001;Gloves_Unique_Barb_001_x2",
+     "Gloves_Unique_Barb_001;Gloves_Unique_Barb_001_x2;S10_Gloves_Unique_Barb_001_Boots;S10_Gloves_Unique_Barb_001_Chest;S10_Gloves_Unique_Barb_001_Helm;S10_Gloves_Unique_Barb_001_Legs",
      "Gloves_Unique_Barb_102_x2",
-     "Gloves_Unique_Generic_004"
+     "Gloves_Unique_Generic_004;S10_Gloves_Unique_Generic_004_Boots;S10_Gloves_Unique_Generic_004_Chest;S10_Gloves_Unique_Generic_004_Helm;S10_Gloves_Unique_Generic_004_Legs"
     ],
     "Druid": [
-     "Ring_Unique_Druid_003",
-     "Gloves_Unique_Generic_004",
-     "S05_BSK_2HStaff_Unique_Druid_001;S05_BSK_Druid_001",
+     "Ring_Unique_Druid_003;S10_Ring_Unique_Druid_003_Boots;S10_Ring_Unique_Druid_003_Chest;S10_Ring_Unique_Druid_003_Gloves;S10_Ring_Unique_Druid_003_Helm;S10_Ring_Unique_Druid_003_Legs",
+     "Gloves_Unique_Generic_004;S10_Gloves_Unique_Generic_004_Boots;S10_Gloves_Unique_Generic_004_Chest;S10_Gloves_Unique_Generic_004_Helm;S10_Gloves_Unique_Generic_004_Legs",
+     "S05_BSK_2HStaff_Unique_Druid_001;S05_BSK_Druid_001;S10_S05_BSK_2HStaff_Unique_Druid_001_Boots;S10_S05_BSK_2HStaff_Unique_Druid_001_Chest;S10_S05_BSK_2HStaff_Unique_Druid_001_Gloves;S10_S05_BSK_2HStaff_Unique_Druid_001_Helm;S10_S05_BSK_2HStaff_Unique_Druid_001_Legs",
      "Helm_Unique_Druid_100_x2"
     ],
     "Necromancer": [
      "Gloves_Unique_Necro_104",
-     "Gloves_Unique_Generic_004",
-     "S05_BSK_1HDagger_Unique_Necro_001;S05_BSK_Necro_002;S12_BSK_1HDagger_Unique_Necro_001"
+     "Gloves_Unique_Generic_004;S10_Gloves_Unique_Generic_004_Boots;S10_Gloves_Unique_Generic_004_Chest;S10_Gloves_Unique_Generic_004_Helm;S10_Gloves_Unique_Generic_004_Legs",
+     "S05_BSK_1HDagger_Unique_Necro_001;S05_BSK_Necro_002;S10_S05_BSK_1HDagger_Unique_Necro_001_Boots;S10_S05_BSK_1HDagger_Unique_Necro_001_Chest;S10_S05_BSK_1HDagger_Unique_Necro_001_Gloves;S10_S05_BSK_1HDagger_Unique_Necro_001_Helm;S10_S05_BSK_1HDagger_Unique_Necro_001_Legs;S12_BSK_1HDagger_Unique_Necro_001"
     ],
     "Paladin": [
      "1HShield_Unique_Paladin_002",
-     "Gloves_Unique_Generic_004",
+     "Gloves_Unique_Generic_004;S10_Gloves_Unique_Generic_004_Boots;S10_Gloves_Unique_Generic_004_Chest;S10_Gloves_Unique_Generic_004_Helm;S10_Gloves_Unique_Generic_004_Legs",
      "1HFlail_Unique_Paladin_004"
     ],
     "Rogue": [
      "Boots_Unique_Rogue_001_x2",
-     "Gloves_Unique_Generic_004",
+     "Gloves_Unique_Generic_004;S10_Gloves_Unique_Generic_004_Boots;S10_Gloves_Unique_Generic_004_Chest;S10_Gloves_Unique_Generic_004_Helm;S10_Gloves_Unique_Generic_004_Legs",
      "1HDagger_Unique_Rogue_004_x2"
     ],
     "Sorcerer": [
-     "Gloves_Unique_Generic_004",
+     "Gloves_Unique_Generic_004;S10_Gloves_Unique_Generic_004_Boots;S10_Gloves_Unique_Generic_004_Chest;S10_Gloves_Unique_Generic_004_Helm;S10_Gloves_Unique_Generic_004_Legs",
      "1HFocus_Unique_Sorc_100",
      "1HWand_Unique_Sorc_101",
      "Helm_Unique_Sorc_102_x2"
     ],
     "Spiritborn": [
-     "Gloves_Unique_Generic_004",
-     "Ring_Unique_Spiritborn_004_x1",
-     "Quarterstaff_Unique_Spiritborn_001"
+     "Gloves_Unique_Generic_004;S10_Gloves_Unique_Generic_004_Boots;S10_Gloves_Unique_Generic_004_Chest;S10_Gloves_Unique_Generic_004_Helm;S10_Gloves_Unique_Generic_004_Legs",
+     "Ring_Unique_Spiritborn_004_x1;S10_Ring_Unique_Spiritborn_004_x1_Boots;S10_Ring_Unique_Spiritborn_004_x1_Chest;S10_Ring_Unique_Spiritborn_004_x1_Gloves;S10_Ring_Unique_Spiritborn_004_x1_Helm;S10_Ring_Unique_Spiritborn_004_x1_Legs",
+     "Quarterstaff_Unique_Spiritborn_001;S10_Quarterstaff_Unique_Spiritborn_001_Boots;S10_Quarterstaff_Unique_Spiritborn_001_Chest;S10_Quarterstaff_Unique_Spiritborn_001_Gloves;S10_Quarterstaff_Unique_Spiritborn_001_Helm;S10_Quarterstaff_Unique_Spiritborn_001_Legs"
     ],
     "Warlock": [
      "Helm_Unique_Warlock_003",
      "Gloves_Unique_Warlock_004",
-     "Gloves_Unique_Generic_004",
+     "Gloves_Unique_Generic_004;S10_Gloves_Unique_Generic_004_Boots;S10_Gloves_Unique_Generic_004_Chest;S10_Gloves_Unique_Generic_004_Helm;S10_Gloves_Unique_Generic_004_Legs",
      "Amulet_Unique_Warlock_001",
      "Ring_Unique_Warlock_002"
     ]
@@ -166,18 +166,18 @@
    "trofeu": "Distilled Fear",
    "itens": {
     "Barbarian": [
-     "Ring_Unique_Barb_101;Ring_Unique_Barb_101_x2",
+     "Ring_Unique_Barb_101;Ring_Unique_Barb_101_x2;S10_Ring_Unique_Barb_101_Boots;S10_Ring_Unique_Barb_101_Chest;S10_Ring_Unique_Barb_101_Gloves;S10_Ring_Unique_Barb_101_Helm;S10_Ring_Unique_Barb_101_Legs",
      "Ring_Unique_Generic_105_x2",
      "Chest_Unique_Barb_102_x2"
     ],
     "Druid": [
      "Ring_Unique_Druid_04_x2",
-     "Ring_Unique_Druid_100",
-     "Amulet_Unique_Druid_101",
+     "Ring_Unique_Druid_100;S10_Ring_Unique_Druid_100_Boots;S10_Ring_Unique_Druid_100_Chest;S10_Ring_Unique_Druid_100_Gloves;S10_Ring_Unique_Druid_100_Helm;S10_Ring_Unique_Druid_100_Legs",
+     "Amulet_Unique_Druid_101;S10_Amulet_Unique_Druid_101_Boots;S10_Amulet_Unique_Druid_101_Chest;S10_Amulet_Unique_Druid_101_Gloves;S10_Amulet_Unique_Druid_101_Helm;S10_Amulet_Unique_Druid_101_Legs",
      "Ring_Unique_Generic_105_x2"
     ],
     "Necromancer": [
-     "Helm_Unique_Necro_100",
+     "Helm_Unique_Necro_100;S10_Helm_Unique_Necro_100_Boots;S10_Helm_Unique_Necro_100_Chest;S10_Helm_Unique_Necro_100_Gloves;S10_Helm_Unique_Necro_100_Legs",
      "Gloves_Unique_Necro_100",
      "Ring_Unique_Generic_105_x2"
     ],
@@ -187,15 +187,15 @@
      "Ring_Unique_Generic_105_x2"
     ],
     "Rogue": [
-     "2HCrossbow_Unique_Rogue_100",
-     "Ring_Unique_Rogue_102",
+     "2HCrossbow_Unique_Rogue_100;S10_2HCrossbow_Unique_Rogue_100_Boots;S10_2HCrossbow_Unique_Rogue_100_Chest;S10_2HCrossbow_Unique_Rogue_100_Gloves;S10_2HCrossbow_Unique_Rogue_100_Helm;S10_2HCrossbow_Unique_Rogue_100_Legs",
+     "Ring_Unique_Rogue_102;S10_Ring_Unique_Rogue_102_Boots;S10_Ring_Unique_Rogue_102_Chest;S10_Ring_Unique_Rogue_102_Gloves;S10_Ring_Unique_Rogue_102_Helm;S10_Ring_Unique_Rogue_102_Legs",
      "Ring_Unique_Generic_105_x2"
     ],
     "Sorcerer": [
      "Boots_Unique_Sorc_101_x2",
      "Ring_Unique_Generic_105_x2",
-     "Helm_Unique_Sorc_100",
-     "S05_BSK_2HStaff_Unique_Sorcerer_001"
+     "Helm_Unique_Sorc_100;S10_Helm_Unique_Sorc_100_Boots;S10_Helm_Unique_Sorc_100_Chest;S10_Helm_Unique_Sorc_100_Gloves;S10_Helm_Unique_Sorc_100_Legs",
+     "S05_BSK_2HStaff_Unique_Sorcerer_001;S10_S05_BSK_2HStaff_Unique_Sorcerer_001_Boots;S10_S05_BSK_2HStaff_Unique_Sorcerer_001_Chest;S10_S05_BSK_2HStaff_Unique_Sorcerer_001_Gloves;S10_S05_BSK_2HStaff_Unique_Sorcerer_001_Helm;S10_S05_BSK_2HStaff_Unique_Sorcerer_001_Legs"
     ],
     "Spiritborn": [
      "Pants_Unique_Spiritborn_015_x1",
@@ -222,45 +222,45 @@
     "Barbarian": [
      "2HSword_Unique_Barb_002_x2",
      "Gloves_Unique_Barb_100;Gloves_Unique_Barb_100_x2",
-     "Ring_Unique_Generic_102"
+     "Ring_Unique_Generic_102;S10_Ring_Unique_Generic_102_Boots;S10_Ring_Unique_Generic_102_Chest;S10_Ring_Unique_Generic_102_Gloves;S10_Ring_Unique_Generic_102_Helm;S10_Ring_Unique_Generic_102_Legs"
     ],
     "Druid": [
      "Helm_Unique_Druid_102",
      "?Unsung Ascetic's Wraps",
      "1HAxe_Unique_Druid_100;S12_1HAxe_Unique_Druid_100",
-     "Ring_Unique_Generic_102"
+     "Ring_Unique_Generic_102;S10_Ring_Unique_Generic_102_Boots;S10_Ring_Unique_Generic_102_Chest;S10_Ring_Unique_Generic_102_Gloves;S10_Ring_Unique_Generic_102_Helm;S10_Ring_Unique_Generic_102_Legs"
     ],
     "Necromancer": [
      "Gloves_Unique_Necro_101",
      "2HSword_Unique_Necro_100;S12_2HSword_Unique_Necro_100",
-     "Ring_Unique_Generic_102"
+     "Ring_Unique_Generic_102;S10_Ring_Unique_Generic_102_Boots;S10_Ring_Unique_Generic_102_Chest;S10_Ring_Unique_Generic_102_Gloves;S10_Ring_Unique_Generic_102_Helm;S10_Ring_Unique_Generic_102_Legs"
     ],
     "Paladin": [
      "Amulet_Unique_Paladin_003",
      "Helm_Unique_Paladin_002"
     ],
     "Rogue": [
-     "Chest_Unique_Rogue_101",
-     "2HBow_Unique_Rogue_001",
+     "Chest_Unique_Rogue_101;S10_Chest_Unique_Rogue_101_Boots;S10_Chest_Unique_Rogue_101_Gloves;S10_Chest_Unique_Rogue_101_Helm;S10_Chest_Unique_Rogue_101_Legs",
+     "2HBow_Unique_Rogue_001;S10_2HBow_Unique_Rogue_001_Boots;S10_2HBow_Unique_Rogue_001_Chest;S10_2HBow_Unique_Rogue_001_Gloves;S10_2HBow_Unique_Rogue_001_Helm;S10_2HBow_Unique_Rogue_001_Legs",
      "S05_BSK_1HDagger_Unique_Rogue_001;S05_BSK_Rogue_001;S12_BSK_1HDagger_Unique_Rogue_001",
-     "Ring_Unique_Generic_102"
+     "Ring_Unique_Generic_102;S10_Ring_Unique_Generic_102_Boots;S10_Ring_Unique_Generic_102_Chest;S10_Ring_Unique_Generic_102_Gloves;S10_Ring_Unique_Generic_102_Helm;S10_Ring_Unique_Generic_102_Legs"
     ],
     "Sorcerer": [
      "1HDagger_Unique_Sorc_100_x2",
      "Gloves_Unique_Sorc_103_x2",
-     "2HStaff_Unique_Sorc_100",
-     "Ring_Unique_Generic_102"
+     "2HStaff_Unique_Sorc_100;S10_2HStaff_Unique_Sorc_100_Boots;S10_2HStaff_Unique_Sorc_100_Chest;S10_2HStaff_Unique_Sorc_100_Gloves;S10_2HStaff_Unique_Sorc_100_Helm;S10_2HStaff_Unique_Sorc_100_Legs",
+     "Ring_Unique_Generic_102;S10_Ring_Unique_Generic_102_Boots;S10_Ring_Unique_Generic_102_Chest;S10_Ring_Unique_Generic_102_Gloves;S10_Ring_Unique_Generic_102_Helm;S10_Ring_Unique_Generic_102_Legs"
     ],
     "Spiritborn": [
-     "Ring_Unique_Spiritborn_005_x1",
+     "Ring_Unique_Spiritborn_005_x1;S10_Ring_Unique_Spiritborn_005_x1_Boots;S10_Ring_Unique_Spiritborn_005_x1_Chest;S10_Ring_Unique_Spiritborn_005_x1_Gloves;S10_Ring_Unique_Spiritborn_005_x1_Helm;S10_Ring_Unique_Spiritborn_005_x1_Legs",
      "Ring_Unique_Spiritborn_002_x1",
-     "Ring_Unique_Generic_102"
+     "Ring_Unique_Generic_102;S10_Ring_Unique_Generic_102_Boots;S10_Ring_Unique_Generic_102_Chest;S10_Ring_Unique_Generic_102_Gloves;S10_Ring_Unique_Generic_102_Helm;S10_Ring_Unique_Generic_102_Legs"
     ],
     "Warlock": [
      "2HAxe_Unique_Warlock_001",
      "1HSword_Unique_Warlock_001",
      "Chest_Unique_Warlock_001",
-     "Ring_Unique_Generic_102"
+     "Ring_Unique_Generic_102;S10_Ring_Unique_Generic_102_Boots;S10_Ring_Unique_Generic_102_Chest;S10_Ring_Unique_Generic_102_Gloves;S10_Ring_Unique_Generic_102_Helm;S10_Ring_Unique_Generic_102_Legs"
     ]
    }
   },
@@ -274,18 +274,18 @@
    "trofeu": "Judicator's Mask",
    "itens": {
     "Barbarian": [
-     "Chest_Unique_Barb_101;Chest_Unique_Barb_101_x2",
-     "Amulet_Unique_Barb_101;Amulet_Unique_Barb_101_x2",
+     "Chest_Unique_Barb_101;Chest_Unique_Barb_101_x2;S10_Chest_Unique_Barb_101_Boots;S10_Chest_Unique_Barb_101_Gloves;S10_Chest_Unique_Barb_101_Helm;S10_Chest_Unique_Barb_101_Legs",
+     "Amulet_Unique_Barb_101;Amulet_Unique_Barb_101_x2;S10_Amulet_Unique_Barb_101_Boots;S10_Amulet_Unique_Barb_101_Chest;S10_Amulet_Unique_Barb_101_Gloves;S10_Amulet_Unique_Barb_101_Helm;S10_Amulet_Unique_Barb_101_Legs",
      "Boots_Unique_Generic_003"
     ],
     "Druid": [
      "Gloves_Unique_Druid_01_x2",
-     "Amulet_Unique_Druid_100",
-     "Pants_Unique_Druid_002",
+     "Amulet_Unique_Druid_100;S10_Amulet_Unique_Druid_100_Boots;S10_Amulet_Unique_Druid_100_Chest;S10_Amulet_Unique_Druid_100_Gloves;S10_Amulet_Unique_Druid_100_Helm;S10_Amulet_Unique_Druid_100_Legs",
+     "Pants_Unique_Druid_002;S10_Pants_Unique_Druid_002_Boots;S10_Pants_Unique_Druid_002_Chest;S10_Pants_Unique_Druid_002_Gloves;S10_Pants_Unique_Druid_002_Helm",
      "Boots_Unique_Generic_003"
     ],
     "Necromancer": [
-     "1HFocus_Unique_Necro_100",
+     "1HFocus_Unique_Necro_100;S10_1HFocus_Unique_Necro_100_Boots;S10_1HFocus_Unique_Necro_100_Chest;S10_1HFocus_Unique_Necro_100_Gloves;S10_1HFocus_Unique_Necro_100_Helm;S10_1HFocus_Unique_Necro_100_Legs",
      "Amulet_Unique_Necro_102",
      "Boots_Unique_Generic_003"
     ],
@@ -301,14 +301,14 @@
      "Boots_Unique_Generic_003"
     ],
     "Sorcerer": [
-     "1HWand_Unique_Sorc_100",
+     "1HWand_Unique_Sorc_100;S10_1HWand_Unique_Sorc_100_Boots;S10_1HWand_Unique_Sorc_100_Chest;S10_1HWand_Unique_Sorc_100_Gloves;S10_1HWand_Unique_Sorc_100_Helm;S10_1HWand_Unique_Sorc_100_Legs",
      "Pants_Unique_Sorc_100",
      "Ring_Unique_Sorc_103_x2",
      "Boots_Unique_Generic_003"
     ],
     "Spiritborn": [
-     "Ring_Unique_Spiritborn_003_x1",
-     "Amulet_Unique_Spiritborn_100",
+     "Ring_Unique_Spiritborn_003_x1;S10_Ring_Unique_Spiritborn_003_x1_Boots;S10_Ring_Unique_Spiritborn_003_x1_Chest;S10_Ring_Unique_Spiritborn_003_x1_Gloves;S10_Ring_Unique_Spiritborn_003_x1_Helm;S10_Ring_Unique_Spiritborn_003_x1_Legs",
+     "Amulet_Unique_Spiritborn_100;S10_Amulet_Unique_Spiritborn_100_Boots;S10_Amulet_Unique_Spiritborn_100_Chest;S10_Amulet_Unique_Spiritborn_100_Gloves;S10_Amulet_Unique_Spiritborn_100_Helm;S10_Amulet_Unique_Spiritborn_100_Legs",
      "Boots_Unique_Generic_003"
     ],
     "Warlock": [
@@ -330,9 +330,9 @@
    "itens": {
     "Barbarian": [
      "Amulet_Unique_Barb_103_x2",
-     "Chest_Unique_Barb_100",
+     "Chest_Unique_Barb_100;S10_Chest_Unique_Barb_100_Boots;S10_Chest_Unique_Barb_100_Gloves;S10_Chest_Unique_Barb_100_Helm;S10_Chest_Unique_Barb_100_Legs",
      "Chest_Unique_Generic_100",
-     "1HSword_Unique_Barb_103;S12_1HSword_Unique_Barb_103"
+     "1HSword_Unique_Barb_103;S10_1HSword_Unique_Barb_103_Boots;S10_1HSword_Unique_Barb_103_Chest;S10_1HSword_Unique_Barb_103_Gloves;S10_1HSword_Unique_Barb_103_Helm;S10_1HSword_Unique_Barb_103_Legs;S12_1HSword_Unique_Barb_103"
     ],
     "Druid": [
      "Ring_Unique_Druid_03_x2",
@@ -341,7 +341,7 @@
      "Chest_Unique_Generic_100"
     ],
     "Necromancer": [
-     "Chest_Unique_Necro_100",
+     "Chest_Unique_Necro_100;S10_Chest_Unique_Necro_100_Boots;S10_Chest_Unique_Necro_100_Gloves;S10_Chest_Unique_Necro_100_Helm;S10_Chest_Unique_Necro_100_Legs",
      "Boots_Unique_Necro_101",
      "Chest_Unique_Generic_100",
      "Helm_Unique_Necro_101"
@@ -353,20 +353,20 @@
     ],
     "Rogue": [
      "Gloves_Unique_Rogue_102",
-     "1HDagger_Unique_Rogue_001;S12_1HDagger_Unique_Rogue_001",
+     "1HDagger_Unique_Rogue_001;S10_1HDagger_Unique_Rogue_001_Boots;S10_1HDagger_Unique_Rogue_001_Chest;S10_1HDagger_Unique_Rogue_001_Gloves;S10_1HDagger_Unique_Rogue_001_Helm;S10_1HDagger_Unique_Rogue_001_Legs;S12_1HDagger_Unique_Rogue_001",
      "Chest_Unique_Generic_100",
      "Gloves_Unique_Rogue_002_x2"
     ],
     "Sorcerer": [
-     "Ring_Unique_Sorc_100",
-     "Ring_Unique_Sorc_102",
+     "Ring_Unique_Sorc_100;S10_Ring_Unique_Sorc_100_Boots;S10_Ring_Unique_Sorc_100_Chest;S10_Ring_Unique_Sorc_100_Gloves;S10_Ring_Unique_Sorc_100_Helm;S10_Ring_Unique_Sorc_100_Legs",
+     "Ring_Unique_Sorc_102;S10_Ring_Unique_Sorc_102_Boots;S10_Ring_Unique_Sorc_102_Chest;S10_Ring_Unique_Sorc_102_Gloves;S10_Ring_Unique_Sorc_102_Helm;S10_Ring_Unique_Sorc_102_Legs",
      "Chest_Unique_Generic_100",
-     "2HStaff_Unique_Sorc_002"
+     "2HStaff_Unique_Sorc_002;S10_2HStaff_Unique_Sorc_002_Boots_V2;S10_2HStaff_Unique_Sorc_002_Chest_V2;S10_2HStaff_Unique_Sorc_002_Gloves_V2;S10_2HStaff_Unique_Sorc_002_Helm_V2;S10_2HStaff_Unique_Sorc_002_Legs_V2"
     ],
     "Spiritborn": [
      "Chest_Unique_Generic_100",
      "Amulet_Unique_Spiritborn_103",
-     "Glaive_Unique_Spiritborn_010_x1"
+     "Glaive_Unique_Spiritborn_010_x1;S10_Glaive_Unique_Spiritborn_010_x1_Boots;S10_Glaive_Unique_Spiritborn_010_x1_Chest;S10_Glaive_Unique_Spiritborn_010_x1_Gloves;S10_Glaive_Unique_Spiritborn_010_x1_Helm;S10_Glaive_Unique_Spiritborn_010_x1_Legs"
     ],
     "Warlock": [
      "Gloves_Unique_Warlock_001",
@@ -389,46 +389,46 @@
     "Barbarian": [
      "2HAxe_Unique_Barb_001;2HAxe_Unique_Barb_001_x2",
      "Amulet_Unique_Barb_102_x2",
-     "Helm_Unique_Generic_003",
+     "Helm_Unique_Generic_003;S10_Helm_Unique_Generic_003_Boots;S10_Helm_Unique_Generic_003_Chest;S10_Helm_Unique_Generic_003_Gloves;S10_Helm_Unique_Generic_003_Legs",
      "2HMace_Unique_Barb_001;2HMace_Unique_Barb_001_x2"
     ],
     "Druid": [
-     "Helm_Unique_Generic_003",
+     "Helm_Unique_Generic_003;S10_Helm_Unique_Generic_003_Boots;S10_Helm_Unique_Generic_003_Chest;S10_Helm_Unique_Generic_003_Gloves;S10_Helm_Unique_Generic_003_Legs",
      "Ring_Unique_Druid_02_x2",
      "Chest_Unique_Druid_003",
      "Pants_Unique_Druid_001"
     ],
     "Necromancer": [
-     "Amulet_Unique_Necro_101",
-     "Helm_Unique_Generic_003",
+     "Amulet_Unique_Necro_101;S10_Amulet_Unique_Necro_101_Boots;S10_Amulet_Unique_Necro_101_Chest;S10_Amulet_Unique_Necro_101_Gloves;S10_Amulet_Unique_Necro_101_Helm;S10_Amulet_Unique_Necro_101_Legs",
+     "Helm_Unique_Generic_003;S10_Helm_Unique_Generic_003_Boots;S10_Helm_Unique_Generic_003_Chest;S10_Helm_Unique_Generic_003_Gloves;S10_Helm_Unique_Generic_003_Legs",
      "Pants_Unique_Necro_101",
-     "1HShield_Unique_Necro_100"
+     "1HShield_Unique_Necro_100;S10_1HShield_Unique_Necro_100_Boots;S10_1HShield_Unique_Necro_100_Chest;S10_1HShield_Unique_Necro_100_Gloves;S10_1HShield_Unique_Necro_100_Helm;S10_1HShield_Unique_Necro_100_Legs"
     ],
     "Paladin": [
      "Ring_Unique_Paladin_001",
      "Gloves_Unique_Paladin_003",
-     "Helm_Unique_Generic_003"
+     "Helm_Unique_Generic_003;S10_Helm_Unique_Generic_003_Boots;S10_Helm_Unique_Generic_003_Chest;S10_Helm_Unique_Generic_003_Gloves;S10_Helm_Unique_Generic_003_Legs"
     ],
     "Rogue": [
      "Boots_Unique_Rogue_101",
-     "Boots_Unique_Rogue_100",
-     "Helm_Unique_Rogue_002",
-     "Helm_Unique_Generic_003"
+     "Boots_Unique_Rogue_100;S10_Boots_Unique_Rogue_100_Chest;S10_Boots_Unique_Rogue_100_Gloves;S10_Boots_Unique_Rogue_100_Helm;S10_Boots_Unique_Rogue_100_Legs",
+     "Helm_Unique_Rogue_002;S10_Helm_Unique_Rogue_002_Boots;S10_Helm_Unique_Rogue_002_Chest;S10_Helm_Unique_Rogue_002_Gloves;S10_Helm_Unique_Rogue_002_Legs",
+     "Helm_Unique_Generic_003;S10_Helm_Unique_Generic_003_Boots;S10_Helm_Unique_Generic_003_Chest;S10_Helm_Unique_Generic_003_Gloves;S10_Helm_Unique_Generic_003_Legs"
     ],
     "Sorcerer": [
      "Ring_Unique_Sorc_104_x2",
-     "Amulet_Unique_Sorc_100",
-     "Helm_Unique_Generic_003",
+     "Amulet_Unique_Sorc_100;S10_Amulet_Unique_Sorc_100_Boots;S10_Amulet_Unique_Sorc_100_Boots_V2;S10_Amulet_Unique_Sorc_100_Chest;S10_Amulet_Unique_Sorc_100_Chest_V2;S10_Amulet_Unique_Sorc_100_Gloves;S10_Amulet_Unique_Sorc_100_Gloves_V2;S10_Amulet_Unique_Sorc_100_Helm;S10_Amulet_Unique_Sorc_100_Helm_V2;S10_Amulet_Unique_Sorc_100_Legs;S10_Amulet_Unique_Sorc_100_Legs_V2",
+     "Helm_Unique_Generic_003;S10_Helm_Unique_Generic_003_Boots;S10_Helm_Unique_Generic_003_Chest;S10_Helm_Unique_Generic_003_Gloves;S10_Helm_Unique_Generic_003_Legs",
      "1HMace_Unique_Sorc_100"
     ],
     "Spiritborn": [
      "Gloves_Unique_Spiritborn_007_x1",
-     "Helm_Unique_Generic_003",
-     "Chest_Unique_Spiritborn_013_x1"
+     "Helm_Unique_Generic_003;S10_Helm_Unique_Generic_003_Boots;S10_Helm_Unique_Generic_003_Chest;S10_Helm_Unique_Generic_003_Gloves;S10_Helm_Unique_Generic_003_Legs",
+     "Chest_Unique_Spiritborn_013_x1;S10_Chest_Unique_Spiritborn_013_x1_Boots;S10_Chest_Unique_Spiritborn_013_x1_Gloves;S10_Chest_Unique_Spiritborn_013_x1_Helm;S10_Chest_Unique_Spiritborn_013_x1_Legs"
     ],
     "Warlock": [
      "2HSword_Unique_Warlock_001",
-     "Helm_Unique_Generic_003",
+     "Helm_Unique_Generic_003;S10_Helm_Unique_Generic_003_Boots;S10_Helm_Unique_Generic_003_Chest;S10_Helm_Unique_Generic_003_Gloves;S10_Helm_Unique_Generic_003_Legs",
      "Amulet_Unique_Warlock_003",
      "2HMace_Unique_Warlock_001"
     ]
@@ -447,10 +447,10 @@
      "Gloves_Unique_Barb_101;Gloves_Unique_Barb_101_x2",
      "Amulet_Unique_Barb_104_x2",
      "Pants_Unique_Generic_100",
-     "Helm_Unique_Barb_101_x1;Helm_Unique_Barb_101_x2"
+     "Helm_Unique_Barb_101_x1;Helm_Unique_Barb_101_x2;S10_Helm_Unique_Barb_101_x1_Boots;S10_Helm_Unique_Barb_101_x1_Chest;S10_Helm_Unique_Barb_101_x1_Gloves;S10_Helm_Unique_Barb_101_x1_Legs"
     ],
     "Druid": [
-     "1HMace_Unique_Druid_001",
+     "1HMace_Unique_Druid_001;S10_1HMace_Unique_Druid_001_Boots;S10_1HMace_Unique_Druid_001_Chest;S10_1HMace_Unique_Druid_001_Gloves;S10_1HMace_Unique_Druid_001_Helm;S10_1HMace_Unique_Druid_001_Legs",
      "1HTotem_Unique_Druid_01_x2",
      "Ring_Unique_Druid_07_x2",
      "Pants_Unique_Generic_100"
@@ -468,7 +468,7 @@
     ],
     "Rogue": [
      "1HDagger_Unique_Rogue_003_x2",
-     "Chest_Unique_Rogue_100",
+     "Chest_Unique_Rogue_100;S10_Chest_Unique_Rogue_100_Boots;S10_Chest_Unique_Rogue_100_Gloves;S10_Chest_Unique_Rogue_100_Helm;S10_Chest_Unique_Rogue_100_Legs",
      "Pants_Unique_Rogue_001_x2",
      "Pants_Unique_Generic_100"
     ],
@@ -480,7 +480,7 @@
     ],
     "Spiritborn": [
      "Amulet_Unique_Spiritborn_102",
-     "Quarterstaff_Unique_Spiritborn_012_x1",
+     "Quarterstaff_Unique_Spiritborn_012_x1;S10_Quarterstaff_Unique_Spiritborn_012_x1_Boots;S10_Quarterstaff_Unique_Spiritborn_012_x1_Chest;S10_Quarterstaff_Unique_Spiritborn_012_x1_Gloves;S10_Quarterstaff_Unique_Spiritborn_012_x1_Helm;S10_Quarterstaff_Unique_Spiritborn_012_x1_Legs",
      "Pants_Unique_Generic_100"
     ],
     "Warlock": [
@@ -502,8 +502,8 @@
    "itens": {
     "Barbarian": [
      "Pants_Unique_Barb_101",
-     "1HSword_Unique_Barb_101;S12_1HSword_Unique_Barb_101",
-     "Ring_Unique_Barb_100",
+     "1HSword_Unique_Barb_101;S10_1HSword_Unique_Barb_101_Boots;S10_1HSword_Unique_Barb_101_Chest;S10_1HSword_Unique_Barb_101_Gloves;S10_1HSword_Unique_Barb_101_Helm;S10_1HSword_Unique_Barb_101_Legs;S12_1HSword_Unique_Barb_101",
+     "Ring_Unique_Barb_100;S10_Ring_Unique_Barb_100_Boots;S10_Ring_Unique_Barb_100_Chest;S10_Ring_Unique_Barb_100_Gloves;S10_Ring_Unique_Barb_100_Helm;S10_Ring_Unique_Barb_100_Legs",
      "1HAxe_Unique_Generic_001;S12_1HAxe_Unique_Generic_001"
     ],
     "Druid": [
@@ -524,9 +524,9 @@
      "1HAxe_Unique_Generic_001;S12_1HAxe_Unique_Generic_001"
     ],
     "Rogue": [
-     "Helm_Unique_Rogue_001",
+     "Helm_Unique_Rogue_001;S10_Helm_Unique_Rogue_001_Boots;S10_Helm_Unique_Rogue_001_Chest;S10_Helm_Unique_Rogue_001_Gloves;S10_Helm_Unique_Rogue_001_Legs",
      "Gloves_Unique_Rogue_001_x2",
-     "Ring_Unique_Rogue_101"
+     "Ring_Unique_Rogue_101;S10_Ring_Unique_Rogue_101_Boots;S10_Ring_Unique_Rogue_101_Chest;S10_Ring_Unique_Rogue_101_Gloves;S10_Ring_Unique_Rogue_101_Helm;S10_Ring_Unique_Rogue_101_Legs"
     ],
     "Sorcerer": [
      "Amulet_Unique_Sorc_103_x2",
@@ -534,7 +534,7 @@
      "2HStaff_Unique_Sorc_101_x2"
     ],
     "Spiritborn": [
-     "Gloves_Unique_Spiritborn_100",
+     "Gloves_Unique_Spiritborn_100;S10_Gloves_Unique_Spiritborn_100_Boots;S10_Gloves_Unique_Spiritborn_100_Chests;S10_Gloves_Unique_Spiritborn_100_Gloves;S10_Gloves_Unique_Spiritborn_100_Helm;S10_Gloves_Unique_Spiritborn_100_Legs",
      "Boots_Unique_Spiritborn_001"
     ],
     "Warlock": [
@@ -556,49 +556,49 @@
    "trofeu": "Ash of the Charred Duke",
    "itens": {
     "Barbarian": [
-     "Amulet_Unique_Barb_100",
-     "S05_BSK_Generic_002;S05_BSK_Helm_Unique_Generic_001",
-     "Boots_Unique_Barb_101",
+     "Amulet_Unique_Barb_100;S10_Amulet_Unique_Barb_100_Boots;S10_Amulet_Unique_Barb_100_Chest;S10_Amulet_Unique_Barb_100_Gloves;S10_Amulet_Unique_Barb_100_Helm;S10_Amulet_Unique_Barb_100_Legs",
+     "S05_BSK_Generic_002;S05_BSK_Helm_Unique_Generic_001;S10_S05_BSK_Helm_Unique_Generic_001_Boots;S10_S05_BSK_Helm_Unique_Generic_001_Chest;S10_S05_BSK_Helm_Unique_Generic_001_Gloves;S10_S05_BSK_Helm_Unique_Generic_001_Legs",
+     "Boots_Unique_Barb_101;S10_Boots_Unique_Barb_101_Chest;S10_Boots_Unique_Barb_101_Gloves;S10_Boots_Unique_Barb_101_Helm;S10_Boots_Unique_Barb_101_Legs",
      "S05_BSK_1HSword_Unique_Barbarian_001;S05_BSK_Barbarian_002;S12_BSK_1HSword_Unique_Barbarian_001"
     ],
     "Druid": [
-     "S05_BSK_Generic_002;S05_BSK_Helm_Unique_Generic_001",
+     "S05_BSK_Generic_002;S05_BSK_Helm_Unique_Generic_001;S10_S05_BSK_Helm_Unique_Generic_001_Boots;S10_S05_BSK_Helm_Unique_Generic_001_Chest;S10_S05_BSK_Helm_Unique_Generic_001_Gloves;S10_S05_BSK_Helm_Unique_Generic_001_Legs",
      "Ring_Unique_Druid_01_x2",
      "Chest_Unique_Druid_002",
      "Boots_Unique_Druid_100"
     ],
     "Necromancer": [
      "Pants_Unique_Necro_100",
-     "2HScythe_Unique_Necro_100",
-     "S05_BSK_Generic_002;S05_BSK_Helm_Unique_Generic_001",
-     "Ring_Unique_Necro_101"
+     "2HScythe_Unique_Necro_100;S10_2HScythe_Unique_Necro_100_Boots;S10_2HScythe_Unique_Necro_100_Chest;S10_2HScythe_Unique_Necro_100_Gloves;S10_2HScythe_Unique_Necro_100_Helm;S10_2HScythe_Unique_Necro_100_Legs",
+     "S05_BSK_Generic_002;S05_BSK_Helm_Unique_Generic_001;S10_S05_BSK_Helm_Unique_Generic_001_Boots;S10_S05_BSK_Helm_Unique_Generic_001_Chest;S10_S05_BSK_Helm_Unique_Generic_001_Gloves;S10_S05_BSK_Helm_Unique_Generic_001_Legs",
+     "Ring_Unique_Necro_101;S10_Ring_Unique_Necro_101_Boots;S10_Ring_Unique_Necro_101_Chest;S10_Ring_Unique_Necro_101_Gloves;S10_Ring_Unique_Necro_101_Helm;S10_Ring_Unique_Necro_101_Legs"
     ],
     "Paladin": [
-     "S05_BSK_Generic_002;S05_BSK_Helm_Unique_Generic_001",
+     "S05_BSK_Generic_002;S05_BSK_Helm_Unique_Generic_001;S10_S05_BSK_Helm_Unique_Generic_001_Boots;S10_S05_BSK_Helm_Unique_Generic_001_Chest;S10_S05_BSK_Helm_Unique_Generic_001_Gloves;S10_S05_BSK_Helm_Unique_Generic_001_Legs",
      "1HSword_Unique_Paladin_002;S12_1HSword_Unique_Paladin_002",
      "1HShield_Unique_Paladin_004"
     ],
     "Rogue": [
      "1HDagger_Unique_Rogue_002;S12_1HDagger_Unique_Rogue_002",
-     "S05_BSK_Generic_002;S05_BSK_Helm_Unique_Generic_001",
+     "S05_BSK_Generic_002;S05_BSK_Helm_Unique_Generic_001;S10_S05_BSK_Helm_Unique_Generic_001_Boots;S10_S05_BSK_Helm_Unique_Generic_001_Chest;S10_S05_BSK_Helm_Unique_Generic_001_Gloves;S10_S05_BSK_Helm_Unique_Generic_001_Legs",
      "Pants_Unique_Rogue_004",
      "Gloves_Unique_Rogue_98"
     ],
     "Sorcerer": [
-     "S05_BSK_Generic_002;S05_BSK_Helm_Unique_Generic_001",
-     "?Esu's Heirloom",
-     "Amulet_Unique_Sorc_101",
+     "S05_BSK_Generic_002;S05_BSK_Helm_Unique_Generic_001;S10_S05_BSK_Helm_Unique_Generic_001_Boots;S10_S05_BSK_Helm_Unique_Generic_001_Chest;S10_S05_BSK_Helm_Unique_Generic_001_Gloves;S10_S05_BSK_Helm_Unique_Generic_001_Legs",
+     "S10_Boots_Unique_Sorc_100_Chest;S10_Boots_Unique_Sorc_100_Gloves;S10_Boots_Unique_Sorc_100_Helm;S10_Boots_Unique_Sorc_100_Legs",
+     "Amulet_Unique_Sorc_101;S10_Amulet_Unique_Sorc_101_Boots;S10_Amulet_Unique_Sorc_101_Chest;S10_Amulet_Unique_Sorc_101_Gloves;S10_Amulet_Unique_Sorc_101_Helm;S10_Amulet_Unique_Sorc_101_Legs",
      "Helm_Unique_Sorc_101"
     ],
     "Spiritborn": [
-     "S05_BSK_Generic_002;S05_BSK_Helm_Unique_Generic_001",
+     "S05_BSK_Generic_002;S05_BSK_Helm_Unique_Generic_001;S10_S05_BSK_Helm_Unique_Generic_001_Boots;S10_S05_BSK_Helm_Unique_Generic_001_Chest;S10_S05_BSK_Helm_Unique_Generic_001_Gloves;S10_S05_BSK_Helm_Unique_Generic_001_Legs",
      "Amulet_Unique_Spiritborn_101",
      "Ring_Unique_Spiritborn_006_x1",
-     "Quarterstaff_Unique_Spiritborn_016_x1"
+     "Quarterstaff_Unique_Spiritborn_016_x1;S10_Quarterstaff_Unique_Spiritborn_016_x1_Boots;S10_Quarterstaff_Unique_Spiritborn_016_x1_Chest;S10_Quarterstaff_Unique_Spiritborn_016_x1_Gloves;S10_Quarterstaff_Unique_Spiritborn_016_x1_Helm;S10_Quarterstaff_Unique_Spiritborn_016_x1_Legs"
     ],
     "Warlock": [
      "Pants_Unique_Warlock_003",
-     "S05_BSK_Generic_002;S05_BSK_Helm_Unique_Generic_001",
+     "S05_BSK_Generic_002;S05_BSK_Helm_Unique_Generic_001;S10_S05_BSK_Helm_Unique_Generic_001_Boots;S10_S05_BSK_Helm_Unique_Generic_001_Chest;S10_S05_BSK_Helm_Unique_Generic_001_Gloves;S10_S05_BSK_Helm_Unique_Generic_001_Legs",
      "Boots_Unique_Warlock_001",
      "Ring_Unique_Warlock_003",
      "1HDagger_Unique_Warlock_001"
@@ -618,19 +618,19 @@
      "Pants_Unique_Barb_100;Pants_Unique_Barb_100_x2",
      "1HSword_Unique_Barb_102;1HSword_Unique_Generic_100;S12_1HSword_Unique_Generic_100",
      "Amulet_Unique_Barb_105_x2",
-     "Helm_Unique_Barb_100"
+     "Helm_Unique_Barb_100;S10_Helm_Unique_Barb_100_Boots;S10_Helm_Unique_Barb_100_Chest;S10_Helm_Unique_Barb_100_Gloves;S10_Helm_Unique_Barb_100_Legs"
     ],
     "Druid": [
      "1HSword_Unique_Barb_102;1HSword_Unique_Generic_100;S12_1HSword_Unique_Generic_100",
-     "Ring_Unique_Druid_101",
+     "Ring_Unique_Druid_101;S10_Ring_Unique_Druid_101_Boots;S10_Ring_Unique_Druid_101_Chest;S10_Ring_Unique_Druid_101_Gloves;S10_Ring_Unique_Druid_101_Helm;S10_Ring_Unique_Druid_101_Legs",
      "Boots_Unique_Druid_101",
-     "Ring_Unique_Druid_102"
+     "Ring_Unique_Druid_102;S10_Ring_Unique_Druid_102_Boots;S10_Ring_Unique_Druid_102_Chest;S10_Ring_Unique_Druid_102_Gloves;S10_Ring_Unique_Druid_102_Helm;S10_Ring_Unique_Druid_102_Legs"
     ],
     "Necromancer": [
      "1HSword_Unique_Barb_102;1HSword_Unique_Generic_100;S12_1HSword_Unique_Generic_100",
      "Gloves_Unique_Necro_105",
      "Ring_Unique_Necro_102",
-     "Helm_Unique_Necro_101_x1"
+     "Helm_Unique_Necro_101_x1;S10_Helm_Unique_Necro_101_x1_Boots;S10_Helm_Unique_Necro_101_x1_Chest;S10_Helm_Unique_Necro_101_x1_Gloves;S10_Helm_Unique_Necro_101_x1_Legs"
     ],
     "Paladin": [
      "Pants_Unique_Paladin_002",
@@ -639,19 +639,19 @@
     ],
     "Rogue": [
      "1HSword_Unique_Barb_102;1HSword_Unique_Generic_100;S12_1HSword_Unique_Generic_100",
-     "Gloves_Unique_Rogue_100",
+     "Gloves_Unique_Rogue_100;S10_Gloves_Unique_Rogue_100_Boots;S10_Gloves_Unique_Rogue_100_Chest;S10_Gloves_Unique_Rogue_100_Helm;S10_Gloves_Unique_Rogue_100_Legs",
      "1HSword_Unique_Rogue_001_x2",
-     "Amulet_Unique_Rogue_100"
+     "Amulet_Unique_Rogue_100;S10_Amulet_Unique_Rogue_100_Boots;S10_Amulet_Unique_Rogue_100_Chest;S10_Amulet_Unique_Rogue_100_Gloves;S10_Amulet_Unique_Rogue_100_Helm;S10_Amulet_Unique_Rogue_100_Legs"
     ],
     "Sorcerer": [
-     "Pants_Unique_Sorc_101;Pants_Unique_Sorc_96",
+     "Pants_Unique_Sorc_101;Pants_Unique_Sorc_96;S10_Pants_Unique_Sorc_101_Boots;S10_Pants_Unique_Sorc_101_Chest;S10_Pants_Unique_Sorc_101_Gloves;S10_Pants_Unique_Sorc_101_Helm",
      "1HSword_Unique_Barb_102;1HSword_Unique_Generic_100;S12_1HSword_Unique_Generic_100",
-     "Amulet_Unique_Sorc_102",
-     "?Raiment of the Infinite"
+     "Amulet_Unique_Sorc_102;S10_Amulet_Unique_Sorc_102_Boots;S10_Amulet_Unique_Sorc_102_Chest;S10_Amulet_Unique_Sorc_102_Gloves;S10_Amulet_Unique_Sorc_102_Helm;S10_Amulet_Unique_Sorc_102_Legs",
+     "S10_Chest_Unique_Sorc_002_Boots;S10_Chest_Unique_Sorc_002_Gloves;S10_Chest_Unique_Sorc_002_Helm;S10_Chest_Unique_Sorc_002_Legs"
     ],
     "Spiritborn": [
-     "Helm_Unique_Spiritborn_009_x1",
-     "Helm_Unique_Spiritborn_011_x1"
+     "Helm_Unique_Spiritborn_009_x1;S10_Helm_Unique_Spiritborn_009_x1_Boots;S10_Helm_Unique_Spiritborn_009_x1_Chest;S10_Helm_Unique_Spiritborn_009_x1_Gloves;S10_Helm_Unique_Spiritborn_009_x1_Legs",
+     "Helm_Unique_Spiritborn_011_x1;S10_Helm_Unique_Spiritborn_011_x1_Boots;S10_Helm_Unique_Spiritborn_011_x1_Chest;S10_Helm_Unique_Spiritborn_011_x1_Gloves;S10_Helm_Unique_Spiritborn_011_x1_Legs"
     ],
     "Warlock": [
      "1HSword_Unique_Barb_102;1HSword_Unique_Generic_100;S12_1HSword_Unique_Generic_100",
@@ -688,7 +688,12 @@
  "divergem": {
   "Pants_Unique_Warlock_004": "fera",
   "1HWand_Unique_Sorc_101": "fera",
-  "S05_BSK_2HStaff_Unique_Sorcerer_001": "varshan"
+  "S05_BSK_2HStaff_Unique_Sorcerer_001": "varshan",
+  "S10_S05_BSK_2HStaff_Unique_Sorcerer_001_Boots": "varshan",
+  "S10_S05_BSK_2HStaff_Unique_Sorcerer_001_Chest": "varshan",
+  "S10_S05_BSK_2HStaff_Unique_Sorcerer_001_Gloves": "varshan",
+  "S10_S05_BSK_2HStaff_Unique_Sorcerer_001_Helm": "varshan",
+  "S10_S05_BSK_2HStaff_Unique_Sorcerer_001_Legs": "varshan"
  },
  "belial": {
   "id": "belial",
@@ -704,13 +709,13 @@
   "S05_BSK_1HSword_Unique_Generic_001;S05_BSK_Generic_004;S12_BSK_1HSword_Unique_Generic_001",
   "1HAxe_Unique_Generic_001;S12_1HAxe_Unique_Generic_001",
   "1HAxe_Unique_Generic_003;S12_1HAxe_Unique_Generic_003",
-  "S05_BSK_Generic_002;S05_BSK_Helm_Unique_Generic_001",
-  "S05_BSK_Generic_001;S05_BSK_Gloves_Unique_Generic_001",
-  "Gloves_Unique_Generic_002",
-  "Boots_Unique_Generic_002",
+  "S05_BSK_Generic_002;S05_BSK_Helm_Unique_Generic_001;S10_S05_BSK_Helm_Unique_Generic_001_Boots;S10_S05_BSK_Helm_Unique_Generic_001_Chest;S10_S05_BSK_Helm_Unique_Generic_001_Gloves;S10_S05_BSK_Helm_Unique_Generic_001_Legs",
+  "S05_BSK_Generic_001;S05_BSK_Gloves_Unique_Generic_001;S10_S05_BSK_Gloves_Unique_Generic_001_Boots;S10_S05_BSK_Gloves_Unique_Generic_001_Chest;S10_S05_BSK_Gloves_Unique_Generic_001_Helm;S10_S05_BSK_Gloves_Unique_Generic_001_Legs",
+  "Gloves_Unique_Generic_002;S10_Gloves_Unique_Generic_002_Boots;S10_Gloves_Unique_Generic_002_Chest;S10_Gloves_Unique_Generic_002_Helm;S10_Gloves_Unique_Generic_002_Legs",
+  "Boots_Unique_Generic_002;S10_Boots_Unique_Generic_002_Chest;S10_Boots_Unique_Generic_002_Gloves;S10_Boots_Unique_Generic_002_Helm;S10_Boots_Unique_Generic_002_Legs",
   "Gloves_Unique_Generic_003",
-  "Helm_Unique_Generic_003",
-  "Gloves_Unique_Generic_004",
+  "Helm_Unique_Generic_003;S10_Helm_Unique_Generic_003_Boots;S10_Helm_Unique_Generic_003_Chest;S10_Helm_Unique_Generic_003_Gloves;S10_Helm_Unique_Generic_003_Legs",
+  "Gloves_Unique_Generic_004;S10_Gloves_Unique_Generic_004_Boots;S10_Gloves_Unique_Generic_004_Chest;S10_Gloves_Unique_Generic_004_Helm;S10_Gloves_Unique_Generic_004_Legs",
   "Boots_Unique_Generic_001",
   "S05_BSK_Boots_Unique_Generic_001;S05_BSK_Generic_006",
   "Chest_Unique_Generic_100",
@@ -720,14 +725,14 @@
   "Pants_Unique_Generic_102",
   "Gloves_Unique_Generic_005",
   "Boots_Unique_Generic_003",
-  "Amulet_Unique_Generic_101",
+  "Amulet_Unique_Generic_101;S10_Amulet_Unique_Generic_101_Boots;S10_Amulet_Unique_Generic_101_Chest;S10_Amulet_Unique_Generic_101_Gloves;S10_Amulet_Unique_Generic_101_Helm;S10_Amulet_Unique_Generic_101_Legs",
   "Amulet_Unique_Generic_102",
-  "S05_BSK_Amulet_Unique_Generic_001;S05_BSK_Generic_009",
-  "Ring_Unique_Generic_100",
+  "S05_BSK_Amulet_Unique_Generic_001;S05_BSK_Generic_009;S10_S05_BSK_Amulet_Unique_Generic_001_Boots;S10_S05_BSK_Amulet_Unique_Generic_001_Chest;S10_S05_BSK_Amulet_Unique_Generic_001_Gloves;S10_S05_BSK_Amulet_Unique_Generic_001_Helm;S10_S05_BSK_Amulet_Unique_Generic_001_Legs",
+  "Ring_Unique_Generic_100;S10_Ring_Unique_Generic_100_Boots;S10_Ring_Unique_Generic_100_Chest;S10_Ring_Unique_Generic_100_Gloves;S10_Ring_Unique_Generic_100_Helm;S10_Ring_Unique_Generic_100_Legs",
   "Ring_Unique_Generic_105_x2",
   "Ring_Unique_Generic_104_x2",
   "Ring_Unique_Generic_103",
-  "Ring_Unique_Generic_102"
+  "Ring_Unique_Generic_102;S10_Ring_Unique_Generic_102_Boots;S10_Ring_Unique_Generic_102_Chest;S10_Ring_Unique_Generic_102_Gloves;S10_Ring_Unique_Generic_102_Helm;S10_Ring_Unique_Generic_102_Legs"
  ],
  "miticos": [
   "2HStaff_Unique_Generic_100;S14_2HStaff_Unique_Generic_100",
