@@ -1,4 +1,4 @@
-"""Gera data/chefes.json: tabela de drops dos chefes da Temporada 15 (Hell's Legacy, patch 3.2.4).
+"""Gera data/chefes.json: tabela de drops dos chefes da Temporada 16 (Tyrael's Gambit, patch 3.3.0).
 
 Fontes conferidas em 30/11/2026:
   - op.gg/diablo4/boss-loot-tables (lista principal, por classe)
@@ -37,9 +37,9 @@ CHAVES = {
     'hordas': {'pt': 'Bússola das Hordas Infernais', 'en': 'Infernal Hordes Compass',
                'como': 'Entre nas Hordas Infernais com a Bússola e junte 666 Éter Ardente (Burning Aether) na mesma corrida para enfrentar Bartuc.',
                'uso': 'Entrada das Hordas Infernais.'},
-    'temporada': {'pt': 'Missão da temporada', 'en': 'Seasonal questline',
-                  'como': 'Faça a missão da Temporada 15 (com Deckard Cain) para liberar Baal, Mefisto e Diablo nos Pesadelos Despertos. As versões Capstone ficam no Tormento 10 ou mais.',
-                  'uso': 'Libera os Pesadelos Despertos dos Males Supremos.'},
+    'tristram': {'pt': 'Entrada em Uber Tristram', 'en': 'Uber Tristram entrance',
+                 'como': 'Desde a Temporada 16, Diablo, Mefisto e Baal são Chefes de Covil, com entrada em Uber Tristram. Os Pesadelos Despertos (Waking Nightmares) continuam e abrem com Chave de Masmorra Pesadelo.',
+                 'uso': 'Acesso aos Males Supremos como Chefes de Covil.'},
 }
 
 # (id, nome pt, nome en, nível, local, chave do baú, troféu, {classe: [itens]})
@@ -55,10 +55,10 @@ B = [
    'Rogue': ['Desperate March', "Paingorger's Gauntlets", 'The Maestro'], 'Sorcerer': ["Paingorger's Gauntlets", 'Strike of Stormhorn', 'The Oculus', 'Vision of the Firestorm'],
    'Spiritborn': ["Paingorger's Gauntlets", "Peacemonger's Signet", 'Sunstained War-Crozier'], 'Warlock': ['Cage of Madness', 'Hands of the Worldbreaker', "Paingorger's Gauntlets", 'Seed of Horazon', 'Sire of Sin']}),
  ('fera', 'A Fera no Gelo', 'The Beast in the Ice', 'Iniciante', 'Fenda Glacial · Picos Partidos (Glacial Fissure)', 'covil', 'Distilled Fear', {
-   'Barbarian': ['Ring of the Ravenous', 'Signet of Pelghain', 'The Relentless Heart'], 'Druid': ['Accord of the Wilds', "Airidah's Inexorable Will", 'Malefic Crescent', 'Signet of Pelghain'],
-   'Necromancer': ['Deathless Visage', 'Howl from Below', 'Signet of Pelghain'], 'Paladin': ["Light's Rebuke", 'Sanctis of Kethamar', 'Signet of Pelghain'],
+   'Barbarian': ['Ring of the Ravenous', 'The Relentless Heart'], 'Druid': ['Accord of the Wilds', "Airidah's Inexorable Will", 'Malefic Crescent'],
+   'Necromancer': ['Deathless Visage', 'Howl from Below', 'Signet of Pelghain'], 'Paladin': ["Light's Rebuke", 'Sanctis of Kethamar'],
    'Rogue': ['Orphan Maker', "Saboteur's Signet", 'Signet of Pelghain'], 'Sorcerer': ['Gift of Frost', 'Signet of Pelghain', 'Starfall Coronet', 'Vox Omnium'],
-   'Spiritborn': ['Protection of the Prime', 'Scorn of the Earth', 'Signet of Pelghain'], 'Warlock': ["Hellhound's Sabatons", "Kabraxis' Will", 'Signet of Pelghain', 'The Eightfold Idol']}),
+   'Spiritborn': ['Protection of the Prime', 'Scorn of the Earth'], 'Warlock': ["Hellhound's Sabatons", "Kabraxis' Will", 'The Eightfold Idol']}),
  ('zir', 'Lorde Zir', 'Lord Zir', 'Iniciante', 'O Caminho Escurecido · Picos Partidos (The Darkened Way)', 'covil', 'Exquisite Blood', {
    'Barbarian': ['Fields of Crimson', 'Twin Strikes', "X'Fal's Corroded Signet"], 'Druid': ["Gathlen's Birthright", "Unsung Ascetic's Wraps", 'Waxing Gibbous', "X'Fal's Corroded Signet"],
    'Necromancer': ["Cruor's Embrace", 'Sanguivor, Blade of Zir', "X'Fal's Corroded Signet"], 'Paladin': ['Judgment of Auriel', "Judicant's Glaivehelm"],
@@ -99,9 +99,18 @@ B = [
    'Necromancer': ['Azurewrath', "Gravewalker's Hand", 'Omen of Pain', 'The Unmaker'], 'Paladin': ['Arcadia', 'Azurewrath', 'Sundered Night'],
    'Rogue': ['Azurewrath', 'Grasp of Shadow', 'Misericorde', 'Word of Hakan'], 'Sorcerer': ['Axial Conduit', 'Azurewrath', 'Ophidian Iris', 'Raiment of the Infinite'],
    'Spiritborn': ['Harmony of Ebewaka', "Loyalty's Mantle"], 'Warlock': ['Azurewrath', 'Eye of Baal', 'Hand of Apotheosis', 'Sashes of the Wretched', 'The Hemat Stone']}),
- ('supremos', 'Baal · Mefisto · Diablo', 'Prime Evils (Season 15)', 'Temporada', 'Pesadelos Despertos (Waking Nightmares) · Capstone no Tormento 10+', 'temporada', '', {
+ ('supremos', 'Baal · Mefisto · Diablo', 'Prime Evils', 'Covil', 'Uber Tristram (entrada dos Chefes de Covil) · também nos Pesadelos Despertos', 'tristram', '', {
    '*': ["Arioc's Needle", "Henri's Perquisition", 'In-Geom', "Messerschmidt's Reaver", 'The Furnace', "Leoric's Crown", 'Nemesis Bracers', "Squirt's Blouse", 'Stone of Jordan']}),
 ]
+# Temporada 16: nós dos Planos de Guerra que garantem os únicos de um chefe (notas do patch 3.3.0)
+PLANOS = {
+    'grigoire': "Grigoire's Gambit: o Cavaleiro de Grigoire sempre solta únicos do Grigoire.",
+    'duriel': "Duriel's Invasion: Duriel na Helltide sempre solta únicos do Duriel.",
+    'zir': "Children of Zir: os Sanguinários (Bloodseekers) no Poço sempre soltam únicos do Lorde Zir.",
+    'andariel': "Embers of Anguish: matar Andariel no Poço sempre solta únicos da Andariel.",
+    'fera': "Out of the Cold: a Fera no Gelo aparece junto com o chefe da Masmorra Pesadelo e sempre solta os itens dela.",
+    'astaroth': "Dog of Astaroth: matar o Cão de Astaroth sempre solta únicos de Astaroth.",
+}
 # onde as duas fontes discordam: o item também pode estar neste outro chefe
 DIVERGE = {'Morlu Fleshward': 'fera', 'The Oculus': 'fera', 'Vox Omnium': 'varshan'}
 
@@ -122,18 +131,22 @@ def ids(names):
 
 chefes = []
 for bid, pt, en, nivel, local, chave, trofeu, itens in B:
-    chefes.append({'id': bid, 'pt': pt, 'en': en, 'nivel': nivel, 'local': local, 'chave': chave, 'trofeu': trofeu,
-                   'itens': {c: ids(v) for c, v in itens.items()}})
+    c = {'id': bid, 'pt': pt, 'en': en, 'nivel': nivel, 'local': local, 'chave': chave, 'trofeu': trofeu,
+         'itens': {c: ids(v) for c, v in itens.items()}}
+    if bid in PLANOS: c['planos'] = PLANOS[bid]
+    chefes.append(c)
 dv = {}
 for n, outro in DIVERGE.items():
     for k in BYNAME.get(norm(n), []): dv[k] = outro
-out = {'temporada': 15, 'nome': "Hell's Legacy", 'atualizado': '2026-11-30', 'patch': '3.2.4',
+out = {'temporada': 16, 'nome': "Tyrael's Gambit", 'atualizado': '2026-12-01', 'patch': '3.3.0',
        'regras': ['Chefes de covil abrem a partir do Tormento 1. A luta é livre; a chave abre o baú (Hoard) depois.',
                   'Belial deixa escolher a lista de outro chefe e tem chance bem maior de item mítico.',
-                  'O troféu de cada chefe pode ser transmutado no Cubo Horádrico em itens do baú daquele chefe.'],
+                  'O troféu de cada chefe pode ser transmutado no Cubo Horádrico em itens do baú daquele chefe.',
+                  'Planos de Guerra (Temporada 16): o nó Exotic Armory faz os baús (Hoard) darem 1 único genérico garantido a mais.'],
        'chaves': CHAVES, 'chefes': chefes, 'divergem': dv,
-       'belial': {'id': 'belial', 'pt': 'Belial, Senhor das Mentiras', 'en': 'Belial, Lord of Lies', 'nivel': 'Exaltado', 'local': 'Palácio do Enganador · Kehjistan (oeste do ponto de Tarsarak)', 'chave': 'superior'},
+       'belial': {'id': 'belial', 'pt': 'Belial, Senhor das Mentiras', 'en': 'Belial, Lord of Lies', 'nivel': 'Exaltado', 'local': 'Palácio do Enganador · Kehjistan (oeste do ponto de Tarsarak)', 'chave': 'superior',
+                  'planos': 'Infernal Deception (Hordas Infernais): cada onda concluída dá 10% de chance de Belial aparecer no fim da corrida.'},
        'geral': ids(GERAL), 'miticos': ids(MITICOS),
-       'fontes': ['op.gg/diablo4/boss-loot-tables', 'aoeah.com (Season 15 boss loot table)', 'icy-veins.com', 'lfcarry.com', 'timesaver.gg', 'allthings.how']}
+       'fontes': ['notas do patch 3.3.0 (icy-veins.com)', 'op.gg/diablo4/boss-loot-tables', 'aoeah.com (Season 15 boss loot table)', 'lfcarry.com', 'timesaver.gg', 'allthings.how']}
 json.dump(out, open(os.path.join(REPO, 'data', 'chefes.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
 print('chefes:', len(chefes), '· itens sem nome oficial:', sorted(faltou))

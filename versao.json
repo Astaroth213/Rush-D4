@@ -1,12 +1,13 @@
 {
-  "version": "0.6.0",
+  "version": "0.7.0",
   "data": "2026-11-30",
-  "dados": "2026-12-01-3.2.4.74043-b",
+  "dados": "2026-12-01-t16-chefes",
   "notas": [
-    "Talismãs de conjunto com o nome do jogo e um quadro \"Conjuntos de talismãs da build\" com os bônus de 2, 3 e 5 peças",
-    "Únicas que faltavam agora aparecem com o nome no seu idioma",
-    "Descrições da árvore com os números do jogo (recarga, porcentagens, quantidades); o \"#\" fica só no que depende do nível",
-    "Dados do jogo se atualizam sozinhos quando sai patch novo"
+    "Temporada 16 (Tyrael's Gambit): tabela de chefes atualizada com o patch 3.3.0",
+    "Baal, Mefisto e Diablo agora são Chefes de Covil (entrada em Uber Tristram)",
+    "Atalhos dos Planos de Guerra que garantem os únicos de cada chefe (ex.: Grigoire's Gambit) aparecem na rota e em cada chefe",
+    "Itens Horádricos reconhecidos, com a receita do Cubo",
+    "Sinete de Pelghain agora só para Necromante, Feiticeira e Renegada"
   ],
   "exe_minimo": "0.3.0"
 }

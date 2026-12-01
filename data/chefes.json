@@ -1,12 +1,13 @@
 {
- "temporada": 15,
- "nome": "Hell's Legacy",
- "atualizado": "2026-11-30",
- "patch": "3.2.4",
+ "temporada": 16,
+ "nome": "Tyrael's Gambit",
+ "atualizado": "2026-12-01",
+ "patch": "3.3.0",
  "regras": [
   "Chefes de covil abrem a partir do Tormento 1. A luta é livre; a chave abre o baú (Hoard) depois.",
   "Belial deixa escolher a lista de outro chefe e tem chance bem maior de item mítico.",
-  "O troféu de cada chefe pode ser transmutado no Cubo Horádrico em itens do baú daquele chefe."
+  "O troféu de cada chefe pode ser transmutado no Cubo Horádrico em itens do baú daquele chefe.",
+  "Planos de Guerra (Temporada 16): o nó Exotic Armory faz os baús (Hoard) darem 1 único genérico garantido a mais."
  ],
  "chaves": {
   "covil": {
@@ -39,11 +40,11 @@
    "como": "Entre nas Hordas Infernais com a Bússola e junte 666 Éter Ardente (Burning Aether) na mesma corrida para enfrentar Bartuc.",
    "uso": "Entrada das Hordas Infernais."
   },
-  "temporada": {
-   "pt": "Missão da temporada",
-   "en": "Seasonal questline",
-   "como": "Faça a missão da Temporada 15 (com Deckard Cain) para liberar Baal, Mefisto e Diablo nos Pesadelos Despertos. As versões Capstone ficam no Tormento 10 ou mais.",
-   "uso": "Libera os Pesadelos Despertos dos Males Supremos."
+  "tristram": {
+   "pt": "Entrada em Uber Tristram",
+   "en": "Uber Tristram entrance",
+   "como": "Desde a Temporada 16, Diablo, Mefisto e Baal são Chefes de Covil, com entrada em Uber Tristram. Os Pesadelos Despertos (Waking Nightmares) continuam e abrem com Chave de Masmorra Pesadelo.",
+   "uso": "Acesso aos Males Supremos como Chefes de Covil."
   }
  },
  "chefes": [
@@ -154,7 +155,8 @@
      "Amulet_Unique_Warlock_001",
      "Ring_Unique_Warlock_002"
     ]
-   }
+   },
+   "planos": "Grigoire's Gambit: o Cavaleiro de Grigoire sempre solta únicos do Grigoire."
   },
   {
    "id": "fera",
@@ -167,14 +169,12 @@
    "itens": {
     "Barbarian": [
      "Ring_Unique_Barb_101;Ring_Unique_Barb_101_x2;S10_Ring_Unique_Barb_101_Boots;S10_Ring_Unique_Barb_101_Chest;S10_Ring_Unique_Barb_101_Gloves;S10_Ring_Unique_Barb_101_Helm;S10_Ring_Unique_Barb_101_Legs",
-     "Ring_Unique_Generic_105_x2",
      "Chest_Unique_Barb_102_x2"
     ],
     "Druid": [
      "Ring_Unique_Druid_04_x2",
      "Ring_Unique_Druid_100;S10_Ring_Unique_Druid_100_Boots;S10_Ring_Unique_Druid_100_Chest;S10_Ring_Unique_Druid_100_Gloves;S10_Ring_Unique_Druid_100_Helm;S10_Ring_Unique_Druid_100_Legs",
-     "Amulet_Unique_Druid_101;S10_Amulet_Unique_Druid_101_Boots;S10_Amulet_Unique_Druid_101_Chest;S10_Amulet_Unique_Druid_101_Gloves;S10_Amulet_Unique_Druid_101_Helm;S10_Amulet_Unique_Druid_101_Legs",
-     "Ring_Unique_Generic_105_x2"
+     "Amulet_Unique_Druid_101;S10_Amulet_Unique_Druid_101_Boots;S10_Amulet_Unique_Druid_101_Chest;S10_Amulet_Unique_Druid_101_Gloves;S10_Amulet_Unique_Druid_101_Helm;S10_Amulet_Unique_Druid_101_Legs"
     ],
     "Necromancer": [
      "Helm_Unique_Necro_100;S10_Helm_Unique_Necro_100_Boots;S10_Helm_Unique_Necro_100_Chest;S10_Helm_Unique_Necro_100_Gloves;S10_Helm_Unique_Necro_100_Legs",
@@ -183,8 +183,7 @@
     ],
     "Paladin": [
      "1HFlail_Unique_Paladin_003",
-     "Amulet_Unique_Paladin_002",
-     "Ring_Unique_Generic_105_x2"
+     "Amulet_Unique_Paladin_002"
     ],
     "Rogue": [
      "2HCrossbow_Unique_Rogue_100;S10_2HCrossbow_Unique_Rogue_100_Boots;S10_2HCrossbow_Unique_Rogue_100_Chest;S10_2HCrossbow_Unique_Rogue_100_Gloves;S10_2HCrossbow_Unique_Rogue_100_Helm;S10_2HCrossbow_Unique_Rogue_100_Legs",
@@ -199,16 +198,15 @@
     ],
     "Spiritborn": [
      "Pants_Unique_Spiritborn_015_x1",
-     "Boots_Unique_Spiritborn_008_x1",
-     "Ring_Unique_Generic_105_x2"
+     "Boots_Unique_Spiritborn_008_x1"
     ],
     "Warlock": [
      "Boots_Unique_Warlock_002",
      "Pants_Unique_Warlock_001",
-     "Ring_Unique_Generic_105_x2",
      "Ring_Unique_Warlock_007"
     ]
-   }
+   },
+   "planos": "Out of the Cold: a Fera no Gelo aparece junto com o chefe da Masmorra Pesadelo e sempre solta os itens dela."
   },
   {
    "id": "zir",
@@ -262,7 +260,8 @@
      "Chest_Unique_Warlock_001",
      "Ring_Unique_Generic_102;S10_Ring_Unique_Generic_102_Boots;S10_Ring_Unique_Generic_102_Chest;S10_Ring_Unique_Generic_102_Gloves;S10_Ring_Unique_Generic_102_Helm;S10_Ring_Unique_Generic_102_Legs"
     ]
-   }
+   },
+   "planos": "Children of Zir: os Sanguinários (Bloodseekers) no Poço sempre soltam únicos do Lorde Zir."
   },
   {
    "id": "urivar",
@@ -375,7 +374,8 @@
      "Helm_Unique_Warlock_004",
      "1HFlail_Unique_Warlock_001"
     ]
-   }
+   },
+   "planos": "Duriel's Invasion: Duriel na Helltide sempre solta únicos do Duriel."
   },
   {
    "id": "andariel",
@@ -432,7 +432,8 @@
      "Amulet_Unique_Warlock_003",
      "2HMace_Unique_Warlock_001"
     ]
-   }
+   },
+   "planos": "Embers of Anguish: matar Andariel no Poço sempre solta únicos da Andariel."
   },
   {
    "id": "arauto",
@@ -603,7 +604,8 @@
      "Ring_Unique_Warlock_003",
      "1HDagger_Unique_Warlock_001"
     ]
-   }
+   },
+   "planos": "Dog of Astaroth: matar o Cão de Astaroth sempre solta únicos de Astaroth."
   },
   {
    "id": "bartuc",
@@ -665,10 +667,10 @@
   {
    "id": "supremos",
    "pt": "Baal · Mefisto · Diablo",
-   "en": "Prime Evils (Season 15)",
-   "nivel": "Temporada",
-   "local": "Pesadelos Despertos (Waking Nightmares) · Capstone no Tormento 10+",
-   "chave": "temporada",
+   "en": "Prime Evils",
+   "nivel": "Covil",
+   "local": "Uber Tristram (entrada dos Chefes de Covil) · também nos Pesadelos Despertos",
+   "chave": "tristram",
    "trofeu": "",
    "itens": {
     "*": [
@@ -701,7 +703,8 @@
   "en": "Belial, Lord of Lies",
   "nivel": "Exaltado",
   "local": "Palácio do Enganador · Kehjistan (oeste do ponto de Tarsarak)",
-  "chave": "superior"
+  "chave": "superior",
+  "planos": "Infernal Deception (Hordas Infernais): cada onda concluída dá 10% de chance de Belial aparecer no fim da corrida."
  },
  "geral": [
   "1HSword_Unique_Barb_102;1HSword_Unique_Generic_100;S12_1HSword_Unique_Generic_100",
@@ -750,9 +753,9 @@
   "Ring_Unique_Generic_101;S14_Ring_Unique_Generic_104"
  ],
  "fontes": [
+  "notas do patch 3.3.0 (icy-veins.com)",
   "op.gg/diablo4/boss-loot-tables",
   "aoeah.com (Season 15 boss loot table)",
-  "icy-veins.com",
   "lfcarry.com",
   "timesaver.gg",
   "allthings.how"

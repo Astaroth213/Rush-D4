@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="rush-d4-version" content="0.6.0">
+<meta name="rush-d4-version" content="0.7.0">
 <title>Rush D4</title>
 <style>
 :root{--bg:#110d0d;--side:#170f0f;--card:#181111;--card2:#221818;--line:#2c1d1d;--txt:#ede4da;--mut:#b9ada1;--acc:#e8735f;--acc2:#f39a88;--sel:#2a1515;--on:#3a1a16}
@@ -216,7 +216,7 @@ function normaliseMaxroll(raw,url){
     for(const k of SLOT_ORDER){
       const ref=(p.items||{})[k];if(ref==null)continue;
       const it=items[String(ref)];if(!it||!it.id)continue;
-      its.push({slot:k,id:it.id,kind:kindOf(it.id,it),myth:!!it.mythic&&/_Unique_/.test(it.id),aspects:aspIds(it),explicits:(it.explicits||[]).filter(Boolean).map(a=>({nid:String(a.nid),values:a.values||[],greater:!!a.greater})),tempered:(it.tempered||[]).filter(Boolean).map(a=>({nid:String(a.nid),values:a.values||[]})),sockets:(it.sockets||[]).filter(Boolean)});
+      its.push({slot:k,id:it.id,kind:kindOf(it.id,it),myth:!!it.mythic&&/_Unique_/.test(it.id),hor:!!(it.horadric||it.isHoradric||it.horadricSeal||(it.seals&&it.seals.length)),aspects:aspIds(it),explicits:(it.explicits||[]).filter(Boolean).map(a=>({nid:String(a.nid),values:a.values||[],greater:!!a.greater})),tempered:(it.tempered||[]).filter(Boolean).map(a=>({nid:String(a.nid),values:a.values||[]})),sockets:(it.sockets||[]).filter(Boolean)});
     }
     const steps=((p.paragon&&p.paragon.steps)||[]).filter(Boolean).map((st,j)=>({name:st.name||("Etapa "+(j+1)),boards:(st.data||[]).filter(Boolean).map(b=>({id:b.id,glyph:b.glyph||"",glyphLevel:+b.glyphLevel||0,n:Object.keys(b.nodes||{}).length}))}));
     const trees=((p.skillTree&&p.skillTree.steps)||[]).filter(Boolean).map(st=>({name:String(st.name||""),d:st.data||{}}));
@@ -274,6 +274,7 @@ function whereDrops(it){
   if(/^Selo/.test(it.kind))return"Qualquer selo lendário; confira os atributos na lista.";
   if(it.kind==="Palavra de runa")return"Monte com as runas: as runas caem em atividades de endgame e podem ser trocadas no vendedor de runas.";
   if(it.aspects.length)return"Codex de Poder: complete a masmorra do aspecto uma vez. Ou extraia de um lendário no Ocultista.";
+  if(it.hor&&it.kind==="Lendário")return"Lendário Horádrico (com afixos de Selo). No Cubo Horádrico, a receita Horadric Transmutation transforma um lendário em horádrico por 5 talismãs de conjunto"+(it.aspects.length?"; o aspecto vem do Codex de Poder.":".");
   if(it.kind==="Lendário"&&it.sug)return"Esta etapa não marca aspecto. Sugestão: o que a build usa depois ("+aspName(it.sug.asp)+"), pelo Codex de Poder ou extraindo no Ocultista.";
   if(it.kind==="Lendário")return"Use o lendário que tiver neste espaço; a build não marcou um aspecto aqui. Priorize os atributos da lista.";
   return"Qualquer item raro ou lendário da base certa.";
@@ -394,7 +395,7 @@ function vItens(){
     const asp=it.aspects.length&&L().u[it.id]?`<span class="en">+ ${esc(aspName(it.aspects[0]))}</span>`:"";
     const soc=it.sockets.length?`<span class="en">Engastes: ${esc(it.sockets.map(x=>runeName(x)).join(", "))}</span>`:"";
     const det=ex.length||tp.length?`<details><summary class="mut" style="cursor:pointer">Afixos (${ex.length+tp.length})</summary><ul class="msg" style="padding-left:18px;margin:4px 0">${ex.map(t=>`<li>${esc(t)}</li>`).join("")}${tp.map(t=>`<li>Têmpera: ${esc(t)}</li>`).join("")}</ul></details>`:"";
-    return `<tr><td><input type="checkbox" aria-label="Já tenho" data-done="${esc(k)}"${isDone(k)?" checked":""}></td><td class="mut">${esc(SLOTS[it.slot]||"")}</td><td>${dual(itemName(it),itemName(it,EN()))}${asp}${soc}${det}</td><td><span class="tag">${esc(it.kind)}${it.myth?" · mítico":""}</span></td><td class="mut">${esc(whereDrops(it))}</td></tr>`}).join("");
+    return `<tr><td><input type="checkbox" aria-label="Já tenho" data-done="${esc(k)}"${isDone(k)?" checked":""}></td><td class="mut">${esc(SLOTS[it.slot]||"")}</td><td>${dual(itemName(it),itemName(it,EN()))}${asp}${soc}${det}</td><td><span class="tag">${esc(it.kind)}${it.myth?" · mítico":""}${it.hor?" · horádrico":""}</span></td><td class="mut">${esc(whereDrops(it))}</td></tr>`}).join("");
   const miss=its.filter(it=>!isDone(dk(sk,"item",it.slot,it.id)));
   return `${header(e.sel)}<div class="grid2"><section class="card"><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><h2>Itens e onde caem</h2><span class="mut">${have} de ${its.length} que você já tem</span><div style="flex:1"></div><label class="mut" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="hideHave"${S.hideHave?" checked":""}>Esconder o que já tenho</label></div>
    <div style="overflow:auto"><table><thead><tr><th><span class="sr">Já tenho</span></th><th>Espaço</th><th>Item (no seu idioma)</th><th>Tipo</th><th>Onde cai</th></tr></thead><tbody>${rows}</tbody></table></div>
@@ -609,7 +610,7 @@ function levTree(b,lev,cur,st){
 }
 
 /* ---------- Chefes ---------- */
-const NIVEL_ORD={"Iniciante":0,"Temporada":1,"Maior":2,"Pesadelo":2,"Hordas":2,"Exaltado":3};
+const NIVEL_ORD={"Iniciante":0,"Temporada":1,"Covil":1,"Maior":2,"Pesadelo":2,"Hordas":2,"Exaltado":3};
 function chefesDo(id){
   const C=CHF();if(!C)return{bosses:[],geral:false,mitico:false,div:null};
   const ids=String(id).split(";").flatMap(x=>[x,x.replace(/^Talisman_Charm_Unique_/,"").replace(/_x\d+$/,"")]);const has=l=>l.some(x=>x.split(";").some(y=>ids.includes(y)));
@@ -635,6 +636,7 @@ function chaveBox(c){
   const k=chaveDe(c);if(!k)return"";
   return `<div class="keybox"><div style="display:flex;gap:8px;align-items:baseline;flex-wrap:wrap"><b>Para entrar / abrir o baú: ${esc(k.pt)}</b><span class="mut" style="font-size:12px">${esc(k.en)}</span></div>
    <div class="mut" style="font-size:13px">${esc(k.uso)}</div><div style="font-size:13px"><b>Como conseguir:</b> ${esc(k.como)}</div>
+   ${c.planos?`<div style="font-size:13px"><b>Atalho nos Planos de Guerra:</b> ${esc(c.planos)}</div>`:""}
    ${c.trofeu?`<div class="mut" style="font-size:12px">Troféu do chefe: ${esc(c.trofeu)} (transmute no Cubo Horádrico em itens do baú dele)</div>`:""}</div>`;
 }
 function vChefes(){
@@ -667,7 +669,7 @@ function vChefes(){
   let n=0;const passos=[];
   const precisaMaior=rota.some(r=>r.falta.length&&chaveDe(r.c)&&r.c.chave==="maior");
   rota.filter(r=>r.falta.length).forEach(r=>{const k=chaveDe(r.c);
-    passos.push(passo(++n,esc(r.c.pt),`${r.falta.length} item(ns): ${r.falta.map(u=>esc(itemName(u.it))).join(", ")} · ${k?esc(k.pt):""}${r.c.chave==="maior"?" (as Chaves Maiores saem dos chefes Iniciantes)":""}`))});
+    passos.push(passo(++n,esc(r.c.pt),`${r.falta.length} item(ns): ${r.falta.map(u=>esc(itemName(u.it))).join(", ")} · ${k?esc(k.pt):""}${r.c.chave==="maior"?" (as Chaves Maiores saem dos chefes Iniciantes)":""}${r.c.planos?" · atalho: "+esc(r.c.planos):""}`))});
   if(geral.filter(u=>!u.tem).length)passos.push(passo(++n,"Qualquer chefe (lista geral)",geral.filter(u=>!u.tem).map(u=>esc(itemName(u.it))).join(", ")+" pode cair de qualquer chefe de covil. Vem junto enquanto você farma os de cima."));
   if(mit.filter(u=>!u.tem).length)passos.push(passo(++n,"Belial (míticos)",mit.filter(u=>!u.tem).map(u=>esc(itemName(u.it))).join(", ")+": Belial tem chance bem maior de mítico e deixa escolher a lista. Precisa da Chave de Covil Superior."));
   if(semFonte.filter(u=>!u.tem).length)passos.push(passo(++n,"Sem chefe na tabela",semFonte.filter(u=>!u.tem).map(u=>esc(itemName(u.it))).join(", ")+": não achei esse item na tabela da temporada (pode ser item novo ou de outra fonte). Confira no Planner."));
