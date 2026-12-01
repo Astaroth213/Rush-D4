@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="rush-d4-version" content="0.7.0">
+<meta name="rush-d4-version" content="0.7.1">
 <title>Rush D4</title>
 <style>
 :root{--bg:#110d0d;--side:#170f0f;--card:#181111;--card2:#221818;--line:#2c1d1d;--txt:#ede4da;--mut:#b9ada1;--acc:#e8735f;--acc2:#f39a88;--sel:#2a1515;--on:#3a1a16}
@@ -492,6 +492,12 @@ function treeSvgHtml(T,cur,prev,key,selId,onClick){
     return h}).join("");
   return `<div class="treewrap${prev?" diff":""}" data-key="${esc(key)}"><svg width="100%" height="100%"><g class="tg">${edges}${nodes}</g></svg><div class="tip" hidden></div></div>`;
 }
+function treeAviso(T,pts,b){
+  const ids=new Set(T.nodes.map(n=>n.i));const fora=Object.keys(pts).filter(k=>!ids.has(+k)).length;
+  const pend=(ARV().pendente||[]).includes(CLS_KEY(b.cls));
+  if(!fora&&!pend)return"";
+  return `<p class="msg" style="margin:0;color:#ffd2c9">${fora?`${fora} ponto(s) desta build não existem na árvore guardada. `:""}${pend?"A árvore desta classe ainda é da versão anterior do jogo (o patch novo mudou o formato dos dados). Ela se atualiza sozinha assim que os dados novos forem lidos.":"Os dados da árvore podem estar desatualizados; clique em Procurar atualização."}</p>`;
+}
 function treeTools(key,mini){return `<button class="btn ghost sm" data-tfit="${esc(key)}" title="Centralizar nos pontos" aria-label="Centralizar nos pontos">${mini?"◎":"Centralizar"}</button><button class="btn ghost sm" data-tall="${esc(key)}" title="Ver a árvore inteira" aria-label="Ver a árvore inteira">${mini?"⤢":"Árvore inteira"}</button><button class="btn ghost sm" data-tin="${esc(key)}" aria-label="Aproximar">+</button><button class="btn ghost sm" data-tout="${esc(key)}" aria-label="Afastar">−</button>`}
 function treeAfter(){
   document.querySelectorAll(".treewrap").forEach(wrap=>{
@@ -547,7 +553,7 @@ function vHab(){
   return `${header()}<div class="treegrid">
    <section class="card treecard" aria-label="Árvore de habilidades">
     <div class="tbar"><span class="tag">${total} pontos da build</span><span class="mut" style="font-size:12px">${CLS_NOME[CLS_KEY(b.cls)]||esc(b.cls)} · dados do jogo ${esc(ARV().jogo||"")}</span><div style="flex:1"></div>${treeTools(key)}</div>
-    ${treeSvgHtml(T,pts,null,key,sel&&sel.i,id=>{TREE_SEL[key]=id;render()})}
+    ${treeAviso(T,pts,b)}${treeSvgHtml(T,pts,null,key,sel&&sel.i,id=>{TREE_SEL[key]=id;render()})}
     <p class="mut" style="font-size:12px;margin:0">Passe o mouse num ponto para ver o que ele faz · arraste para mover · roda do mouse para zoom · clique para escolher</p>
    </section>
    <aside class="card" style="gap:10px">${side}<div class="sec" style="margin-top:6px">Habilidades da build</div><ul class="list">${lst}</ul></aside></div>`;
@@ -602,7 +608,7 @@ function levTree(b,lev,cur,st){
   return `<div class="levtree">
    <aside class="card" style="gap:6px"><b>${esc(p.name.trim())} · pontos por nível</b><ol class="tl">${list}</ol><div style="flex:1"></div>${nextBtn}</aside>
    <section class="card treecard"><div class="tbar"><span class="lg add">● colocar agora</span><span class="lg on">● já tinha</span>${rem.length?'<span class="lg rem">◌ tirar (respec)</span>':""}<div style="flex:1"></div>${treeTools(tkey,true)}</div>
-    ${treeSvgHtml(T,curPts,prevPts,tkey,null,null)}</section>
+    ${treeAviso(T,curPts,b)}${treeSvgHtml(T,curPts,prevPts,tkey,null,null)}</section>
    <aside class="card" style="gap:8px"><div class="sec">${esc(L.t)}${L.s?" · "+esc(L.s):""}</div><b>O que fazer agora</b>
     ${add.length||rem.length?`<ul class="list">${add.map(([n,v])=>item(n,v,"add")).join("")}${rem.map(([n,v])=>item(n,v,"rem")).join("")}</ul>`:'<p class="msg">Nada muda na árvore neste nível.</p>'}
     ${rem.length?'<p class="mut" style="font-size:12px;margin:0">Respec: tire os pontos marcados em vermelho e coloque nos novos.</p>':""}

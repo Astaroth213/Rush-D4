@@ -1,13 +1,14 @@
 {
-  "version": "0.7.0",
+  "version": "0.7.1",
   "data": "2026-11-30",
   "dados": "2026-12-01-3.3.0.74415",
   "notas": [
+    "Temporada 16: textos das habilidades e modificadores atualizados para o patch 3.3.0",
+    "Aviso na árvore quando os dados da classe ainda são da versão anterior (ex.: Druida, refeito nesta temporada)",
     "Temporada 16 (Tyrael's Gambit): tabela de chefes atualizada com o patch 3.3.0",
     "Baal, Mefisto e Diablo agora são Chefes de Covil (entrada em Uber Tristram)",
     "Atalhos dos Planos de Guerra que garantem os únicos de cada chefe (ex.: Grigoire's Gambit) aparecem na rota e em cada chefe",
-    "Itens Horádricos reconhecidos, com a receita do Cubo",
-    "Sinete de Pelghain agora só para Necromante, Feiticeira e Renegada"
+    "Itens Horádricos reconhecidos, com a receita do Cubo"
   ],
   "exe_minimo": "0.3.0"
 }
