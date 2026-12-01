@@ -1,6 +1,6 @@
 name: Atualizar dados do jogo
 
-# Toda terça (dia de patch) confere a versão do Diablo IV na rede da Blizzard.
+# Toda terça às 16h41 (Brasília), depois do horário dos patches, confere a versão do Diablo IV na rede da Blizzard.
 # Se mudou (ou se você clicar em "Run workflow"), baixa os arquivos do jogo e refaz:
 #   - data/arvores.json (árvores de habilidades das classes)
 #   - textos das habilidades e modificadores, nomes de únicos e talismãs e conjuntos (14 idiomas)
@@ -9,7 +9,7 @@ name: Atualizar dados do jogo
 # e abre um aviso (issue) para conferir a tabela de drops dos chefes, que vem dos guias da temporada.
 on:
   schedule:
-    - cron: "41 14 * * 2"
+    - cron: "41 19 * * 2"
   workflow_dispatch:
 
 permissions:
