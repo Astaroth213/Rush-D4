@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="rush-d4-version" content="0.4.0">
+<meta name="rush-d4-version" content="0.4.1">
 <title>Rush D4</title>
 <style>
 :root{--bg:#110d0d;--side:#170f0f;--card:#181111;--card2:#221818;--line:#2c1d1d;--txt:#ede4da;--mut:#b9ada1;--acc:#e8735f;--acc2:#f39a88;--sel:#2a1515;--on:#3a1a16}
@@ -62,6 +62,7 @@ td{padding:9px 8px;border-top:1px solid var(--line);vertical-align:top}
 nav button.updb{margin:0 0 6px;border:1px solid #5a3030;text-align:center;font-size:14px}
 #banner:empty{display:none}
 .btn.sm{padding:6px 10px;font-size:13px}
+@media (max-width:1500px){.langt{display:none}}
 .follow{display:flex;align-items:center;gap:8px;padding:5px 6px 5px 12px;border-radius:12px;background:#2a1515;border:1px solid #6b3a30;font-size:13px}
 .follow b{color:#f39a88}
 .follow select{font-weight:600;border-color:#6b3a30;color:#f4d9c9;max-width:230px}
@@ -224,7 +225,7 @@ function normaliseMaxroll(raw,url){
   }));
   return{pv:6,pact:Number.isInteger(d.activeProfile)?d.activeProfile:null,id:String(raw.id||""),src:"maxroll",url:url||("https://maxroll.gg/d4/planner/"+raw.id),name:String(raw.name||"Build"),cls:String(raw.class||""),season:raw.season||null,date:raw.date||"",profiles,imported:new Date().toISOString()};
 }
-const isLev=p=>/level|lvl|leveling|campaign|campanha|starter|inicial|1-\d|\b[1-5]?\d\s*-\s*[1-6]0\b/i.test(p.name)||(p.level>0&&p.level<60);
+const isLev=p=>/level|lvl|leveling|campaign|campanha|1-\d|\b[1-5]?\d\s*-\s*[1-6]0\b/i.test(p.name)||(p.level>0&&p.level<60);
 
 /* ================= Nomes ================= */
 function itemName(it,l){
@@ -283,7 +284,7 @@ function toggleDone(k,v){S.done[S.active]=S.done[S.active]||{};if(v)S.done[S.act
 /* ================= Telas ================= */
 function header(extra){
   const b=B();
-  const langSel=`<label class="mut" style="display:flex;align-items:center;gap:8px">Idioma do jogo <select id="langSel">${LANGS.map(([k,n])=>`<option value="${k}"${k===S.lang?" selected":""}>${esc(n)}</option>`).join("")}</select></label>`;
+  const langSel=`<label class="mut langl" style="display:flex;align-items:center;gap:8px" title="Idioma do jogo"><span class="langt">Idioma do jogo</span> <select id="langSel" aria-label="Idioma do jogo">${LANGS.map(([k,n])=>`<option value="${k}"${k===S.lang?" selected":""}>${esc(n)}</option>`).join("")}</select></label>`;
   return `<header class="top"><h1>${b?esc(b.name):"Rush D4"}</h1>${b&&b.cls?`<span class="chip">${esc(b.cls)}</span>`:""}${b&&b.season?`<span class="chip">Temporada ${esc(b.season)}</span>`:""}${extra||""}${b?followSel(b):""}<div style="flex:1"></div>${langSel}</header>`;
 }
 function followIdx(b){let f=S.follow[b.id];if(f==null||!b.profiles[f])f=(b.pact!=null&&b.profiles[b.pact])?b.pact:(profilesSplit(b).end[0]||{i:0}).i;return f}
@@ -699,7 +700,7 @@ document.addEventListener("click",async ev=>{
   if(t.id==="chefCls"){S.chefAll=false;render();return}
   if(t.id==="chefTodas"){S.chefAll=true;render();return}
   if(t.dataset.stage!=null){const b=B();const {lev}=profilesSplit(b);if(lev[+t.dataset.stage])setFollow(b,lev[+t.dataset.stage].i);render();return}
-  if(t.dataset.follow!=null){const b=B();setFollow(b,+t.dataset.follow);S.view=isLev(b.profiles[+t.dataset.follow])?"lev":S.view;save();render();return}
+  if(t.dataset.follow!=null){const b=B();setFollow(b,+t.dataset.follow);S.view=isLev(b.profiles[+t.dataset.follow])?"lev":"hab";save();render();return}
   if(t.dataset.tofollowEnd){const b=B();const e=profilesSplit(b).end[0];if(e)setFollow(b,e.i);S.view="hab";save();render();return}
   if(t.dataset.lstep!=null){const b=B();const {lev}=profilesSplit(b);const fi=lev.findIndex(o=>o.i===followIdx(b));const st=lev[fi>=0?fi:(S.stage[b.id]||0)];S.lstep[b.id+"|L"+st.i]=+t.dataset.lstep;save();render();return}
   if(t.dataset.tfit||t.dataset.tall||t.dataset.tin||t.dataset.tout){const k=t.dataset.tfit||t.dataset.tall||t.dataset.tin||t.dataset.tout;const w=wrapOf(k);if(w&&w._tree){if(t.dataset.tfit)w._tree.fit(true);else if(t.dataset.tall)w._tree.fit(false);else w._tree.zoom(t.dataset.tin?1.3:1/1.3)}return}

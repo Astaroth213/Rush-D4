@@ -43,7 +43,7 @@ async def main():
     # botão próximo nível e fim do leveling
     await pg.click('button.lvb[data-lstep="8"]');await pg.wait_for_timeout(300)
     nxt=await pg.inner_text(".levtree aside:first-child .btn");print("último nível, botão:",nxt)
-    await pg.click(".levtree aside:first-child .btn");await pg.wait_for_timeout(400);print("depois:",await sel())
+    await pg.click(".levtree aside:first-child .btn");await pg.wait_for_timeout(400);print("depois:",await sel(),"| tela:",await pg.evaluate("S.view"))
     # trocar no seletor para Midgame: vai para endgame
     await pg.select_option("#followSel",label="Midgame");await pg.wait_for_timeout(400);print("Midgame -> tela:",await pg.evaluate("S.view"),"| itens:",(await pg.evaluate("endSel(B()).p.name")))
     await pg.click("nav [data-v=chefes]");await pg.wait_for_timeout(300);t=await pg.inner_text("#main");print("chefes rota tem Fornalha:","Fornalha" in t)
