@@ -117,10 +117,14 @@ jobs:
       - name: Refazer os dados do programa
         if: steps.ver.outputs.mudou == 'sim'
         run: |
-          python3 tools/gerar_arvores.py d4data
-          python3 tools/gerar_textos.py d4data/json
-          python3 tools/gerar_itens.py d4data/json
+          cp data/arvores.json /tmp/arvores_antigo.json
+          # cada parte roda separada: se uma falhar (formato novo do jogo), as outras seguem
+          python3 tools/gerar_arvores.py d4data || { echo "::warning::árvores não atualizadas (formato novo do jogo); mantendo as anteriores"; cp /tmp/arvores_antigo.json data/arvores.json; }
+          python3 tools/gerar_textos.py d4data/json || echo "::warning::textos não atualizados"
+          python3 tools/gerar_itens.py d4data/json || echo "::warning::itens não atualizados"
           python3 tools/gerar_chefes.py
+          grep -c '"err"' d4data/json/base/meta/SkillKit/*.json 2>/dev/null | head -3 || true
+          grep -m3 -i "error\|err:" d4data/parse.log || true
 
       - name: Conferir antes de publicar
         if: steps.ver.outputs.mudou == 'sim'

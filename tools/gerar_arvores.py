@@ -31,6 +31,7 @@ def _entradas(o):
         for v in o: yield from _entradas(v)
 REW = {e['tHeader']['szName']: e for e in _entradas(R)}
 print('recompensas da árvore:', len(REW), '· chaves do arquivo:', list(R.keys())[:8])
+if 'err' in R: print('erro do conversor:', str(R['err'])[:600])
 if len(REW) < 500: raise SystemExit('poucas recompensas: o formato do arquivo mudou')
 
 def strings(power):
