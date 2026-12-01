@@ -130,7 +130,14 @@ jobs:
           # cada parte roda separada: se uma falhar (formato novo do jogo), as outras seguem
           python3 tools/gerar_arvores.py d4data || { echo "::warning::árvores não atualizadas (formato novo do jogo); mantendo as anteriores"; cp /tmp/arvores_antigo.json data/arvores.json; }
           cp data/arvores.json /tmp/arvores_com_paragon.json
-          python3 tools/gerar_paragon.py d4data/json || { echo "::warning::Paragon não atualizado (formato novo do jogo); mantendo o anterior"; cp /tmp/arvores_com_paragon.json data/arvores.json; }
+          mkdir -p data/diag
+          { echo "== arquivos"; for X in ParagonBoard ParagonNode ParagonThreshold Global Power GameBalance; do echo "$X: $(ls d4data/json/base/meta/$X 2>/dev/null | wc -l)"; done
+            ls d4data/json/base/meta/Global 2>/dev/null | head; ls d4data/json/base/meta/GameBalance 2>/dev/null | head
+            echo "textos: $(ls -d d4data/json/*_Text 2>/dev/null | tr '\n' ' ')"; ls d4data/json/ptBR_Text/meta/StringList/ 2>/dev/null | grep -c "^ParagonNode_" ; ls d4data/json/ptBR_Text/meta/StringList/AttributeDescriptions* 2>/dev/null
+            ls d4data/data/base/meta/ParagonNode 2>/dev/null | head -3; grep -i "paragon" d4data/parse.log | head -20
+            echo "== gerador"; } > data/diag/paragon.txt 2>&1
+          python3 tools/gerar_paragon.py d4data/json >> data/diag/paragon.txt 2>&1 || { echo "::warning::Paragon não atualizado (formato novo do jogo); mantendo o anterior"; cp /tmp/arvores_com_paragon.json data/arvores.json; }
+          tail -30 data/diag/paragon.txt
           python3 - <<'PY'
           # se o gerador das árvores refez o arquivo sem o Paragon, devolve o Paragon anterior
           import json

@@ -217,3 +217,4 @@ for L, pg in saida.items():
     with open(p, 'w', encoding='utf-8') as f:
         json.dump(d, f, ensure_ascii=False, separators=(',', ':'))
 print('paragon:', len(boards), 'tabuleiros,', len(nodes), 'nós; idiomas:', ', '.join(saida))
+# diagnóstico
