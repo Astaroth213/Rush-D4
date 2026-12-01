@@ -87,6 +87,12 @@ jobs:
                       os.makedirs(os.path.dirname(dest), exist_ok=True)
                       shutil.move(os.path.join(raiz, a), dest); n += 1
           print('arquivos movidos para pastas:', n)
+          import collections
+          c = collections.Counter()
+          for raiz, ds, arqs in os.walk('data'):
+              for a in arqs: c[raiz] += 1
+          for k, v in sorted(c.items()): print('pasta', k, v)
+          print('pacotes em base:', sorted(os.listdir('data/base'))[:400] if os.path.isdir('data/base') else '-')
           PY
           if [ -d data/Base ]; then mkdir -p data/base; cp -r data/Base/. data/base/; rm -rf data/Base; fi
           ls data/base/meta 2>/dev/null | head -80 || true
