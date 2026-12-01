@@ -75,6 +75,7 @@ for kit, cls in KITS.items():
             else:
                 mid = M.get(r.get('szPowerMod'))
                 e['t'] = 'm'
+                if mid is not None: e['mi'] = mid
                 e['n'] = (S.get(f'Mod{mid}_Name') if mid is not None else '') or g
                 e['d'] = limpar(S.get(f'Mod{mid}_Description', '')) if mid is not None else ''
         else:
