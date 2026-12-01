@@ -34,8 +34,8 @@ jobs:
           git sparse-checkout set --no-cone /parse.js /definitions.json /attributeList.json /TactKey.js /json/snoGroups.json /json/snoFileInfo.json
           git clone https://github.com/WoW-Tools/CASCExplorer CASCExplorer
           cd CASCExplorer && git checkout cf4e02a60c8f36c6a73ae73c68acb4c4355efbc2 && git submodule update --init --recursive
-          dotnet build CASCConsole/CASCConsole.csproj -c Release
-          find . -name "CASCConsole*" -path "*Release*" | head
+          dotnet build CASCConsole/CASCConsole.csproj -c Release -f net6.0 -o ../../cascbin
+          ls ../../cascbin | head
 
       - name: Chaves públicas do jogo
         working-directory: d4data
@@ -45,7 +45,7 @@ jobs:
       - name: Baixar os textos de cada idioma
         working-directory: d4data
         run: |
-          EXE=$(find CASCExplorer -name CASCConsole.dll -path "*Release*" | head -1)
+          EXE=$GITHUB_WORKSPACE/cascbin/CASCConsole.dll
           echo "usando $EXE"
           dotnet "$EXE" -o -m Pattern -e "base/CoreTOC.dat" -d data/ -l enUS -p fenris || dotnet "$EXE" -o -m Pattern -e "base/*.dat" -d data/ -l enUS -p fenris
           for L in deDE enUS esES esMX frFR itIT jaJP koKR plPL ptBR ruRU trTR zhCN zhTW; do
