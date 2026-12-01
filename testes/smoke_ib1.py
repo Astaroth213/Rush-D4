@@ -12,7 +12,7 @@ async def main():
     b=await p.chromium.launch(executable_path="/usr/bin/google-chrome",args=["--no-sandbox"])
     pg=await (await b.new_context(viewport={"width":1440,"height":900})).new_page();err=[];pg.on("pageerror",lambda e:err.append(str(e)))
     await pg.goto("http://127.0.0.1:8782/index.html");await pg.wait_for_timeout(400)
-    for k in ["gear","v1","v1n"]:
+    for k in ["gear","v1","v1n","pStr","pObj","pCode","pNum","pArr","pB64"]:
       await pg.click("nav [data-v=builds]");await pg.click("[data-imptab=ib]");await pg.fill("#ibSk",C[k]);await pg.click("#ibGo");await pg.wait_for_timeout(800)
       if k=="gear":print(k,"->",await pg.inner_text("#impMsg"));continue
       print(k,"-> tela",await pg.evaluate("S.view"),"| classe",await pg.evaluate("B().cls"),"| etapas",await pg.eval_on_selector_all("button.lvb","e=>e.length"),"| pontos finais",await pg.evaluate("Object.values(B().profiles.at(-1).trees[0].d).reduce((a,b)=>a+b,0)"))

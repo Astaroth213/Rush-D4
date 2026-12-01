@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="rush-d4-version" content="0.8.1">
+<meta name="rush-d4-version" content="0.8.2">
 <title>Rush D4</title>
 <style>
 :root{--bg:#110d0d;--side:#170f0f;--card:#181111;--card2:#221818;--line:#2c1d1d;--txt:#ede4da;--mut:#b9ada1;--acc:#e8735f;--acc2:#f39a88;--sel:#2a1515;--on:#3a1a16}
@@ -248,16 +248,38 @@ async function ibDecode(code){
   const txt=await new Response(new Blob([bin.slice(off)]).stream().pipeThrough(ds)).text().catch(()=>{throw new Error("o código está incompleto ou foi cortado")});
   return JSON.parse(txt);
 }
+async function ibAbre(o,prof){
+  prof=prof||0;if(prof>4)return o;
+  if(typeof o==="string"){const t=o.trim();
+    if(/^[\[{]/.test(t)){try{return ibAbre(JSON.parse(t),prof+1)}catch(e){}}
+    const c=ibCodeOf(t);if(c&&c.code.length>=16){try{return ibAbre(await ibDecode(c.code),prof+1)}catch(e){}}
+    try{const b=atob(t.replace(/-/g,"+").replace(/_/g,"/")+"===".slice((t.length+3)%4));if(/^[\[{]/.test(b))return ibAbre(JSON.parse(b),prof+1)}catch(e){}
+    return o}
+  if(Array.isArray(o)){const r=[];for(const x of o)r.push(await ibAbre(x,prof+1));return r}
+  if(o&&typeof o==="object"){const r={};for(const k in o)r[k]=(typeof o[k]==="string"&&o[k].length>=16)||(o[k]&&typeof o[k]==="object")?await ibAbre(o[k],prof+1):o[k];return r}
+  return o;
+}
 const IB_RX=/(?:^|[:_-])skill-(\d+)$/;
 function ibAcha(o,teste,prof){if(prof>6||!o||typeof o!=="object")return null;if(teste(o))return o;for(const k in o){const r=ibAcha(o[k],teste,(prof||0)+1);if(r)return r}return null}
 const IB_ID=k=>{const m=IB_RX.exec(String(k));return m?+m[1]:null};
 function ibHash(s){let h=5381;for(let i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))>>>0;return h.toString(36)}
 function normaliseIbSkills(o,code){
-  const pts=ibAcha(o,x=>!Array.isArray(x)&&Object.keys(x).some(k=>IB_RX.test(k)));
-  if(!pts)throw new Error("não achei os pontos da árvore neste código (chaves: "+Object.keys(o||{}).join(", ")+")");
-  const lpA=ibAcha(o,x=>Array.isArray(x)&&x.length&&x.every(e=>typeof e==="string"&&IB_RX.test(e.replace(/^-/,""))));
-  const ck=o.c||o.class||o.cls||o.classId||(Object.keys(pts).find(k=>/::/.test(k))||"").split("::")[0];
-  o={c:ck,s:pts,lp:lpA||[]};
+  const ck0=ibAcha(o,x=>x.c||x.class||x.cls||x.classId||x.className);
+  const ck=ck0&&(ck0.c||ck0.class||ck0.cls||ck0.classId||ck0.className);
+  const clsA=CLS_KEY(typeof ck==="string"?ck:"")||CLS_KEY(Object.keys(o).join(""));
+  const T=clsA?(ARV()&&ARV().classes[clsA]):null;const ids=T?new Set(T.nodes.map(n=>n.i)):null;
+  const numOk=k=>/^\d+$/.test(k)&&(!ids||ids.has(+k));
+  let pts=ibAcha(o,x=>!Array.isArray(x)&&Object.keys(x).some(k=>IB_RX.test(k)));
+  if(!pts)pts=ibAcha(o,x=>{if(Array.isArray(x))return false;const ks=Object.keys(x);return ks.length>=3&&ks.every(k=>numOk(k)&&Number.isFinite(+x[k])&&+x[k]>=0&&+x[k]<=30)});
+  if(!pts){const arr=ibAcha(o,x=>Array.isArray(x)&&x.length>=3&&x.every(e=>Array.isArray(e)&&e.length===2&&numOk(String(e[0]))));if(arr){pts={};arr.forEach(([k,v])=>pts[k]=+v)}}
+  if(!pts){const arr=ibAcha(o,x=>Array.isArray(x)&&x.length>=3&&x.every(e=>e&&typeof e==="object"&&!Array.isArray(e)&&(e.id!=null||e.nodeId!=null)&&(e.rank!=null||e.points!=null||e.r!=null||e.p!=null)));if(arr){pts={};arr.forEach(e=>{const k=String(e.id??e.nodeId).replace(/^.*skill-/,"");pts[k]=+(e.rank??e.points??e.r??e.p)})}}
+  if(!pts)throw new Error("não achei os pontos da árvore neste código. Cole o código inteiro na conversa com o Claude ("+JSON.stringify(o).slice(0,160)+")");
+  const isPt=e=>(typeof e==="string"&&IB_RX.test(e.replace(/^-/,"")))||(typeof e==="string"&&/^-?\d+$/.test(e)&&numOk(e.replace(/^-/,"")))||(typeof e==="number"&&numOk(String(Math.abs(e))));
+  const lpA=ibAcha(o,x=>Array.isArray(x)&&x.length>=5&&x!==pts&&x.every(isPt));
+  const fix=k=>IB_RX.test(k)?k:"skill-"+k;
+  const pts2={};for(const k in pts)pts2[fix(String(k))]=pts[k];
+  const lp2=(lpA||[]).map(e=>{const t=String(e);return t.startsWith("-")?"-"+fix(t.slice(1)):fix(t)});
+  o={c:clsA||ck,s:pts2,lp:lp2};
   const cls=CLS_KEY(o.c);if(!cls)throw new Error("classe desconhecida ("+(o.c||"?")+")");
   const fin={};for(const k in o.s){const i=IB_ID(k);if(i!=null&&+o.s[k]>0)fin[i]=+o.s[k]}
   const prof=(name,trees)=>({name,level:0,items:[],bar:[],trees,shard:"",paragon:{steps:[],position:0}});
@@ -790,7 +812,7 @@ document.addEventListener("click",async ev=>{
   if(t.dataset.pstep!=null){const b=B();const e=endSel(b);S.pstep[b.id+"|"+e.i]=+t.dataset.pstep;save();render();return}
   if(t.dataset.use){S.active=t.dataset.use;save();render();return}
   if(t.dataset.del){if(!confirm("Apagar esta build do programa?"))return;S.builds=S.builds.filter(b=>b.id!==t.dataset.del);if(S.active===t.dataset.del)S.active=S.builds[0]?S.builds[0].id:null;save();render();return}
-  if(t.dataset.raw){const old=t.textContent;t.disabled=true;t.textContent="Salvando...";try{const bb=S.builds.find(x=>x.id===t.dataset.raw);const raw=bb&&bb.src==="ib"?{ib:bb.ib,skills:await ibDecode(ibCodeOf(bb.ib.s).code)}:await fetchMaxroll(t.dataset.raw);const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(raw)],{type:"application/json"}));a.download="rush-d4-build-"+t.dataset.raw+".json";document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000)}catch(e){alert("Não consegui salvar: "+e.message)}finally{t.disabled=false;t.textContent=old}return}
+  if(t.dataset.raw){const old=t.textContent;t.disabled=true;t.textContent="Salvando...";try{const bb=S.builds.find(x=>x.id===t.dataset.raw);const raw=bb&&bb.src==="ib"?{ib:bb.ib,skills:await ibAbre(await ibDecode(ibCodeOf(bb.ib.s).code))}:await fetchMaxroll(t.dataset.raw);const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(raw)],{type:"application/json"}));a.download="rush-d4-build-"+t.dataset.raw+".json";document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000)}catch(e){alert("Não consegui salvar: "+e.message)}finally{t.disabled=false;t.textContent=old}return}
   if(t.dataset.upd){const b=S.builds.find(x=>x.id===t.dataset.upd);try{const raw=await fetchMaxroll(b.id);const nb=normaliseMaxroll(raw,b.url);S.builds=S.builds.map(x=>x.id===b.id?nb:x);save();render()}catch(e){alert("Não consegui atualizar: "+e.message)}return}
   if(t.dataset.imptab){S.impTab=t.dataset.imptab;render();const f=$(S.impTab==="ib"?"#ibSk":"#impUrl");if(f)f.focus();return}
   if(t.id==="ibGo"){
@@ -799,7 +821,7 @@ document.addEventListener("click",async ev=>{
     if(!c){msg.textContent="Isso não parece um código do Infinity Builds. Use o botão \"Copiar código de Habilidades\" da build.";msg.className="msg err";return}
     if(c.kind!=="skills"){msg.textContent="Esse é o código de "+c.kind+". No campo Habilidades vai o código da aba Habilidades.";msg.className="msg err";return}
     t.disabled=true;msg.textContent="Lendo o código...";msg.className="msg";
-    try{const b=normaliseIbSkills(await ibDecode(c.code),c.full);
+    try{const b=normaliseIbSkills(await ibAbre(await ibDecode(c.code)),c.full);
       S.builds=S.builds.filter(x=>x.id!==b.id).concat([b]);S.active=b.id;delete S.follow[b.id];setFollow(b,0);
       S.view=isLev(b.profiles[0])?"lev":"hab";save();render();
     }catch(e){msg.textContent="Não consegui ler o código: "+e.message+".";msg.className="msg err";t.disabled=false}

@@ -1,9 +1,9 @@
 {
-  "version": "0.8.1",
+  "version": "0.8.2",
   "data": "2026-11-30",
   "dados": "2026-12-01-3.3.0.74415",
   "notas": [
-    "Aceita o código IB1.skills. do botão Copiar código do Infinity Builds"
+    "Lê o payload do código IB1 do Infinity Builds"
   ],
   "exe_minimo": "0.3.0"
 }
