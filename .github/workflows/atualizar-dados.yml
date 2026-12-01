@@ -70,13 +70,13 @@ jobs:
         run: |
           EXE=$GITHUB_WORKSPACE/cascbin/CASCConsole.dll
           for L in deDE esES esMX frFR itIT jaJP koKR plPL ptBR ruRU trTR zhCN zhTW; do
-            dotnet "$EXE" -o -m Pattern -e "base/StringList-*" -d data/ -l $L -p fenris > /dev/null
+            dotnet "$EXE" -o -m Pattern -e "base/StringList-Text-$L*" -d data/ -l $L -p fenris > /dev/null || dotnet "$EXE" -o -m Pattern -e "base/StringList-*" -d data/ -l $L -p fenris > /dev/null
           done
-          for P in "base\\meta\\SkillKit\\*" "base\\meta\\Power\\*" "base\\meta\\GameBalance\\SkillTreeRewards.gam" "base\\meta\\Item\\*" "base\\meta\\SetItemBonus\\*" "base\\meta\\Affix\\Talisman_*"; do
+          for P in "Base\\meta\\SkillKit\\*" "Base\\meta\\Power\\*" "Base\\meta\\GameBalance\\SkillTreeRewards.gam" "Base\\meta\\Item\\*" "Base\\meta\\SetItemBonus\\*" "Base\\meta\\Affix\\Talisman_*"; do
             echo "== $P"; dotnet "$EXE" -o -m Pattern -e "$P" -d data/ -l enUS -p fenris | tail -2
           done
-          if [ -d data/Base ] && [ ! -d data/base ]; then mv data/Base data/base; fi
-          du -sh data/base/meta/* 2>/dev/null | head
+          if [ -d data/Base ]; then mkdir -p data/base; cp -r data/Base/. data/base/; rm -rf data/Base; fi
+          ls data/base/meta 2>/dev/null; du -sh data/base/meta/* 2>/dev/null | head
 
       - name: Converter para JSON
         if: steps.ver.outputs.mudou == 'sim'
