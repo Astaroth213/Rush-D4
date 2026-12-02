@@ -49,7 +49,15 @@ for f in glob.glob(J + 'base/meta/Global/globals.glo.json'):
     m = re.search(r'"arParagonPowerBudgetMultiplier": \[([^\]]*)\]', open(f, encoding='utf-8').read())
     if m: MULT = [float(x) for x in m.group(1).split(',')]
 ANT = os.path.join(DATA, 'arvores.json')
-if MULT is None and os.path.exists(ANT): MULT = (ler(ANT).get('paragon') or {}).get('mult')
+# versão anterior do Paragon: a do arquivo atual ou, se o gerador das árvores refez o arquivo sem ele, a cópia guardada antes
+def _anterior():
+    for c in (ANT, os.environ.get('ARVORES_ANTIGO', '/tmp/arvores_antigo.json')):
+        if c and os.path.exists(c):
+            p = ler(c).get('paragon')
+            if p: return p
+    return {}
+PANT = _anterior()
+if MULT is None: MULT = PANT.get('mult')
 FUNC = {}
 for f in glob.glob(J + 'base/meta/GameBalance/AttributeFormulas.gam.json'):
     for m in re.finditer(r'"value": "([^"]*?ParagonPowerBudgetMultiplier(\w+)\(\)[^"]*)", "compiled": "([^"]+)"', json.dumps(ler(f))):
@@ -82,7 +90,7 @@ if os.path.exists(J + 'GBID.json'):
             if ns and int(h) >= 2**31: GBID[int(h) - 2**32] = ns[0]
 
 # ---------- nós (os que o jogo novo não deixou ler voltam da versão anterior)
-ANTES = ((ler(ANT).get('paragon') or {}).get('nodes') or {}) if os.path.exists(ANT) else {}
+ANTES = PANT.get('nodes') or {}
 nodes = {}
 reaproveitados = []
 for f in glob.glob(J + 'base/meta/ParagonNode/*.pgn.json'):
@@ -122,7 +130,7 @@ for n, o in ANTES.items():
         reaproveitados.append(n)
 
 # ---------- tabuleiros
-BANTES = ((ler(ANT).get('paragon') or {}).get('boards') or {}) if os.path.exists(ANT) else {}
+BANTES = PANT.get('boards') or {}
 boards = {}
 for f in glob.glob(J + 'base/meta/ParagonBoard/*.pbd.json'):
     b = nome(f)
