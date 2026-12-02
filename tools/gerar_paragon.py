@@ -115,7 +115,14 @@ for f in glob.glob(J + 'base/meta/ParagonNode/*.pgn.json'):
     pw = (d.get('snoPassivePower') or {}).get('name')
     nodes[n] = {'r': r, 'a': at, 'b': d.get('ptBonusAttributeIndices') or [], 'th': th, 'pw': pw}
 
+# nós que nem viraram arquivo no jogo novo (erro na conversão): também voltam da versão anterior
+for n, o in ANTES.items():
+    if n not in nodes and 'a' in o:
+        nodes[n] = {'r': o['r'], 'a': o['a'], 'b': o.get('b', []), 'th': [o.get('ta', '')] + (o.get('th') or [None, None]), 'pw': o.get('pw')}
+        reaproveitados.append(n)
+
 # ---------- tabuleiros
+BANTES = ((ler(ANT).get('paragon') or {}).get('boards') or {}) if os.path.exists(ANT) else {}
 boards = {}
 for f in glob.glob(J + 'base/meta/ParagonBoard/*.pbd.json'):
     b = nome(f)
@@ -126,6 +133,11 @@ for f in glob.glob(J + 'base/meta/ParagonBoard/*.pbd.json'):
     for i, e in enumerate(d.get('arEntries') or []):
         if e and e.get('name') in nodes: c[str(i)] = e['name']
     if c: boards[b] = {'w': w, 'c': c}
+for b, o in BANTES.items():
+    if b not in boards: boards[b] = o; print('tabuleiro da versão anterior:', b)
+    else:
+        for k, n in o['c'].items():
+            if k not in boards[b]['c'] and n in nodes: boards[b]['c'][k] = n
 
 if reaproveitados: print('nós da versão anterior (formato novo ainda não lido):', len(reaproveitados), ', '.join(sorted(reaproveitados)[:20]))
 usados = {n for b in boards.values() for n in b['c'].values()}
