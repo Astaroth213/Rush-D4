@@ -1,0 +1,31 @@
+== arquivos
+ParagonBoard: 81
+ParagonNode: 567
+ParagonThreshold: 53
+Global: 1
+Power: 10308
+GameBalance: 2
+globals.glo.json
+AttributeFormulas.gam.json
+SkillTreeRewards.gam.json
+textos: d4data/json/deDE_Text d4data/json/enUS_Text d4data/json/esES_Text d4data/json/esMX_Text d4data/json/frFR_Text d4data/json/itIT_Text d4data/json/jaJP_Text d4data/json/koKR_Text d4data/json/plPL_Text d4data/json/ptBR_Text d4data/json/ruRU_Text d4data/json/trTR_Text d4data/json/zhCN_Text d4data/json/zhHM_Text d4data/json/zhTW_Text 
+427
+d4data/json/ptBR_Text/meta/StringList/AttributeDescriptions.stl.json
+Axe Bad Data.pgn
+Barbarian_Legendary_001.pgn
+Barbarian_Legendary_002.pgn
+Error parsing #13757 data/base/meta/ParagonNode/Barbarian_Rare_030.pgn
+Error parsing #13836 data/base/meta/ParagonNode/Generic_Magic_DamageInDemonform.pgn
+Error parsing #13837 data/base/meta/ParagonNode/Generic_Magic_DamageInShadowform.pgn
+Error parsing #13890 data/base/meta/ParagonNode/Generic_Magic_OverpowerDamage.pgn
+Error parsing #13906 data/base/meta/ParagonNode/Generic_Magic_VolatileDamage.pgn
+Error parsing #13954 data/base/meta/ParagonNode/Generic_Rare_071.pgn
+Error parsing #13955 data/base/meta/ParagonNode/Generic_Rare_072.pgn
+Error parsing #13967 data/base/meta/ParagonNode/Generic_Rare_089.pgn
+Error parsing #14246 data/base/meta/ParagonNode/Warlock_Rare_019.pgn
+Error parsing #14261 data/base/meta/ParagonNode/Warlock_Rare_034.pgn
+Error parsing #14268 data/base/meta/ParagonNode/Warlock_Rare_041.pgn
+Error parsing #14269 data/base/meta/ParagonNode/Warlock_Rare_042.pgn
+Error parsing #14275 data/base/meta/ParagonNode/Warlock_Rare_048.pgn
+== gerador
+paragon: 80 tabuleiros, 565 nós; idiomas: deDE, enUS, esES, esMX, frFR, itIT, jaJP, koKR, plPL, ptBR, ruRU, trTR, zhCN, zhTW
