@@ -164,6 +164,7 @@ def fmt_br(t, vals):
         parts = m.group(1).split('|')
         ex = parts[0]
         for k, v in vals.items(): ex = ex.replace('{' + k + '}', repr(v) if v is not None else 'None')
+        ex = re.sub(r'[{}]', '', ex)  # o jogo às vezes deixa uma chave sobrando, ex.: {VALUE}*100}
         f = parts[1] if len(parts) > 1 else ''
         try:
             v = None if 'None' in ex or not re.fullmatch(r'[0-9.+\-*/() eE]+', ex) else float(eval(ex, {'__builtins__': {}}, {}))
