@@ -81,12 +81,20 @@ if os.path.exists(J + 'GBID.json'):
             if ns: GBID[int(h)] = ns[0]
             if ns and int(h) >= 2**31: GBID[int(h) - 2**32] = ns[0]
 
-# ---------- nós
+# ---------- nós (os que o jogo novo não deixou ler voltam da versão anterior)
+ANTES = ((ler(ANT).get('paragon') or {}).get('nodes') or {}) if os.path.exists(ANT) else {}
 nodes = {}
+reaproveitados = []
 for f in glob.glob(J + 'base/meta/ParagonNode/*.pgn.json'):
     n = nome(f)
     if 'Bad Data' in n: continue
     d = ler(f)
+    if 'ptAttributes' not in d and 'bIsGate' not in d:
+        o = ANTES.get(n)
+        if o and 'a' in o:
+            nodes[n] = {'r': o['r'], 'a': o['a'], 'b': o.get('b', []), 'th': [o.get('ta', '')] + (o.get('th') or [None, None]), 'pw': o.get('pw')}
+            reaproveitados.append(n)
+        continue
     r = RAR.get(d.get('eRarityOverride', 0), 'n')
     if d.get('bIsGate'): r = 'g'
     elif d.get('bHasSocket'): r = 's'
@@ -119,6 +127,7 @@ for f in glob.glob(J + 'base/meta/ParagonBoard/*.pbd.json'):
         if e and e.get('name') in nodes: c[str(i)] = e['name']
     if c: boards[b] = {'w': w, 'c': c}
 
+if reaproveitados: print('nós da versão anterior (formato novo ainda não lido):', len(reaproveitados), ', '.join(sorted(reaproveitados)[:20]))
 usados = {n for b in boards.values() for n in b['c'].values()}
 nodes = {k: v for k, v in nodes.items() if k in usados}
 assert len(boards) > 50 and len(nodes) > 300, (len(boards), len(nodes))
@@ -206,7 +215,14 @@ for L in LANGS:
 assert 'enUS' in saida and len(saida['enUS']) > 300
 
 arv = ler(ANT)
-arv['paragon'] = {'mult': MULT, 'boards': boards, 'nodes': {k: {'r': v['r'], **({'th': v['th'][1:]} if v['th'] and v['th'][1] is not None else {})} for k, v in nodes.items()}}
+def guardar(v):
+    o = {'r': v['r'], 'a': v['a']}
+    if v['b']: o['b'] = v['b']
+    if v['pw']: o['pw'] = v['pw']
+    if v['th'] and v['th'][0]: o['ta'] = v['th'][0]
+    if v['th'] and v['th'][1] is not None: o['th'] = v['th'][1:]
+    return o
+arv['paragon'] = {'mult': MULT, 'boards': boards, 'nodes': {k: guardar(v) for k, v in nodes.items()}}
 with open(ANT, 'w', encoding='utf-8') as f:
     json.dump(arv, f, ensure_ascii=False, separators=(',', ':'))
 for L, pg in saida.items():
@@ -217,4 +233,3 @@ for L, pg in saida.items():
     with open(p, 'w', encoding='utf-8') as f:
         json.dump(d, f, ensure_ascii=False, separators=(',', ':'))
 print('paragon:', len(boards), 'tabuleiros,', len(nodes), 'nós; idiomas:', ', '.join(saida))
-# diagnóstico
