@@ -1,9 +1,9 @@
 {
-  "version": "0.10.0",
+  "version": "0.10.1",
   "data": "2026-11-30",
   "dados": "2026-12-02-3.3.0.74415",
   "notas": [
-    "Paragon desenhado: um tabuleiro por vez, com os pontos da build e os bônus ao passar o mouse"
+    "Paragon desenhado: um tabuleiro por vez, com os pontos da build e os bônus ao passar o mouse (14 idiomas)"
   ],
   "exe_minimo": "0.3.0"
 }

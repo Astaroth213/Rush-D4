@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="rush-d4-version" content="0.10.0">
+<meta name="rush-d4-version" content="0.10.1">
 <title>Rush D4</title>
 <style>
 :root{--bg:#110d0d;--side:#170f0f;--card:#181111;--card2:#221818;--line:#2c1d1d;--txt:#ede4da;--mut:#b9ada1;--acc:#e8735f;--acc2:#f39a88;--sel:#2a1515;--on:#3a1a16}
@@ -519,7 +519,7 @@ function parTip(i){
   let h=`<b>${esc(nome)}</b>${S.lang!=="enUS"&&en&&en[0]&&en[0]!==nome?`<span class="en">${esc(en[0])}</span>`:""}<div class="mut" style="font-size:12px;margin:2px 0 6px">${PG_TIPO[N.r]||""} · ${on?'<span style="color:#f39a88">pego na build</span>':"não pego"}</div>`;
   if(N.r==="s"&&bd.glyph)h+=`<div>Glifo: <b>${esc(glyphName(bd.glyph))}</b>${bd.glyphLevel?` (nível ${bd.glyphLevel})`:""}</div>`;
   (t[1]||[]).forEach(x=>h+=`<div>${esc(x)}</div>`);
-  if(t[2]&&t[2].length){const req=N.th?` (com ${N.th[0]+N.th[1]*idx} de ${esc(t[3]||"")})`:t[3]?` (exige ${esc(t[3])})`:"";h+=`<div style="margin-top:6px" class="mut">Bônus${req}:</div>`+t[2].map(x=>`<div>${esc(x)}</div>`).join("")}
+  if(t[2]&&t[2].length){const atr=String(t[3]||"").replace(/^de\s+/i,"");const req=N.th?` (com ${N.th[0]+N.th[1]*idx} de ${esc(atr)})`:t[3]?` (exige ${esc(t[3])})`:"";h+=`<div style="margin-top:6px" class="mut">Bônus${req}:</div>`+t[2].map(x=>`<div>${esc(x)}</div>`).join("")}
   if(t[4])h+=`<div style="margin-top:4px;white-space:pre-line">${esc(t[4])}</div>`;
   return h;
 }
