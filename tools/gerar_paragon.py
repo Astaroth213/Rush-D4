@@ -98,6 +98,12 @@ for f in glob.glob(J + 'base/meta/ParagonNode/*.pgn.json'):
     if 'Bad Data' in n: continue
     d = ler(f)
     if 'ptAttributes' not in d and 'bIsGate' not in d:
+        # a extração falhou: tenta o arquivo já convertido pela d4data
+        rp = os.path.join(os.environ.get('PARAGON_REPO', '/tmp/pgn_repo'), os.path.basename(f))
+        if os.path.exists(rp):
+            d2 = ler(rp)
+            if 'ptAttributes' in d2: d = d2; print('nó lido da d4data:', n)
+    if 'ptAttributes' not in d and 'bIsGate' not in d:
         o = ANTES.get(n)
         if o and 'a' in o:
             nodes[n] = {'r': o['r'], 'a': o['a'], 'b': o.get('b', []), 'th': [o.get('ta', '')] + (o.get('th') or [None, None]), 'pw': o.get('pw')}
