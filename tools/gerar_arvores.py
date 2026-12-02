@@ -51,6 +51,19 @@ from d4texto import Ctx, limpar as limpar_ctx, idioma
 idioma('enUS')
 
 cache = {}
+def tags(p):
+    """Categoria e marcadores da habilidade (Central, Defensiva, Abismo...), usados para somar
+    os níveis que os itens dão ("+2 em Habilidades Centrais")."""
+    f = D4 + f'base/meta/Power/{p}.pow.json'
+    if not os.path.exists(f): return []
+    d = load(f); out = []
+    for t in [d.get('tPrimaryTag')] + list(d.get('arSkillTags') or []):
+        if not t or t.get('bSearchOnly'): continue
+        nm = ((t.get('gbidSkillTag') or {}).get('name') or '')
+        m = re.match(r'Skill_(?:Primary_)?([A-Za-z]+)$', nm)
+        if m and m.group(1) not in out: out.append(m.group(1))
+    return out
+
 def power(p):
     if p not in cache:
         S = strings(p)
@@ -75,6 +88,8 @@ for kit, cls in KITS.items():
             e['m'] = r.get('dwMaxTalentRanks', 1)
             if r['eType'] == 0:
                 e['t'] = 's'; e['n'] = S.get('name', p); e['d'] = limpar_ctx(S.get('desc', ''), CX)
+                tg = tags(p)
+                if tg: e['tg'] = tg
                 todos_nomes.add(e['n'])
             else:
                 mid = M.get(r.get('szPowerMod'))

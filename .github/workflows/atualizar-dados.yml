@@ -16,7 +16,7 @@ on:
   # quando o gerador do Paragon muda, refaz os dados na hora (todos os idiomas)
   push:
     branches: [main]
-    paths: ['tools/gerar_paragon.py']
+    paths: ['tools/gerar_paragon.py', 'tools/gerar_arvores.py']
 
 permissions:
   contents: write
@@ -186,6 +186,7 @@ jobs:
           EOF
           git add data/ versao.json
           git commit -m "Dados do jogo ${{ steps.ver.outputs.v }} (atualizado pelo GitHub)"
+          git fetch -q origin main && git rebase -X theirs origin/main || { git rebase --abort; echo "::error::não consegui juntar com o main"; exit 1; }
           git push origin HEAD:main
 
       - name: Avisar para conferir a tabela de chefes
