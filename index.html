@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="rush-d4-version" content="0.12.0">
+<meta name="rush-d4-version" content="0.12.1">
 <title>Rush D4</title>
 <style>
 :root{--bg:#110d0d;--side:#170f0f;--card:#181111;--card2:#221818;--line:#2c1d1d;--txt:#ede4da;--mut:#b9ada1;--acc:#e8735f;--acc2:#f39a88;--sel:#2a1515;--on:#3a1a16}
@@ -219,6 +219,9 @@ function aspIds(it){
   return out;
 }
 function lista(v){return Array.isArray(v)?v:(v&&typeof v==="object")?Object.values(v):[];}
+/* Maxroll (Temporada 16): a árvore vem como lista de nós na ordem dos pontos e o Paragon como {boards, order} */
+function mxTree(v){if(!Array.isArray(v))return v||{};const o={};for(const x of v){const k=+x;if(k>0)o[k]=(o[k]||0)+1}return o}
+function mxBoards(v){return v&&!Array.isArray(v)&&Array.isArray(v.boards)?v.boards:lista(v)}
 function normaliseMaxroll(raw,url){
   const d=raw.data||{},items=d.items||{};
   const profiles=lista(d.profiles).filter(Boolean).map((p,i)=>{
@@ -228,8 +231,8 @@ function normaliseMaxroll(raw,url){
       const it=items[String(ref)];if(!it||!it.id)continue;
       its.push({slot:k,id:it.id,kind:kindOf(it.id,it),myth:!!it.mythic&&/_Unique_/.test(it.id),hor:!!(it.horadric||it.isHoradric||it.horadricSeal||(it.seals&&it.seals.length)),aspects:aspIds(it),explicits:lista(it.explicits).filter(Boolean).map(a=>({nid:String(a.nid),values:a.values||[],greater:!!a.greater})),tempered:(it.tempered||[]).filter(Boolean).map(a=>({nid:String(a.nid),values:a.values||[]})),sockets:(it.sockets||[]).filter(Boolean)});
     }
-    const steps=lista(p.paragon&&p.paragon.steps).filter(Boolean).map((st,j)=>({name:st.name||("Etapa "+(j+1)),boards:lista(st.data).filter(b=>b&&typeof b==="object").map(b=>({id:b.id||b.board||"",glyph:b.glyph||"",glyphLevel:+b.glyphLevel||0,rot:+b.rotation||0,ns:Array.isArray(b.nodes)?b.nodes.map(Number):Object.keys(b.nodes||{}).filter(k=>(b.nodes||{})[k]).map(Number),n:lista(b.nodes).length||Object.keys(b.nodes||{}).length}))}));
-    const trees=lista(p.skillTree&&p.skillTree.steps).filter(Boolean).map(st=>({name:String(st.name||""),d:st.data||{}}));
+    const steps=lista(p.paragon&&p.paragon.steps).filter(Boolean).map((st,j)=>({name:st.name||("Etapa "+(j+1)),boards:mxBoards(st.data).filter(b=>b&&typeof b==="object"&&!Array.isArray(b)).map(b=>({id:b.id||b.board||"",glyph:b.glyph||"",glyphLevel:+b.glyphLevel||0,rot:+b.rotation||0,ns:Array.isArray(b.nodes)?b.nodes.map(Number):Object.keys(b.nodes||{}).filter(k=>(b.nodes||{})[k]).map(Number),n:lista(b.nodes).length||Object.keys(b.nodes||{}).length}))}));
+    const trees=lista(p.skillTree&&p.skillTree.steps).filter(Boolean).map(st=>({name:String(st.name||""),d:mxTree(st.data)}));
     return{name:String(p.name||("Versão "+(i+1))),level:+p.level||0,items:its,bar:lista(p.skillBar).slice(0,6),trees,shard:p.warlockShard||"",paragon:{steps,position:+(p.paragon&&p.paragon.position)||0}};
   });
   profiles.forEach((p,i)=>p.items.forEach(it=>{
@@ -237,7 +240,7 @@ function normaliseMaxroll(raw,url){
     for(let j=i+1;j<profiles.length;j++){const o=profiles[j].items.find(x=>x.slot===it.slot&&x.id===it.id&&x.aspects.length);if(o){it.sug={asp:o.aspects[0],from:profiles[j].name.trim()};return}}
     for(let j=0;j<profiles.length;j++){const o=profiles[j].items.find(x=>x.slot===it.slot&&x.aspects.length&&/Legendary/.test(x.id));if(o){it.sug={asp:o.aspects[0],from:profiles[j].name.trim()};return}}
   }));
-  return{pv:6,pact:Number.isInteger(d.activeProfile)?d.activeProfile:null,id:String(raw.id||""),src:"maxroll",url:url||("https://maxroll.gg/d4/planner/"+raw.id),name:String(raw.name||"Build"),cls:String(raw.class||""),season:raw.season||null,date:raw.date||"",profiles,imported:new Date().toISOString()};
+  return{pv:7,pact:Number.isInteger(d.activeProfile)?d.activeProfile:null,id:String(raw.id||""),src:"maxroll",url:url||("https://maxroll.gg/d4/planner/"+raw.id),name:String(raw.name||"Build"),cls:String(raw.class||""),season:raw.season||null,date:raw.date||"",profiles,imported:new Date().toISOString()};
 }
 /* ================= Infinity Builds ================= */
 function ibCodeOf(s){
@@ -346,7 +349,7 @@ function normaliseIbSkills(o,code){
   }
   profiles.push(prof("Árvore completa",[{name:"Árvore completa",d:fin}]));
   const nm=CLS_NOME[cls]||cls;
-  return{pv:6,src:"ib",id:"ib-"+ibHash(code),url:/^IB\d+\./.test(code)?"https://infinitybuilds.gg/pt-BR":"https://tools.infinitybuilds.gg/pt-BR/skills?s="+code,name:"Infinity Builds · "+nm,cls,season:null,date:"",profiles,ib:{s:code},imported:new Date().toISOString()};
+  return{pv:7,src:"ib",id:"ib-"+ibHash(code),url:/^IB\d+\./.test(code)?"https://infinitybuilds.gg/pt-BR":"https://tools.infinitybuilds.gg/pt-BR/skills?s="+code,name:"Infinity Builds · "+nm,cls,season:null,date:"",profiles,ib:{s:code},imported:new Date().toISOString()};
 }
 const isLev=p=>/level|lvl|leveling|campaign|campanha|1-\d|\b[1-5]?\d\s*-\s*[1-6]0\b/i.test(p.name)||(p.level>0&&p.level<60);
 
@@ -638,7 +641,7 @@ const skillNameEn=(id,cls)=>{const A=ARV();const c=CLS_KEY(cls||(B()||{}).cls);r
 /* ---------- Árvore: desenho reaproveitável (Habilidades e Leveling) ---------- */
 const TV={};let TREE_SEL={};const TCTX={};
 function treeOf(b){const A=ARV();if(!A)return null;return A.classes[CLS_KEY(b.cls)]||null}
-function ptsOfStep(st){const o={};if(st&&st.d)for(const k in st.d){const v=+st.d[k];if(v>0)o[+k]=v}return o}
+function ptsOfStep(st){const o={};const d=st&&st.d?mxTree(st.d):null;if(d)for(const k in d){const v=+d[k];if(v>0)o[+k]=v}return o}
 function treePts(p){return ptsOfStep((p.trees&&p.trees[p.trees.length-1])||null)}
 const KT=p=>{const k=L().kt;return k&&k[p]||null};
 function nodeLabel(n){const k=KT(n.p);if(n.t==="s")return (k&&k.n)||sklT(n.n);if(n.t==="m"&&k&&k.m&&n.mi!=null&&k.m[n.mi]&&k.m[n.mi][0])return k.m[n.mi][0];return n.n}
@@ -946,7 +949,7 @@ document.addEventListener("click",async ev=>{
       let b;
       if(dec.skills){try{b=normaliseIbSkills(dec.skills,campos[0].c.full)}catch(e){throw new Error("Habilidades: "+e.message)}}
       else{const any=dec.gear||dec.paragon;const ck=(ibAcha(any,x=>x.classId||x.c)||{});const cls=CLS_KEY(ck.classId||ck.c);if(!cls)throw new Error("não achei a classe nos códigos");
-        b={pv:6,src:"ib",cls,season:null,date:"",profiles:[{name:"Build completa",level:0,items:[],bar:[],trees:[],shard:"",paragon:{steps:[],position:0}}],imported:new Date().toISOString(),name:"Infinity Builds · "+(CLS_NOME[cls]||cls),url:"https://infinitybuilds.gg/pt-BR"}}
+        b={pv:7,src:"ib",cls,season:null,date:"",profiles:[{name:"Build completa",level:0,items:[],bar:[],trees:[],shard:"",paragon:{steps:[],position:0}}],imported:new Date().toISOString(),name:"Infinity Builds · "+(CLS_NOME[cls]||cls),url:"https://infinitybuilds.gg/pt-BR"}}
       const fim=b.profiles[b.profiles.length-1];fim.name="Build completa";if(fim.trees[0])fim.trees[0].name="Build completa";
       if(dec.gear){try{fim.items=ibGear(dec.gear)}catch(e){throw new Error("Equipamento: "+e.message)}}
       if(dec.paragon){try{fim.paragon=ibParagon(dec.paragon)}catch(e){throw new Error("Paragon: "+e.message)}}
@@ -1014,7 +1017,7 @@ document.addEventListener("click",async ev=>{
 });
 showVer();
 render();
-(async()=>{for(const b of S.builds.filter(x=>x.src==="maxroll"&&(x.pv||1)<6)){try{const nb=normaliseMaxroll(await fetchMaxroll(b.id),b.url);nb.id=b.id;S.builds=S.builds.map(x=>x.id===b.id?nb:x);save();render()}catch(e){}}})();
+(async()=>{for(const b of S.builds.filter(x=>x.src==="maxroll"&&(x.pv||1)<7)){try{const nb=normaliseMaxroll(await fetchMaxroll(b.id),b.url);nb.id=b.id;S.builds=S.builds.map(x=>x.id===b.id?nb:x);save();render()}catch(e){}}})();
 </script>
 </body>
 </html>

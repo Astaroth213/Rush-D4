@@ -1,0 +1,25 @@
+# Build da Maxroll no formato da Temporada 16 (árvore em lista, Paragon em {boards, order})
+import asyncio,json,http.server,threading,functools,os
+from playwright.async_api import async_playwright
+R=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+FIX=open(os.path.join(R,'testes','fixture_s16_sorc.json')).read()
+h=functools.partial(http.server.SimpleHTTPRequestHandler,directory=R)
+s=http.server.ThreadingHTTPServer(('127.0.0.1',8767),h); threading.Thread(target=s.serve_forever,daemon=True).start()
+async def main():
+  async with async_playwright() as p:
+    b=await p.chromium.launch()
+    c=await b.new_context(viewport={"width":1366,"height":900})
+    await c.add_init_script("window.d4App={get:async(u)=>%s};"%json.dumps(FIX))
+    pg=await c.new_page();err=[];pg.on("pageerror",lambda e:err.append(str(e)));pg.on("console",lambda m:m.type=="error" and err.append(m.text))
+    await pg.goto("http://127.0.0.1:8767/index.html");await pg.wait_for_timeout(600)
+    await pg.fill("#impUrl","https://maxroll.gg/d4/planner/4v2jkg03#1");await pg.click("#impGo");await pg.wait_for_timeout(900)
+    await pg.click("nav [data-v=hab]");await pg.wait_for_timeout(400)
+    t=await pg.inner_text("main");print("HAB:",t[:500].replace("\n"," | "))
+    print("aviso fora:", "não existem" in t)
+    await pg.screenshot(path=os.environ.get("SHOT","/tmp")+"/s16_hab.png")
+    await pg.click("nav [data-v=par]");await pg.wait_for_timeout(400)
+    t=await pg.inner_text("main");print("PAR:",t[:600].replace("\n"," | "))
+    print("tabuleiro faltando:", "ainda não está nos dados" in t, "· nós marcados:", await pg.eval_on_selector_all(".pgwrap .on, .pgwrap [class*=on]","e=>e.length"))
+    await pg.screenshot(path=os.environ.get("SHOT","/tmp")+"/s16_par.png")
+    print("errors",err)
+asyncio.run(main())

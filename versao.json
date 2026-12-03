@@ -1,8 +1,9 @@
 {
-  "version": "0.12.0",
-  "data": "2026-12-02",
+  "version": "0.12.1",
+  "data": "2026-12-03",
   "dados": "2026-12-03-3.3.0.74415",
   "notas": [
+    "Corrige a árvore de habilidades e o Paragon das builds da Maxroll da Temporada 16 (a Maxroll mudou o formato). Builds já importadas se corrigem sozinhas ao abrir o programa.",
     "Idiomas: agora só inglês, português e chinês (os idiomas dos guias). O programa fica mais leve e as atualizações mais rápidas.",
     "Habilidades: opção \"Contar níveis dos itens\" (selo verde com os níveis extras)",
     "Paragon e árvores com os dados da temporada 16"
