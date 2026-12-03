@@ -2,7 +2,7 @@
 
 Programa para seguir builds do Diablo 4: importa a build pelo link do Planner da Maxroll e mostra
 o leveling em etapas, as habilidades, o Paragon, os itens com onde caem e opções de farm, com os
-nomes oficiais no idioma do seu jogo (14 idiomas).
+nomes oficiais no idioma do seu jogo (inglês, português ou chinês).
 
 Criado por Astaroth213.
 

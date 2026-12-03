@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="rush-d4-version" content="0.11.0">
+<meta name="rush-d4-version" content="0.12.0">
 <title>Rush D4</title>
 <style>
 :root{--bg:#110d0d;--side:#170f0f;--card:#181111;--card2:#221818;--line:#2c1d1d;--txt:#ede4da;--mut:#b9ada1;--acc:#e8735f;--acc2:#f39a88;--sel:#2a1515;--on:#3a1a16}
@@ -157,13 +157,14 @@ li.boss.hit{outline:2px solid #6b3a30}
 "use strict";
 /* ================= Estado ================= */
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-const LANGS=[["ptBR","Português (Brasil)"],["enUS","English"],["esMX","Español (Latinoamérica)"],["esES","Español (España)"],["frFR","Français"],["deDE","Deutsch"],["itIT","Italiano"],["plPL","Polski"],["ruRU","Русский"],["trTR","Türkçe"],["jaJP","日本語"],["koKR","한국어"],["zhCN","简体中文"],["zhTW","繁體中文"]];
+const LANGS=[["ptBR","Português (Brasil)"],["enUS","English"],["zhCN","简体中文"]];
 const S={view:LS.get("rd4View","builds"),lang:LS.get("rd4Lang","ptBR"),builds:LS.get("rd4Builds",[]),active:LS.get("rd4Active",null),done:LS.get("rd4Done",{}),stage:LS.get("rd4Stage",{}),endv:LS.get("rd4EndV",{}),pstep:LS.get("rd4PStep",{}),hideHave:LS.get("rd4Hide",false),follow:LS.get("rd4Follow",{}),lstep:LS.get("rd4LStep",{}),pboard:{},itRk:LS.get("rd4ItRk",true)};
+if(!LANGS.some(([k])=>k===S.lang))S.lang="ptBR";
 const save=()=>{LS.set("rd4View",S.view);LS.set("rd4Lang",S.lang);LS.set("rd4Builds",S.builds);LS.set("rd4Active",S.active);LS.set("rd4Done",S.done);LS.set("rd4Stage",S.stage);LS.set("rd4EndV",S.endv);LS.set("rd4PStep",S.pstep);LS.set("rd4Hide",S.hideHave);LS.set("rd4Follow",S.follow);LS.set("rd4LStep",S.lstep);LS.set("rd4ItRk",S.itRk)};
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const $=s=>document.querySelector(s);
 
-/* ================= Dados do jogo (nomes oficiais em 14 idiomas) ================= */
+/* ================= Dados do jogo (nomes oficiais em inglês, português e chinês) ================= */
 const DATA={};
 async function loadLang(l){
   if(DATA[l])return DATA[l];
@@ -604,7 +605,7 @@ function vFarm(){
 function vCfg(){
   return `${header()}<section class="card" style="max-width:720px"><h2>Ajustes</h2>
   <p class="msg">Idioma do jogo: escolha no topo da tela. Os nomes de itens, aspectos, únicos, runas, tabuleiros e glifos aparecem no idioma escolhido, com o nome em inglês embaixo.</p>
-  <p class="msg">Os nomes oficiais vêm dos dados do jogo publicados pelo projeto Diablo4Companion (licença MIT), em 14 idiomas.</p>
+  <p class="msg">Os nomes oficiais vêm dos dados do jogo publicados pelo projeto Diablo4Companion (licença MIT), em inglês, português e chinês.</p>
   <p class="msg">Árvores de habilidades: dados do jogo extraídos com as ferramentas abertas do projeto d4data. Nomes e descrições das habilidades e dos modificadores vêm dos textos oficiais do jogo, nos 14 idiomas.</p>
   <p class="msg">Tabela de chefes: montada a partir dos guias da temporada (op.gg, AOEAH, Icy Veins e outros), conferindo uma fonte com a outra.</p>
   <div><button class="btn ghost" id="wipe">Apagar progresso marcado</button></div></section>`;

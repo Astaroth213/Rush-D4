@@ -1,5 +1,5 @@
 """Gera data/arvores.json (árvores de habilidades das 8 classes) e acrescenta os nomes das
-habilidades em 14 idiomas (chave "k") nos arquivos data/<idioma>.json.
+habilidades em inglês, português e chinês (chave "k") nos arquivos data/<idioma>.json.
 
 Fontes:
   - DiabloTools/d4data (dados extraídos do jogo, JSON): SkillKit, SkillTreeRewards, Power, StringList (inglês)
@@ -13,7 +13,7 @@ import json, os, re, sys
 D4 = sys.argv[1].rstrip('/') + '/json/'
 CP = (sys.argv[2].rstrip('/') + '/') if len(sys.argv) > 2 else ''
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-LANGS = ['deDE', 'enUS', 'esES', 'esMX', 'frFR', 'itIT', 'jaJP', 'koKR', 'plPL', 'ptBR', 'ruRU', 'trTR', 'zhCN', 'zhTW']
+LANGS = ['enUS', 'ptBR', 'zhCN']  # inglês, português e chinês (os idiomas dos guias)
 KITS = {'Barbarian': 'Barbarian', 'Druid': 'Druid', 'Necromancer': 'Necromancer', 'Paladin_NEW': 'Paladin',
         'Rogue': 'Rogue', 'Sorcerer': 'Sorcerer', 'Spiritborn': 'Spiritborn', 'Warlock': 'Warlock'}
 
@@ -133,13 +133,7 @@ if not CP:
 A = {l: {x['IdSno']: x for x in load(CP + f'Affixes.{l}.json')} for l in LANGS}
 en = A['enUS']
 cand = [k for k, v in en.items() if re.search(r'SkillRankBonus', v['IdName']) and not re.search(r'Category|Generic|All', v['IdName']) and v['Description'].startswith('+# to ')]
-LIMPA = {
-    'frFR': [(r"^(à l'|à la |à |au |aux )", '')],
-    'plPL': [(r'^:\s*', '')],
-    'ruRU': [(r':?\s*\+#.*$', '')],
-    'trTR': [(r'\s+için$', '')],
-    'itIT': [(r':$', '')],
-}
+LIMPA = {}
 for l in LANGS:
     ts = [A[l][k]['Description'] for k in cand if k in A[l]]
     pre = os.path.commonprefix(ts); suf = os.path.commonprefix([t[::-1] for t in ts])[::-1]

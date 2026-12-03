@@ -15,7 +15,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from d4texto import Ctx, limpar, idioma
 J = sys.argv[1].rstrip('/') + '/'
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-LANGS = ['deDE', 'enUS', 'esES', 'esMX', 'frFR', 'itIT', 'jaJP', 'koKR', 'plPL', 'ptBR', 'ruRU', 'trTR', 'zhCN', 'zhTW']
+LANGS = ['enUS', 'ptBR', 'zhCN']  # inglês, português e chinês (os idiomas dos guias)
 load = lambda f: json.load(open(f, encoding='utf-8'))
 ITEM = J + 'base/meta/Item/'
 QUER = re.compile(r'(_Unique_|^Talisman_Charm_|^Talisman_Seal_)')

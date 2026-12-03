@@ -17,7 +17,7 @@ from d4texto import Ctx, limpar, idioma, _num
 
 J = sys.argv[1].rstrip('/') + '/'
 DATA = os.path.join(os.path.dirname(__file__), '..', 'data')
-LANGS = ['deDE', 'enUS', 'esES', 'esMX', 'frFR', 'itIT', 'jaJP', 'koKR', 'plPL', 'ptBR', 'ruRU', 'trTR', 'zhCN', 'zhTW']
+LANGS = ['enUS', 'ptBR', 'zhCN']  # inglês, português e chinês (os idiomas dos guias)
 RAR = {0: 'n', 1: 'n', 2: 'm', 3: 'r', 4: 'l'}
 DMG = {0: 'Physical', 1: 'Fire', 2: 'Lightning', 3: 'Cold', 4: 'Poison', 5: 'Shadow', 6: 'Holy'}
 DOT = {0: 'Bleeding', 1: 'Burning', 2: 'Shocked', 3: 'Chilled', 4: 'Poisoned', 5: 'Shadow'}

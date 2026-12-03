@@ -8,7 +8,7 @@
 """
 import re
 
-VIRGULA = {'deDE', 'esES', 'esMX', 'frFR', 'itIT', 'plPL', 'ptBR', 'ruRU', 'trTR'}
+VIRGULA = {'ptBR'}
 _DEC = ['.']
 def _num(v):
     if v is None: return '#'

@@ -11,7 +11,7 @@ Uso: python3 tools/gerar_textos.py <pasta json>
 import json, os, re, sys
 J = sys.argv[1].rstrip('/') + '/'
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-LANGS = ['deDE', 'enUS', 'esES', 'esMX', 'frFR', 'itIT', 'jaJP', 'koKR', 'plPL', 'ptBR', 'ruRU', 'trTR', 'zhCN', 'zhTW']
+LANGS = ['enUS', 'ptBR', 'zhCN']  # inglês, português e chinês (os idiomas dos guias)
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from d4texto import Ctx, limpar, idioma

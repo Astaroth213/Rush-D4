@@ -15,8 +15,8 @@ ipcMain.handle('net-get', async (_e, url) => {
   return await r.text();
 });
 
-/* ---------- Dados do jogo (nomes oficiais em 14 idiomas) ---------- */
-const LANGS = ['deDE','enUS','esES','esMX','frFR','itIT','jaJP','koKR','plPL','ptBR','ruRU','trTR','zhCN','zhTW'];
+/* ---------- Dados do jogo (nomes oficiais em inglês, português e chinês) ---------- */
+const LANGS = ['enUS','ptBR','zhCN'];
 const EXTRAS = ['arvores', 'chefes'];
 const DADOS_USER = () => path.join(app.getPath('userData'), 'data');
 ipcMain.handle('data-get', async (_e, lang) => {
