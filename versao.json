@@ -1,7 +1,7 @@
 {
   "version": "0.13.0",
   "data": "2026-12-03",
-  "dados": "2026-12-03-3.3.0.74415-codex",
+  "dados": "2026-12-03-3.3.0.74415",
   "notas": [
     "Itens e drops: diz em qual masmorra (e região) cada aspecto da build é liberado no Codex de Poder, ou se ele só cai em lendários pelo mundo",
     "Corrige a árvore de habilidades e o Paragon das builds da Maxroll da Temporada 16 (a Maxroll mudou o formato). Builds já importadas se corrigem sozinhas ao abrir o programa.",
