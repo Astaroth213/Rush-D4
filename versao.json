@@ -1,12 +1,9 @@
 {
-  "version": "0.13.0",
+  "version": "0.13.1",
   "data": "2026-12-03",
-  "dados": "2026-12-03-3.3.0.74415",
+  "dados": "2026-12-03-3.3.0.74415+tags2",
   "notas": [
-    "Itens e drops: diz em qual masmorra (e região) cada aspecto da build é liberado no Codex de Poder, ou se ele só cai em lendários pelo mundo",
-    "Corrige a árvore de habilidades e o Paragon das builds da Maxroll da Temporada 16 (a Maxroll mudou o formato). Builds já importadas se corrigem sozinhas ao abrir o programa.",
-    "Idiomas: agora só inglês, português e chinês (os idiomas dos guias). O programa fica mais leve e as atualizações mais rápidas.",
-    "Habilidades: opção \"Contar níveis dos itens\" (selo verde com os níveis extras)"
+    "Níveis dos itens: \"+N em Habilidades de Choque/Piromancia/Gelo\", espíritos do Espiritualista, Terra/Tempestade do Druida e Maestria de Armas do Bárbaro agora contam"
   ],
   "exe_minimo": "0.4.0"
 }

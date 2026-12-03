@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="rush-d4-version" content="0.13.0">
+<meta name="rush-d4-version" content="0.13.1">
 <title>Rush D4</title>
 <style>
 :root{--bg:#110d0d;--side:#170f0f;--card:#181111;--card2:#221818;--line:#2c1d1d;--txt:#ede4da;--mut:#b9ada1;--acc:#e8735f;--acc2:#f39a88;--sel:#2a1515;--on:#3a1a16}
@@ -673,10 +673,13 @@ function rankBonus(p){
   }
   return out;
 }
+/* nome que o item mostra ("Shock Skills") -> marcador da habilidade nos dados do jogo */
+const RK_ALIAS={shock:["lightning"],pyromancy:["fire"],frost:["cold"],werebear:["bear"],werewolf:["wolf"],imbuement:["imbuements"],darkness:["shadow"],earth:["naturemagicearth"],storm:["naturemagicstorm"],jaguar:["spiritplains"],eagle:["spiritsky"],gorilla:["spiritforest"],centipede:["spiritsoil"],marksmanandcutthroat:["marksman","cutthroat"]};
+const rkAlvos=v=>{const k=nrm(v);return [k,...(RK_ALIAS[k]||[])]};
 function rankExtras(T,pts,p){
   const B0=rankBonus(p);const res={};if(!B0.length)return res;
   T.nodes.forEach(n=>{if(n.t!=="s"||!pts[n.i])return;const tg=(n.tg||[]).map(nrm);const nm=nrm(n.n);
-    const src=B0.filter(b=>b.alvo.k==="all"||(b.alvo.k==="tag"&&tg.includes(nrm(b.alvo.v)))||(b.alvo.k==="skill"&&nrm(b.alvo.v)===nm));
+    const src=B0.filter(b=>b.alvo.k==="all"||(b.alvo.k==="tag"&&rkAlvos(b.alvo.v).some(x=>tg.includes(x)))||(b.alvo.k==="skill"&&nrm(b.alvo.v)===nm));
     if(src.length)res[n.i]={tot:src.reduce((s,b)=>s+b.n,0),src}});
   return res;
 }

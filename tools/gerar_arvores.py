@@ -60,8 +60,9 @@ def tags(p):
     for t in [d.get('tPrimaryTag')] + list(d.get('arSkillTags') or []):
         if not t or t.get('bSearchOnly'): continue
         nm = ((t.get('gbidSkillTag') or {}).get('name') or '')
-        m = re.match(r'Skill_(?:Primary_)?([A-Za-z]+)$', nm)
-        if m and m.group(1) not in out: out.append(m.group(1))
+        m = re.match(r'Skill_(?:Primary_)?([A-Za-z_]+)$', nm)
+        tg = m.group(1).replace('_', '') if m else None
+        if tg and tg not in out: out.append(tg)
     return out
 
 def power(p):
