@@ -41,4 +41,4 @@ nó lido da d4data: Barbarian_Rare_030
 nó lido da d4data: Generic_Magic_VolatileDamage
 nó lido da d4data: Warlock_Rare_041
 nó lido da d4data: Warlock_Rare_034
-paragon: 80 tabuleiros, 565 nós; idiomas: deDE, enUS, esES, esMX, frFR, itIT, jaJP, koKR, plPL, ptBR, ruRU, trTR, zhCN, zhTW
+paragon: 80 tabuleiros, 565 nós; idiomas: enUS, ptBR, zhCN
