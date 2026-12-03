@@ -5,6 +5,7 @@ name: Atualizar dados do jogo
 #   - data/arvores.json (árvores de habilidades das classes)
 #   - textos das habilidades e modificadores, nomes de únicos e talismãs e conjuntos (inglês, português e chinês)
 #   - ligação dos itens da tabela de chefes
+#   - masmorra do Codex de cada aspecto (tools/gerar_codex.py)
 # Confere o resultado, publica em main (o programa baixa sozinho pelo "Procurar atualização")
 # e abre um aviso (issue) para conferir a tabela de drops dos chefes, que vem dos guias da temporada.
 on:
@@ -16,7 +17,7 @@ on:
   # quando o gerador do Paragon muda, refaz os dados na hora (inglês, português e chinês)
   push:
     branches: [main]
-    paths: ['tools/gerar_paragon.py', 'tools/gerar_arvores.py']
+    paths: ['tools/gerar_paragon.py', 'tools/gerar_arvores.py', 'tools/gerar_codex.py']
 
 permissions:
   contents: write
@@ -45,7 +46,7 @@ jobs:
         run: |
           git clone --depth 1 --filter=blob:none --sparse https://github.com/DiabloTools/d4data d4data
           cd d4data
-          git sparse-checkout set --no-cone /parse.js /definitions.json /attributeList.json /TactKey.js /json/snoGroups.json /json/snoFileInfo.json /json/base/meta/GameBalance/SkillTreeRewards.gam.json /json/GBID.json /json/base/meta/ParagonNode/ /json/base/meta/ParagonBoard/ /json/base/meta/ParagonThreshold/
+          git sparse-checkout set --no-cone /parse.js /definitions.json /attributeList.json /TactKey.js /json/snoGroups.json /json/snoFileInfo.json /json/base/meta/GameBalance/SkillTreeRewards.gam.json /json/GBID.json /json/base/meta/ParagonNode/ /json/base/meta/ParagonBoard/ /json/base/meta/ParagonThreshold/ /json/base/meta/Aspect/ '/json/base/meta/TrackedReward/TR_ASP_*' '/json/enUS_Text/meta/StringList/World_DGN_*' '/json/enUS_Text/meta/StringList/Zone_*'
           cp json/base/meta/GameBalance/SkillTreeRewards.gam.json rewards_anterior.json || true
           mkdir -p /tmp/pgn_repo && cp json/base/meta/ParagonNode/*.json /tmp/pgn_repo/ 2>/dev/null || true
           git clone https://github.com/WoW-Tools/CASCExplorer CASCExplorer
@@ -150,6 +151,7 @@ jobs:
           PY
           python3 tools/gerar_textos.py d4data/json || echo "::warning::textos não atualizados"
           python3 tools/gerar_itens.py d4data/json || echo "::warning::itens não atualizados"
+          python3 tools/gerar_codex.py d4data/json || echo "::warning::masmorras do Codex não atualizadas"
           python3 tools/gerar_chefes.py
           grep -c '"err"' d4data/json/base/meta/SkillKit/*.json 2>/dev/null | head -3 || true
           grep -m3 -i "error\|err:" d4data/parse.log || true
