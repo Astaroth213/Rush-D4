@@ -4,10 +4,11 @@ ParagonNode: 567
 ParagonThreshold: 53
 Global: 1
 Power: 10308
-GameBalance: 2
+GameBalance: 3
 globals.glo.json
 AttributeFormulas.gam.json
 SkillTreeRewards.gam.json
+Warplans_SkillTreeRewards.gam.json
 textos: d4data/json/deDE_Text d4data/json/enUS_Text d4data/json/esES_Text d4data/json/esMX_Text d4data/json/frFR_Text d4data/json/itIT_Text d4data/json/jaJP_Text d4data/json/koKR_Text d4data/json/plPL_Text d4data/json/ptBR_Text d4data/json/ruRU_Text d4data/json/trTR_Text d4data/json/zhCN_Text d4data/json/zhHM_Text d4data/json/zhTW_Text 
 427
 d4data/json/ptBR_Text/meta/StringList/AttributeDescriptions.stl.json
