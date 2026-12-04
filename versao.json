@@ -1,9 +1,10 @@
 {
-  "version": "0.15.1",
+  "version": "0.16.0",
   "data": "2026-12-03",
   "dados": "2026-12-04-3.3.0.74415+sigilo",
   "notas": [
-    "Chefes e Farm: como conseguir o Sigilo de Escalada (Astaroth)"
+    "Dicas do guia traduzidas automaticamente (botões Português / Original)",
+    "Filtros de saque copiados com os nomes das regras em português"
   ],
   "exe_minimo": "0.4.0"
 }

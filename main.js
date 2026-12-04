@@ -5,8 +5,8 @@ const fs = require('fs');
 let janela = null;
 const enviar = (canal, dado) => { if (janela && !janela.isDestroyed()) janela.webContents.send(canal, dado); };
 
-/* ---------- Builds: só o endereço de dados do Planner da Maxroll, e só quando você clica em importar ---------- */
-const PERMITIDOS = ['planners.maxroll.gg'];
+/* ---------- Internet: só os dados do Planner da Maxroll (ao importar) e o tradutor das dicas (MyMemory) ---------- */
+const PERMITIDOS = ['planners.maxroll.gg', 'api.mymemory.translated.net'];
 ipcMain.handle('net-get', async (_e, url) => {
   const u = new URL(url);
   if (u.protocol !== 'https:' || !PERMITIDOS.includes(u.hostname)) throw new Error('link não permitido');

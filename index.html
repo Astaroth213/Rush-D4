@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="rush-d4-version" content="0.15.1">
+<meta name="rush-d4-version" content="0.16.0">
 <title>Rush D4</title>
 <style>
 :root{--bg:#110d0d;--side:#170f0f;--card:#181111;--card2:#221818;--line:#2c1d1d;--txt:#ede4da;--mut:#b9ada1;--acc:#e8735f;--acc2:#f39a88;--sel:#2a1515;--on:#3a1a16}
@@ -57,6 +57,8 @@ td{padding:9px 8px;border-top:1px solid var(--line);vertical-align:top}
 .bar>div{padding:10px;border-radius:10px;background:var(--on);border:1px solid var(--acc);font-size:13px;min-height:64px}
 .bar>div.empty{background:#1f1616;border-color:#2f2222;color:#8f8379}
 .tabs{display:flex;gap:6px;flex-wrap:wrap}
+.trmodo{float:right;display:inline-flex;gap:4px}.btn.mini{padding:2px 10px;font-size:12px;min-height:0}
+
 .plgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:12px;margin-top:12px}.plcard{padding:12px 14px}.plrow{align-items:flex-start;gap:8px}.plrow input{margin-top:3px}.pld{display:block;font-size:12px;color:#b9a8a4;white-space:pre-line;margin-top:2px}
 
 .pgmk circle{fill:#e87060;stroke:#120d0d;stroke-width:1.5}.pgmk text{fill:#fff;font-size:10px;font-weight:700;text-anchor:middle;pointer-events:none}.pgmk{pointer-events:none}.pgmkl{grid-column:2/4;font-size:11px;color:#f39a88}.pgmkt{color:#f39a88;font-size:12px;margin-top:2px}
@@ -165,9 +167,9 @@ li.boss.hit{outline:2px solid #6b3a30}
 /* ================= Estado ================= */
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const LANGS=[["ptBR","Português (Brasil)"],["enUS","English"],["zhCN","简体中文"]];
-const S={view:LS.get("rd4View","builds"),lang:LS.get("rd4Lang","ptBR"),builds:LS.get("rd4Builds",[]),active:LS.get("rd4Active",null),done:LS.get("rd4Done",{}),stage:LS.get("rd4Stage",{}),endv:LS.get("rd4EndV",{}),pstep:LS.get("rd4PStep",{}),hideHave:LS.get("rd4Hide",false),follow:LS.get("rd4Follow",{}),lstep:LS.get("rd4LStep",{}),pboard:{},itRk:LS.get("rd4ItRk",true),notaAberta:LS.get("rd4Nota",{})};
+const S={view:LS.get("rd4View","builds"),lang:LS.get("rd4Lang","ptBR"),builds:LS.get("rd4Builds",[]),active:LS.get("rd4Active",null),done:LS.get("rd4Done",{}),stage:LS.get("rd4Stage",{}),endv:LS.get("rd4EndV",{}),pstep:LS.get("rd4PStep",{}),hideHave:LS.get("rd4Hide",false),follow:LS.get("rd4Follow",{}),lstep:LS.get("rd4LStep",{}),pboard:{},itRk:LS.get("rd4ItRk",true),notaAberta:LS.get("rd4Nota",{}),notaOrig:LS.get("rd4NotaOrig",false)};
 if(!LANGS.some(([k])=>k===S.lang))S.lang="ptBR";
-const save=()=>{LS.set("rd4View",S.view);LS.set("rd4Lang",S.lang);LS.set("rd4Builds",S.builds);LS.set("rd4Active",S.active);LS.set("rd4Done",S.done);LS.set("rd4Stage",S.stage);LS.set("rd4EndV",S.endv);LS.set("rd4PStep",S.pstep);LS.set("rd4Hide",S.hideHave);LS.set("rd4Follow",S.follow);LS.set("rd4LStep",S.lstep);LS.set("rd4ItRk",S.itRk);LS.set("rd4Nota",S.notaAberta)};
+const save=()=>{LS.set("rd4View",S.view);LS.set("rd4Lang",S.lang);LS.set("rd4Builds",S.builds);LS.set("rd4Active",S.active);LS.set("rd4Done",S.done);LS.set("rd4Stage",S.stage);LS.set("rd4EndV",S.endv);LS.set("rd4PStep",S.pstep);LS.set("rd4Hide",S.hideHave);LS.set("rd4Follow",S.follow);LS.set("rd4LStep",S.lstep);LS.set("rd4ItRk",S.itRk);LS.set("rd4Nota",S.notaAberta);LS.set("rd4NotaOrig",S.notaOrig)};
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const $=s=>document.querySelector(s);
 
@@ -459,12 +461,44 @@ function notaRef(r){
   if(!nm||/^[A-Z][a-z]+ [A-Z]/.test(nm)&&nm===humanize(String(r.id).replace(/^[A-Za-z]+_/,"")))nm=r.x;
   return `<b class="nref"${nm!==r.x&&r.x?` title="${esc(r.x)}"`:""}>${esc(nm||r.x)}</b>`;
 }
+/* Tradução automática das dicas (MyMemory, grátis; ~5.000 caracteres por dia). Guarda no PC e não traduz de novo. */
+const TR_ALVO={ptBR:"pt-BR",zhCN:"zh-CN"};
+let TR={cache:LS.get("rd4Trad",{}),fila:[],rodando:false,erro:"",feitos:0};
+const trHash=t=>{let h=5381;for(let i=0;i<t.length;i++)h=((h<<5)+h+t.charCodeAt(i))>>>0;return h.toString(36)+":"+t.length};
+function blocoFonte(b){let n=0;const refs=[];const txt=b.r.map(r=>{if(r.e){refs.push(r);return "{"+(n++)+"}"}return r.x}).join("").replace(/\s+/g," ").trim();return {txt,refs,negrito:b.r.length>0&&b.r.every(r=>r.e||r.b||!r.x.trim())}}
+function trPedir(txt,alvo){const k=alvo+"|"+trHash(txt);if(TR.cache[k]!=null)return TR.cache[k];if(!TR.erro&&!TR.fila.some(x=>x.k===k))TR.fila.push({k,txt,alvo});trRodar();return null}
+async function trUm(txt,alvo){
+  const url="https://api.mymemory.translated.net/get?langpair=en|"+alvo+"&q="+encodeURIComponent(txt);
+  let j;
+  try{const r=await fetch(url);if(!r.ok)throw new Error("http "+r.status);j=await r.json()}
+  catch(e){if(window.d4App&&window.d4App.get){j=JSON.parse(await window.d4App.get(url))}else throw e}
+  if(j.quotaFinished||/USED ALL AVAILABLE FREE TRANSLATIONS/i.test((j.responseData||{}).translatedText||""))throw new Error("cota");
+  if(+j.responseStatus!==200)throw new Error(String(j.responseDetails||j.responseStatus));
+  const el=document.createElement("textarea");el.innerHTML=(j.responseData||{}).translatedText||"";return el.value;
+}
+function partes(txt){if(txt.length<=450)return [txt];const out=[];let cur="";for(const f of txt.split(/(?<=[.!?:])\s+/)){if((cur+" "+f).length>450&&cur){out.push(cur);cur=f}else cur=cur?cur+" "+f:f}if(cur)out.push(cur);return out.flatMap(x=>x.length>450?x.match(/.{1,450}(\s|$)/g):[x])}
+async function trRodar(){
+  if(TR.rodando)return;TR.rodando=true;
+  try{while(TR.fila.length&&!TR.erro){const it=TR.fila.shift();
+      try{const ps=partes(it.txt);const res=[];for(const p of ps){res.push(await trUm(p,it.alvo));await new Promise(r=>setTimeout(r,250))}
+        TR.cache[it.k]=res.join(" ");LS.set("rd4Trad",TR.cache);TR.feitos++}
+      catch(e){TR.erro=e.message==="cota"?"O tradutor grátis chegou ao limite de hoje. O resto das dicas fica em inglês e é traduzido amanhã, quando você abrir de novo.":"Não consegui falar com o tradutor ("+e.message+"). As dicas ficam em inglês por enquanto."}
+      if(TR.fila.length%4===0||!TR.fila.length||TR.erro)render();
+  }}finally{TR.rodando=false}
+}
 function notaHtml(bl,titulo,chave){
   if(!bl||!bl.length)return"";
   const aberto=S.notaAberta[chave]!==false;
-  const corpo=bl.map(b=>{const t=b.r.map(r=>r.e?notaRef(r):(r.b?`<b>${esc(r.x)}</b>`:esc(r.x))).join("");
+  const alvo=TR_ALVO[S.lang];const orig=!alvo||S.notaOrig;let falta=0;
+  const corpo=bl.map(b=>{let t;
+    if(!orig){const f=blocoFonte(b);const tr=f.txt&&/[a-z]{2}/i.test(f.txt.replace(/\{\d+\}/g,""))?(aberto?trPedir(f.txt,alvo):null):f.txt;
+      if(tr!=null){t=esc(tr).replace(/\{\s*(\d+)\s*\}/g,(m,n)=>f.refs[+n]?notaRef(f.refs[+n]):"");if(f.negrito)t=`<b>${t}</b>`}else falta++}
+    if(t==null)t=b.r.map(r=>r.e?notaRef(r):(r.b?`<b>${esc(r.x)}</b>`:esc(r.x))).join("");
     return b.t==="li"?`<div class="nli" style="padding-left:${12+b.nv*16}px"><span class="mut">${b.n?b.n+".":"•"}</span> ${t}</div>`:`<p>${t}</p>`}).join("");
-  return `<details class="card nota"${aberto?" open":""} data-nota="${esc(chave)}"><summary><b>${esc(titulo)}</b> <span class="mut" style="font-size:12px">· do autor do guia, em inglês (nomes traduzidos)</span></summary><div class="ntxt">${corpo}</div></details>`;
+  const modo=alvo?`<span class="trmodo"><button class="btn${orig?" ghost":""} mini" data-trmodo="0">${S.lang==="zhCN"?"中文":"Português"}</button><button class="btn${orig?"":" ghost"} mini" data-trmodo="1">Original</button></span>`:"";
+  const info=orig?" · do autor do guia, em inglês (nomes traduzidos)":" · do autor do guia, tradução automática";
+  const aviso=!orig&&(falta||TR.erro)?`<p class="msg" style="margin:0 0 6px">${TR.erro?esc(TR.erro):`Traduzindo… (${falta} trecho(s) ainda em inglês)`}</p>`:"";
+  return `<details class="card nota"${aberto?" open":""} data-nota="${esc(chave)}"><summary><b>${esc(titulo)}</b> <span class="mut" style="font-size:12px">${info}</span>${modo}</summary><div class="ntxt">${aviso}${corpo}</div></details>`;
 }
 /* Barra da build, encantamentos e mercenário */
 const MERC={BountyHunter:"Subo",ShieldBearer:"Raheir",Berserker:"Varyana",Barbarian:"Varyana",CursedChild:"Aldkin",Child:"Aldkin"};
@@ -500,21 +534,55 @@ function vPlanos(){
     return `<section class="card plcard"><div style="display:flex;align-items:center;gap:8px"><h3 style="margin:0;flex:1">${esc(PLANOS_NOME[kit]||kit)}</h3><span class="tag">${tot} pts</span><span class="mut" style="font-size:12px">${feitos}/${ordem.length} feitos</span></div><ul class="list">${linhas}</ul></section>`}).join("");
   return `${header(e.sel)}<section class="card"><h2 style="margin-bottom:4px">Planos de Guerra · ${esc(e.p.name)}</h2><p class="msg" style="margin:0">As Bênçãos de Tyrael que o guia escolheu para cada atividade, na ordem em que os pontos foram colocados. Marque cada uma quando pegar no jogo.</p></section><div class="plgrid">${cards}</div>`;
 }
-/* ---------- Filtros de saque do guia ---------- */
-function filtroRegras(code){
-  try{const bin=atob(code);const out=[];let cur="";
-    for(let i=0;i<bin.length;i++){const c=bin.charCodeAt(i);if(c>=32&&c<127){cur+=bin[i]}else{if(cur.length>=4)out.push(cur);cur=""}}
-    if(cur.length>=4)out.push(cur);
-    return [...new Set(out.filter(x=>/[a-z]{3}/i.test(x)&&!/[^\w\s+\-\/().,'&]/.test(x)))];
-  }catch(e){return[]}
+/* ---------- Filtros de saque do guia ----------
+   O código é protobuf em base64. As regras são números (tipo, raridade, tier, cor); o texto é só o nome
+   de cada regra (campo 1 de cada regra) e o nome do filtro. Para o jogo em português, troca só esses nomes. */
+function pbVar(b,i){let r=0,m=1;for(;;){const c=b[i++];r+=(c&127)*m;m*=128;if(c<128)return [r,i]}}
+function pbEncVar(n){const o=[];do{let c=n%128;n=Math.floor(n/128);if(n>0)c|=128;o.push(c)}while(n>0);return o}
+function pbCampos(b){const out=[];let i=0;while(i<b.length){const ini=i;let k;[k,i]=pbVar(b,i);const fn=Math.floor(k/8),wt=k%8;
+  if(wt===0){[,i]=pbVar(b,i);out.push({fn,wt,raw:b.slice(ini,i)})}
+  else if(wt===2){let l;[l,i]=pbVar(b,i);out.push({fn,wt,val:b.slice(i,i+l),raw:b.slice(ini,i+l)});i+=l}
+  else if(wt===5){i+=4;out.push({fn,wt,raw:b.slice(ini,i)})}else if(wt===1){i+=8;out.push({fn,wt,raw:b.slice(ini,i)})}else throw new Error("formato")}
+  if(i!==b.length)throw new Error("formato");return out}
+function pbLen(fn,bytes){return [...pbEncVar(fn*8+2),...pbEncVar(bytes.length),...bytes]}
+const B64D=c=>Uint8Array.from(atob(c),x=>x.charCodeAt(0));const B64E=u=>{let s="";for(const x of u)s+=String.fromCharCode(x);return btoa(s)};
+const utf8=new TextEncoder(),de8=new TextDecoder();
+function filtroLer(code){
+  const top=pbCampos(B64D(code));const regras=[];let nome="";
+  for(const f of top){if(f.fn===1&&f.wt===2){const c=pbCampos(f.val);const n=c.find(x=>x.fn===1&&x.wt===2);regras.push(n?de8.decode(n.val):"")}if(f.fn===2&&f.wt===2)nome=de8.decode(f.val)}
+  return {regras,nome};
+}
+function filtroTraduzir(code,tr){
+  const top=pbCampos(B64D(code));const out=[];
+  for(const f of top){
+    if(f.fn===1&&f.wt===2){const c=pbCampos(f.val);const corpo=[];for(const x of c){if(x.fn===1&&x.wt===2)corpo.push(...pbLen(1,utf8.encode(tr(de8.decode(x.val)))));else corpo.push(...x.raw)}out.push(...pbLen(1,corpo))}
+    else out.push(...f.raw)}
+  return B64E(Uint8Array.from(out));
+}
+const FT_FRASE={"mythics":"míticos","anc uniques + mythics":"únicos ancestrais + míticos","codex upgrade":"melhoria do Codex","high value crafting base":"base de criação valiosa"};
+const FT_PAL=[[/\bnon-anc\b/gi,"não ancestrais"],[/\banc\b/gi,"ancestrais"],[/\bzero GA\b/gi,"sem afixo maior"],[/\bnon-uniques\b/gi,"não únicos"],[/\bnon-legs\b/gi,"não lendários"],[/\bnon-wpn\b/gi,"(sem armas)"],[/\buniques\b/gi,"únicos"],[/\bunique\b/gi,"único"],[/\bmythics?\b/gi,"míticos"],[/\blegs\b/gi,"lendários"],[/\blegendar(y|ies)\b/gi,"lendários"],[/\brares?\b/gi,"raros"],[/\bblues?\b/gi,"azuis"],[/\bmagic\b/gi,"mágicos"],[/\bwhite\b/gi,"brancos"],[/\btalismans?\b/gi,"talismãs"],[/\bweapons?\b/gi,"armas"],[/\bcrafting base\b/gi,"base de criação"]];
+function filtroRegraPt(t){
+  const k=t.trim().toLowerCase();if(FT_FRASE[k])return FT_FRASE[k];
+  const m=/^(T\d+)\s+(.*)$/i.exec(t.trim());let c=" "+(m?m[2]:t.trim())+" ";const q=[];
+  const tira=(rx,v)=>{if(rx.test(c)){c=c.replace(rx," ");q.push(v)}};
+  tira(/\snon-anc\s/i,"não ancestrais");tira(/\sanc\s/i,"ancestrais");tira(/\szero GA\s/i,"sem afixo maior");tira(/\snon-wpn\s/i,"(sem armas)");
+  const pal=w=>{let x=w;for(const [rx,v] of FT_PAL)x=x.replace(rx,v);return x};
+  let ws=c.trim().split(/\s+/).filter(Boolean);let nucleo;
+  const ti=ws.findIndex(w=>/^talismans?$/i.test(w));
+  if(ti>=0){const adj=ws.filter((w,i)=>i!==ti).map(pal).join(" ");nucleo="talismãs"+(adj?" "+adj:"")}
+  else nucleo=ws.map(pal).join(" ");
+  const fim=q.sort((a,b)=>(a[0]==="("?1:0)-(b[0]==="("?1:0));
+  return [nucleo,...fim,m?m[1]:""].filter(Boolean).join(" ").replace(/\s+/g," ").trim();
 }
 const FILTRO_DICA={light:"mostra mais coisa, bom para começar",medium:"meio termo",strict:"só o melhor, para o fim do endgame"};
+function filtroCodigo(f){if(S.lang!=="ptBR")return f.c;try{return filtroTraduzir(f.c,filtroRegraPt)}catch(e){return f.c}}
 function filtrosHtml(b){
-  const fs=b.filtros||[];if(!fs.length)return"";
-  const linhas=fs.map((f,j)=>{const r=filtroRegras(f.c);const nome=r[r.length-1]&&/maxroll|filter/i.test(r[r.length-1])?r[r.length-1]:f.n;const chave=Object.keys(FILTRO_DICA).find(k=>new RegExp(k,"i").test(f.n));
-    const regras=r.filter(x=>x!==nome&&x!==f.n);
-    return `<li class="row" style="flex-direction:column;align-items:stretch;gap:4px"><div style="display:flex;align-items:center;gap:8px"><b style="flex:1">${esc(f.n)}</b>${chave?`<span class="mut" style="font-size:12px">${FILTRO_DICA[chave]}</span>`:""}<button class="btn ghost" data-filtro="${j}">Copiar</button></div>${regras.length?`<details><summary class="mut" style="font-size:12px;cursor:pointer">regras do filtro (${regras.length}, em inglês)</summary><div class="mut" style="font-size:12px">${regras.map(esc).join(" · ")}</div></details>`:""}</li>`}).join("");
-  return `<section class="card"><h3 style="margin:0 0 6px">Filtros de saque do guia</h3><ul class="list">${linhas}</ul><p class="msg" style="margin:6px 0 0">Copie o filtro e, no jogo, abra o filtro de saque e use a opção de importar código.</p></section>`;
+  const fs=b.filtros||[];if(!fs.length)return"";const pt=S.lang==="ptBR";
+  const linhas=fs.map((f,j)=>{let r=[];try{r=filtroLer(f.c).regras.filter(Boolean)}catch(e){}
+    const chave=Object.keys(FILTRO_DICA).find(k=>new RegExp(k,"i").test(f.n));
+    const regras=pt?r.map(filtroRegraPt):r;
+    return `<li class="row" style="flex-direction:column;align-items:stretch;gap:4px"><div style="display:flex;align-items:center;gap:8px"><b style="flex:1">${esc(f.n)}</b>${chave?`<span class="mut" style="font-size:12px">${FILTRO_DICA[chave]}</span>`:""}<button class="btn ghost" data-filtro="${j}">Copiar</button></div>${regras.length?`<details><summary class="mut" style="font-size:12px;cursor:pointer">regras do filtro (${regras.length}${pt?"":", em inglês"})</summary><div class="mut" style="font-size:12px">${regras.map(esc).join(" · ")}</div></details>`:""}</li>`}).join("");
+  return `<section class="card"><h3 style="margin:0 0 6px">Filtros de saque do guia</h3><ul class="list">${linhas}</ul><p class="msg" style="margin:6px 0 0">Copie o filtro e, no jogo, abra o filtro de saque e use a opção de importar código.${pt?" O código copiado já vem com os nomes das regras em português; as regras em si são as mesmas do guia.":""}</p></section>`;
 }
 function noBuild(){return `${header()}<div class="card empty-state"><h2>Nenhuma build escolhida</h2><p class="msg">Importe uma build da Maxroll ou do Infinity Builds em "Minhas builds" para começar.</p><div><button class="btn" data-go="builds">Ir para Minhas builds</button></div></div>`}
 
@@ -1075,7 +1143,8 @@ document.addEventListener("click",async ev=>{
       S.view=isLev(b.profiles[followIdx(b)])?"lev":"itens";save();render();
     }catch(e){msg.textContent="Não consegui importar: "+e.message+". Confira o link e a internet.";msg.className="msg err";t.disabled=false}
     return}
-  if(t.dataset.filtro!=null){const b=B();const f=(b.filtros||[])[+t.dataset.filtro];if(f){try{await navigator.clipboard.writeText(f.c);t.textContent="Copiado"}catch(e){prompt("Copie o código do filtro:",f.c)}}return}
+  if(t.dataset.trmodo!=null){ev.preventDefault();S.notaOrig=t.dataset.trmodo==="1";if(!S.notaOrig)TR.erro="";save();render();return}
+  if(t.dataset.filtro!=null){const b=B();const f=(b.filtros||[])[+t.dataset.filtro];if(f){const cod=filtroCodigo(f);try{await navigator.clipboard.writeText(cod);t.textContent="Copiado"}catch(e){prompt("Copie o código do filtro:",cod)}}return}
   if(t.id==="copyNames"){const txt=namesOfCurrent();try{await navigator.clipboard.writeText(txt);t.textContent="Nomes copiados"}catch(e){prompt("Copie os nomes:",txt)}return}
   if(t.id==="wipe"){if(confirm("Apagar todas as marcações de progresso?")){S.done={};save();render()}return}
 });

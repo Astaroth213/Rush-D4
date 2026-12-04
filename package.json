@@ -1,7 +1,7 @@
 {
   "name": "rush-d4",
   "productName": "Rush D4",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "description": "Rush D4 - guia para seguir builds do Diablo 4, criado por Astaroth213",
   "main": "main.js",
   "scripts": {
