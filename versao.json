@@ -1,11 +1,10 @@
 {
-  "version": "0.14.0",
+  "version": "0.15.0",
   "data": "2026-12-03",
-  "dados": "2026-12-03-3.3.0.74415+nomes",
+  "dados": "2026-12-03-3.3.0.74415+planos",
   "notas": [
-    "Paragon: números com a ordem do guia nos raros, lendários e glifos",
-    "Dicas do autor do guia em Habilidades, Itens e Paragon (nomes traduzidos)",
-    "Barra da build, encantamentos e mercenário na tela de Habilidades"
+    "Nova aba Planos de Guerra (Bênçãos de Tyrael) com as escolhas do guia",
+    "Filtros de saque do guia (Light, Medium, Strict) com botão Copiar na tela Itens"
   ],
   "exe_minimo": "0.4.0"
 }

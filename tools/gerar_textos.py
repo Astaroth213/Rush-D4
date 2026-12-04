@@ -28,6 +28,9 @@ for c in arv['classes'].values():
         if n.get('p'): powers.add(n['p'])
         if n.get('t') == 'm' and 'mi' in n: mods.setdefault(n['p'], set()).add(n['mi'])
     powers.update(c['ativos'].keys())
+for c in (arv.get('planos') or {}).values():
+    for n in c['nodes']:
+        if n.get('p'): powers.add(n['p'])
 
 for L in LANGS:
     pasta = J + f'{L}_Text/meta/StringList/'

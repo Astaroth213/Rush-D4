@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="rush-d4-version" content="0.14.0">
+<meta name="rush-d4-version" content="0.15.0">
 <title>Rush D4</title>
 <style>
 :root{--bg:#110d0d;--side:#170f0f;--card:#181111;--card2:#221818;--line:#2c1d1d;--txt:#ede4da;--mut:#b9ada1;--acc:#e8735f;--acc2:#f39a88;--sel:#2a1515;--on:#3a1a16}
@@ -57,6 +57,8 @@ td{padding:9px 8px;border-top:1px solid var(--line);vertical-align:top}
 .bar>div{padding:10px;border-radius:10px;background:var(--on);border:1px solid var(--acc);font-size:13px;min-height:64px}
 .bar>div.empty{background:#1f1616;border-color:#2f2222;color:#8f8379}
 .tabs{display:flex;gap:6px;flex-wrap:wrap}
+.plgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:12px;margin-top:12px}.plcard{padding:12px 14px}.plrow{align-items:flex-start;gap:8px}.plrow input{margin-top:3px}.pld{display:block;font-size:12px;color:#b9a8a4;white-space:pre-line;margin-top:2px}
+
 .pgmk circle{fill:#e87060;stroke:#120d0d;stroke-width:1.5}.pgmk text{fill:#fff;font-size:10px;font-weight:700;text-anchor:middle;pointer-events:none}.pgmk{pointer-events:none}.pgmkl{grid-column:2/4;font-size:11px;color:#f39a88}.pgmkt{color:#f39a88;font-size:12px;margin-top:2px}
 .nota{padding:10px 14px}.nota summary{cursor:pointer}.ntxt{margin-top:8px;font-size:13px;line-height:1.5}.ntxt p{margin:0 0 6px}.nli{margin:2px 0}.nref{color:#f3c09a}
 .barcard{padding:12px 14px}.bslots{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}.bslot{border:1px solid #3a2525;border-radius:10px;padding:8px;background:#1a1212;display:flex;flex-direction:column;gap:2px;font-size:13px;cursor:help}.bslot .mut{font-size:11px}.bslot.vazio{opacity:.5;cursor:default}@media(max-width:1000px){.bslots{grid-template-columns:repeat(3,minmax(0,1fr))}}
@@ -150,6 +152,7 @@ li.boss.hit{outline:2px solid #6b3a30}
     <button class="sub" data-v="itens">Itens e drops</button>
     <button class="sub" data-v="chefes">Chefes</button>
     <button class="sub" data-v="farm">Farm</button>
+    <button class="sub" data-v="planos">Planos de Guerra</button>
     <div style="flex:1"></div>
     <button id="updBtn" class="updb">Procurar atualização</button>
     <button data-v="cfg">Ajustes</button>
@@ -239,14 +242,14 @@ function normaliseMaxroll(raw,url){
     const trees=lista(p.skillTree&&p.skillTree.steps).filter(Boolean).map(st=>({name:String(st.name||""),d:mxTree(st.data)}));
     const wn=p.widgetNotes||{};const m=p.mercenary||null;
     return{name:String(p.name||("Versão "+(i+1))),level:+p.level||0,items:its,bar:lista(p.skillBar).slice(0,6),trees,shard:p.warlockShard||"",paragon:{steps,position:+(p.paragon&&p.paragon.position)||0},
-      notas:{itens:mxNota(wn.equipment),hab:mxNota(wn.skills),par:mxNota(wn.paragon),merc:mxNota(wn.mercenary)},ench:lista(p.enchants).filter(x=>typeof x==="string"),merc:m&&m.id?{id:String(m.id),sup:m.support?String(m.support):"",supSk:lista(m.supportSkills).map(String)}:null};
+      planos:lista(p.warPlans).map(l=>lista(l).map(Number).filter(x=>x>0)),notas:{itens:mxNota(wn.equipment),hab:mxNota(wn.skills),par:mxNota(wn.paragon),merc:mxNota(wn.mercenary)},ench:lista(p.enchants).filter(x=>typeof x==="string"),merc:m&&m.id?{id:String(m.id),sup:m.support?String(m.support):"",supSk:lista(m.supportSkills).map(String)}:null};
   });
   profiles.forEach((p,i)=>p.items.forEach(it=>{
     if(it.aspects.length||it.kind!=="Lendário")return;
     for(let j=i+1;j<profiles.length;j++){const o=profiles[j].items.find(x=>x.slot===it.slot&&x.id===it.id&&x.aspects.length);if(o){it.sug={asp:o.aspects[0],from:profiles[j].name.trim()};return}}
     for(let j=0;j<profiles.length;j++){const o=profiles[j].items.find(x=>x.slot===it.slot&&x.aspects.length&&/Legendary/.test(x.id));if(o){it.sug={asp:o.aspects[0],from:profiles[j].name.trim()};return}}
   }));
-  return{pv:8,pact:Number.isInteger(d.activeProfile)?d.activeProfile:null,id:String(raw.id||""),src:"maxroll",url:url||("https://maxroll.gg/d4/planner/"+raw.id),name:String(raw.name||"Build"),cls:String(raw.class||""),season:raw.season||null,date:raw.date||"",profiles,imported:new Date().toISOString()};
+  return{pv:9,pact:Number.isInteger(d.activeProfile)?d.activeProfile:null,id:String(raw.id||""),src:"maxroll",filtros:lista(d.lootFilters).filter(f=>f&&f.code).map(f=>({n:String(f.name||"Filtro"),c:String(f.code)})),url:url||("https://maxroll.gg/d4/planner/"+raw.id),name:String(raw.name||"Build"),cls:String(raw.class||""),season:raw.season||null,date:raw.date||"",profiles,imported:new Date().toISOString()};
 }
 /* ================= Infinity Builds ================= */
 function ibCodeOf(s){
@@ -480,6 +483,39 @@ function barraBuild(p,T){
   return `<section class="card barcard"><h3 style="margin:0 0 8px">Barra da build</h3><div class="bslots">${cel}</div>
     ${en?`<div style="margin-top:8px"><span class="mut">Encantamentos:</span> <b>${en}</b></div>`:""}${mc}</section>`;
 }
+/* ---------- Planos de Guerra (Bênçãos de Tyrael) ---------- */
+const PLANOS_KITS=["Warplans_General","Warplans_Whispers","Warplans_NightmareDungeons","Warplans_Helltide","Warplans_Undercity","Warplans_BossLair","Warplans_InfernalHordes","Warplans_Pit","Warplans_Seasonal_General"];
+const PLANOS_NOME={Warplans_General:"Geral",Warplans_Whispers:"Sussurros",Warplans_NightmareDungeons:"Masmorras Pesadelo",Warplans_Helltide:"Helltide (Maré Infernal)",Warplans_Undercity:"Undercity",Warplans_BossLair:"Chefes de Covil",Warplans_InfernalHordes:"Hordas Infernais",Warplans_Pit:"Fosso",Warplans_Seasonal_General:"Temporada"};
+function vPlanos(){
+  const b=B();if(!b)return noBuild();const e=endSel(b);const A=ARV();const sk="E"+e.i;
+  const pl=e.p.planos||[];
+  if(!pl.some(l=>l.length))return `${header(e.sel)}<div class="card empty-state"><h2>Esta versão não tem Planos de Guerra</h2><p class="msg">${b.src==="maxroll"?"O guia não escolheu os Planos de Guerra nesta versão. Se a build foi importada antes, clique em <b>Atualizar</b> em Minhas builds.":"Só as builds da Maxroll trazem os Planos de Guerra."}</p></div>`;
+  if(!A||!A.planos)return `${header(e.sel)}<div class="card empty-state"><h2>Faltam os dados dos Planos de Guerra</h2><p class="msg">Clique em <b>Procurar atualização</b>.</p></div>`;
+  const cards=PLANOS_KITS.map((kit,ix)=>{const l=pl[ix]||[];if(!l.length)return"";const T=A.planos[kit];if(!T)return"";
+    const N={};T.nodes.forEach(n=>N[n.i]=n);const cnt={};const ordem=[];l.forEach(i=>{if(!N[i]||N[i].t!=="w")return;if(!(i in cnt))ordem.push(i);cnt[i]=(cnt[i]||0)+1});
+    const tot=ordem.reduce((s,i)=>s+cnt[i],0);
+    const linhas=ordem.map(i=>{const n=N[i];const k=KT(n.p)||{};const nm=k.n||n.n;const d=k.d||n.d||"";const dk1=dk(sk,"plano",kit,i);
+      return `<li class="row plrow"><input type="checkbox" aria-label="Feito" data-done="${esc(dk1)}"${isDone(dk1)?" checked":""}><span style="flex:1" title="${esc(d)}"><b>${esc(nm)}</b>${S.lang!=="enUS"&&nm!==n.n?`<span class="en">${esc(n.n)}</span>`:""}${d?`<span class="pld">${esc(d)}</span>`:""}</span><span class="mut">${cnt[i]}/${n.m}</span></li>`}).join("");
+    const feitos=ordem.filter(i=>isDone(dk(sk,"plano",kit,i))).length;
+    return `<section class="card plcard"><div style="display:flex;align-items:center;gap:8px"><h3 style="margin:0;flex:1">${esc(PLANOS_NOME[kit]||kit)}</h3><span class="tag">${tot} pts</span><span class="mut" style="font-size:12px">${feitos}/${ordem.length} feitos</span></div><ul class="list">${linhas}</ul></section>`}).join("");
+  return `${header(e.sel)}<section class="card"><h2 style="margin-bottom:4px">Planos de Guerra · ${esc(e.p.name)}</h2><p class="msg" style="margin:0">As Bênçãos de Tyrael que o guia escolheu para cada atividade, na ordem em que os pontos foram colocados. Marque cada uma quando pegar no jogo.</p></section><div class="plgrid">${cards}</div>`;
+}
+/* ---------- Filtros de saque do guia ---------- */
+function filtroRegras(code){
+  try{const bin=atob(code);const out=[];let cur="";
+    for(let i=0;i<bin.length;i++){const c=bin.charCodeAt(i);if(c>=32&&c<127){cur+=bin[i]}else{if(cur.length>=4)out.push(cur);cur=""}}
+    if(cur.length>=4)out.push(cur);
+    return [...new Set(out.filter(x=>/[a-z]{3}/i.test(x)&&!/[^\w\s+\-\/().,'&]/.test(x)))];
+  }catch(e){return[]}
+}
+const FILTRO_DICA={light:"mostra mais coisa, bom para começar",medium:"meio termo",strict:"só o melhor, para o fim do endgame"};
+function filtrosHtml(b){
+  const fs=b.filtros||[];if(!fs.length)return"";
+  const linhas=fs.map((f,j)=>{const r=filtroRegras(f.c);const nome=r[r.length-1]&&/maxroll|filter/i.test(r[r.length-1])?r[r.length-1]:f.n;const chave=Object.keys(FILTRO_DICA).find(k=>new RegExp(k,"i").test(f.n));
+    const regras=r.filter(x=>x!==nome&&x!==f.n);
+    return `<li class="row" style="flex-direction:column;align-items:stretch;gap:4px"><div style="display:flex;align-items:center;gap:8px"><b style="flex:1">${esc(f.n)}</b>${chave?`<span class="mut" style="font-size:12px">${FILTRO_DICA[chave]}</span>`:""}<button class="btn ghost" data-filtro="${j}">Copiar</button></div>${regras.length?`<details><summary class="mut" style="font-size:12px;cursor:pointer">regras do filtro (${regras.length}, em inglês)</summary><div class="mut" style="font-size:12px">${regras.map(esc).join(" · ")}</div></details>`:""}</li>`}).join("");
+  return `<section class="card"><h3 style="margin:0 0 6px">Filtros de saque do guia</h3><ul class="list">${linhas}</ul><p class="msg" style="margin:6px 0 0">Copie o filtro e, no jogo, abra o filtro de saque e use a opção de importar código.</p></section>`;
+}
 function noBuild(){return `${header()}<div class="card empty-state"><h2>Nenhuma build escolhida</h2><p class="msg">Importe uma build da Maxroll ou do Infinity Builds em "Minhas builds" para começar.</p><div><button class="btn" data-go="builds">Ir para Minhas builds</button></div></div>`}
 
 function vBuilds(){
@@ -636,7 +672,7 @@ function vItens(){
     const det=ex.length||tp.length?`<details><summary class="mut" style="cursor:pointer">Afixos (${ex.length+tp.length})</summary><ul class="msg" style="padding-left:18px;margin:4px 0">${ex.map(t=>`<li>${esc(t)}</li>`).join("")}${tp.map(t=>`<li>Têmpera: ${esc(t)}</li>`).join("")}</ul></details>`:"";
     return `<tr><td><input type="checkbox" aria-label="Já tenho" data-done="${esc(k)}"${isDone(k)?" checked":""}></td><td class="mut">${esc(SLOTS[it.slot]||"")}</td><td>${dual(itemName(it),itemName(it,EN()))}${asp}${soc}${det}</td><td><span class="tag">${esc(it.kind)}${it.myth?" · mítico":""}${it.hor?" · horádrico":""}</span></td><td class="mut">${esc(whereDrops(it))}</td></tr>`}).join("");
   const miss=its.filter(it=>!isDone(dk(sk,"item",it.slot,it.id)));
-  return `${header(e.sel)}${notaHtml(e.p.notas&&e.p.notas.itens,"Dicas do guia: equipamento","itens")}<div class="grid2"><section class="card"><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><h2>Itens e onde caem</h2><span class="mut">${have} de ${its.length} que você já tem</span><div style="flex:1"></div><label class="mut" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="hideHave"${S.hideHave?" checked":""}>Esconder o que já tenho</label></div>
+  return `${header(e.sel)}${notaHtml(e.p.notas&&e.p.notas.itens,"Dicas do guia: equipamento","itens")}${filtrosHtml(b)}<div class="grid2"><section class="card"><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><h2>Itens e onde caem</h2><span class="mut">${have} de ${its.length} que você já tem</span><div style="flex:1"></div><label class="mut" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="hideHave"${S.hideHave?" checked":""}>Esconder o que já tenho</label></div>
    <div style="overflow:auto"><table><thead><tr><th><span class="sr">Já tenho</span></th><th>Espaço</th><th>Item (no seu idioma)</th><th>Tipo</th><th>Onde cai</th></tr></thead><tbody>${rows}</tbody></table></div>
    <div><button class="btn ghost" id="copyNames">Copiar nomes para buscar no jogo</button></div></section>
    <aside class="card"><b>O que farmar primeiro</b>${rotaMini(b,e)}${farmSuggest(miss)}</aside></div>${conjuntosHtml(its,sk)}`;
@@ -971,7 +1007,7 @@ function bossLine(it){
 }
 
 /* ================= Render ================= */
-const VIEWS={builds:vBuilds,lev:vLev,hab:vHab,par:vPar,itens:vItens,chefes:vChefes,farm:vFarm,cfg:vCfg};
+const VIEWS={builds:vBuilds,lev:vLev,hab:vHab,par:vPar,itens:vItens,chefes:vChefes,farm:vFarm,planos:vPlanos,cfg:vCfg};
 const AFTER={hab:treeAfter,lev:treeAfter,par:parAfter};
 async function render(){
   try{await Promise.all([loadLang(S.lang),loadLang("enUS"),loadExtra("arvores"),loadExtra("chefes")])}catch(e){}
@@ -1038,6 +1074,7 @@ document.addEventListener("click",async ev=>{
       S.view=isLev(b.profiles[followIdx(b)])?"lev":"itens";save();render();
     }catch(e){msg.textContent="Não consegui importar: "+e.message+". Confira o link e a internet.";msg.className="msg err";t.disabled=false}
     return}
+  if(t.dataset.filtro!=null){const b=B();const f=(b.filtros||[])[+t.dataset.filtro];if(f){try{await navigator.clipboard.writeText(f.c);t.textContent="Copiado"}catch(e){prompt("Copie o código do filtro:",f.c)}}return}
   if(t.id==="copyNames"){const txt=namesOfCurrent();try{await navigator.clipboard.writeText(txt);t.textContent="Nomes copiados"}catch(e){prompt("Copie os nomes:",txt)}return}
   if(t.id==="wipe"){if(confirm("Apagar todas as marcações de progresso?")){S.done={};save();render()}return}
 });
@@ -1087,7 +1124,7 @@ document.addEventListener("click",async ev=>{
 });
 showVer();
 render();
-(async()=>{for(const b of S.builds.filter(x=>x.src==="maxroll"&&(x.pv||1)<8)){try{const nb=normaliseMaxroll(await fetchMaxroll(b.id),b.url);nb.id=b.id;S.builds=S.builds.map(x=>x.id===b.id?nb:x);save();render()}catch(e){}}})();
+(async()=>{for(const b of S.builds.filter(x=>x.src==="maxroll"&&(x.pv||1)<9)){try{const nb=normaliseMaxroll(await fetchMaxroll(b.id),b.url);nb.id=b.id;S.builds=S.builds.map(x=>x.id===b.id?nb:x);save();render()}catch(e){}}})();
 </script>
 </body>
 </html>

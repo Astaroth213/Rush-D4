@@ -112,9 +112,45 @@ for kit, cls in KITS.items():
     out['classes'][cls] = {'nodes': nodes, 'edges': edges, 'ativos': ativos}
     print(cls, len(nodes), 'nós', len(edges), 'ligações', len(ativos), 'ativas')
 
+# ---------- Planos de Guerra (Bênçãos de Tyrael): uma árvore por atividade ----------
+PLANOS = ['Warplans_General', 'Warplans_Whispers', 'Warplans_NightmareDungeons', 'Warplans_Helltide', 'Warplans_Undercity',
+          'Warplans_BossLair', 'Warplans_InfernalHordes', 'Warplans_Pit', 'Warplans_Seasonal_General']
+WREW = {}
+_wf = D4 + 'base/meta/GameBalance/Warplans_SkillTreeRewards.gam.json'
+if os.path.exists(_wf):
+    try: WREW = {e['tHeader']['szName']: e for e in _entradas(load(_wf))}
+    except Exception as er: print('recompensas dos Planos de Guerra não lidas:', er)
+out['planos'] = {}
+for kit in PLANOS:
+    f = D4 + f'base/meta/SkillKit/{kit}.skl.json'
+    if not os.path.exists(f): continue
+    try: d = load(f)
+    except Exception: continue
+    nodes = []
+    for n in d.get('arNodes') or []:
+        g = (n.get('gbidReward') or {}).get('name')
+        r = WREW.get(g) or REW.get(g)
+        e = {'i': n['dwID'], 'x': round(n['vPosition']['x']), 'y': round(n['vPosition']['y'])}
+        if n.get('nExclusiveGroupId', -1) != -1: e['ex'] = n['nExclusiveGroupId']
+        p = (r.get('snoPower') or {}).get('name') if r else ''
+        if p:
+            S, M, CX = power(p)
+            e['t'] = 'w'; e['p'] = p; e['m'] = r.get('dwMaxTalentRanks', 1)
+            e['n'] = S.get('name', p); e['d'] = limpar_ctx(S.get('desc', ''), CX)
+        else:
+            e['t'] = 'g'
+        nodes.append(e)
+    edges = [[c['dwSourceId'], c['dwDestinationId']] for c in d.get('arConnections') or []]
+    if sum(1 for x in nodes if x['t'] == 'w') >= 5:
+        out['planos'][kit] = {'nodes': nodes, 'edges': edges}
+print('Planos de Guerra:', ', '.join(f"{k} {sum(1 for x in v['nodes'] if x['t'] == 'w')}" for k, v in out['planos'].items()) or 'nenhum')
+
 ANT = os.path.join(REPO, 'data', 'arvores.json')
 if os.path.exists(ANT):
     velho = load(ANT)
+    for k, v in (velho.get('planos') or {}).items():
+        if k not in out['planos']: out['planos'][k] = v
+    if 'paragon' in velho and 'paragon' not in out: out['paragon'] = velho['paragon']
     for cls, t in list(out['classes'].items()):
         hab = sum(1 for n in t['nodes'] if n['t'] == 's'); mods_ = sum(1 for n in t['nodes'] if n['t'] == 'm')
         vt = velho.get('classes', {}).get(cls)
