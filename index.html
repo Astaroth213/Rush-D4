@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="rush-d4-version" content="0.13.1">
+<meta name="rush-d4-version" content="0.14.0">
 <title>Rush D4</title>
 <style>
 :root{--bg:#110d0d;--side:#170f0f;--card:#181111;--card2:#221818;--line:#2c1d1d;--txt:#ede4da;--mut:#b9ada1;--acc:#e8735f;--acc2:#f39a88;--sel:#2a1515;--on:#3a1a16}
@@ -57,6 +57,10 @@ td{padding:9px 8px;border-top:1px solid var(--line);vertical-align:top}
 .bar>div{padding:10px;border-radius:10px;background:var(--on);border:1px solid var(--acc);font-size:13px;min-height:64px}
 .bar>div.empty{background:#1f1616;border-color:#2f2222;color:#8f8379}
 .tabs{display:flex;gap:6px;flex-wrap:wrap}
+.pgmk circle{fill:#e87060;stroke:#120d0d;stroke-width:1.5}.pgmk text{fill:#fff;font-size:10px;font-weight:700;text-anchor:middle;pointer-events:none}.pgmk{pointer-events:none}.pgmkl{grid-column:2/4;font-size:11px;color:#f39a88}.pgmkt{color:#f39a88;font-size:12px;margin-top:2px}
+.nota{padding:10px 14px}.nota summary{cursor:pointer}.ntxt{margin-top:8px;font-size:13px;line-height:1.5}.ntxt p{margin:0 0 6px}.nli{margin:2px 0}.nref{color:#f3c09a}
+.barcard{padding:12px 14px}.bslots{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}.bslot{border:1px solid #3a2525;border-radius:10px;padding:8px;background:#1a1212;display:flex;flex-direction:column;gap:2px;font-size:13px;cursor:help}.bslot .mut{font-size:11px}.bslot.vazio{opacity:.5;cursor:default}@media(max-width:1000px){.bslots{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
 .nvxb{fill:#1f6f43;stroke:#4ade80;stroke-width:6}.nvx{fill:#eafff1;font-size:56px;font-weight:700;text-anchor:middle;pointer-events:none}.nvxg{pointer-events:none}.rkb{color:#4ade80}.rkx{margin-top:8px;padding-top:6px;border-top:1px solid #3a2525;color:#bff5d2}.rktog{display:inline-flex;gap:6px;align-items:center;font-size:13px;margin-right:8px;cursor:pointer}
 
 .pggrid{display:grid;grid-template-columns:minmax(230px,300px) 1fr;gap:16px;align-items:start}@media(max-width:1000px){.pggrid{grid-template-columns:1fr}}
@@ -158,9 +162,9 @@ li.boss.hit{outline:2px solid #6b3a30}
 /* ================= Estado ================= */
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const LANGS=[["ptBR","Português (Brasil)"],["enUS","English"],["zhCN","简体中文"]];
-const S={view:LS.get("rd4View","builds"),lang:LS.get("rd4Lang","ptBR"),builds:LS.get("rd4Builds",[]),active:LS.get("rd4Active",null),done:LS.get("rd4Done",{}),stage:LS.get("rd4Stage",{}),endv:LS.get("rd4EndV",{}),pstep:LS.get("rd4PStep",{}),hideHave:LS.get("rd4Hide",false),follow:LS.get("rd4Follow",{}),lstep:LS.get("rd4LStep",{}),pboard:{},itRk:LS.get("rd4ItRk",true)};
+const S={view:LS.get("rd4View","builds"),lang:LS.get("rd4Lang","ptBR"),builds:LS.get("rd4Builds",[]),active:LS.get("rd4Active",null),done:LS.get("rd4Done",{}),stage:LS.get("rd4Stage",{}),endv:LS.get("rd4EndV",{}),pstep:LS.get("rd4PStep",{}),hideHave:LS.get("rd4Hide",false),follow:LS.get("rd4Follow",{}),lstep:LS.get("rd4LStep",{}),pboard:{},itRk:LS.get("rd4ItRk",true),notaAberta:LS.get("rd4Nota",{})};
 if(!LANGS.some(([k])=>k===S.lang))S.lang="ptBR";
-const save=()=>{LS.set("rd4View",S.view);LS.set("rd4Lang",S.lang);LS.set("rd4Builds",S.builds);LS.set("rd4Active",S.active);LS.set("rd4Done",S.done);LS.set("rd4Stage",S.stage);LS.set("rd4EndV",S.endv);LS.set("rd4PStep",S.pstep);LS.set("rd4Hide",S.hideHave);LS.set("rd4Follow",S.follow);LS.set("rd4LStep",S.lstep);LS.set("rd4ItRk",S.itRk)};
+const save=()=>{LS.set("rd4View",S.view);LS.set("rd4Lang",S.lang);LS.set("rd4Builds",S.builds);LS.set("rd4Active",S.active);LS.set("rd4Done",S.done);LS.set("rd4Stage",S.stage);LS.set("rd4EndV",S.endv);LS.set("rd4PStep",S.pstep);LS.set("rd4Hide",S.hideHave);LS.set("rd4Follow",S.follow);LS.set("rd4LStep",S.lstep);LS.set("rd4ItRk",S.itRk);LS.set("rd4Nota",S.notaAberta)};
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const $=s=>document.querySelector(s);
 
@@ -231,16 +235,18 @@ function normaliseMaxroll(raw,url){
       const it=items[String(ref)];if(!it||!it.id)continue;
       its.push({slot:k,id:it.id,kind:kindOf(it.id,it),myth:!!it.mythic&&/_Unique_/.test(it.id),hor:!!(it.horadric||it.isHoradric||it.horadricSeal||(it.seals&&it.seals.length)),aspects:aspIds(it),explicits:lista(it.explicits).filter(Boolean).map(a=>({nid:String(a.nid),values:a.values||[],greater:!!a.greater})),tempered:(it.tempered||[]).filter(Boolean).map(a=>({nid:String(a.nid),values:a.values||[]})),sockets:(it.sockets||[]).filter(Boolean)});
     }
-    const steps=lista(p.paragon&&p.paragon.steps).filter(Boolean).map((st,j)=>({name:st.name||("Etapa "+(j+1)),boards:mxBoards(st.data).filter(b=>b&&typeof b==="object"&&!Array.isArray(b)).map(b=>({id:b.id||b.board||"",glyph:b.glyph||"",glyphLevel:+b.glyphLevel||0,rot:+b.rotation||0,ns:Array.isArray(b.nodes)?b.nodes.map(Number):Object.keys(b.nodes||{}).filter(k=>(b.nodes||{})[k]).map(Number),n:lista(b.nodes).length||Object.keys(b.nodes||{}).length}))}));
+    const steps=lista(p.paragon&&p.paragon.steps).filter(Boolean).map((st,j)=>({name:st.name||("Etapa "+(j+1)),ord:lista(st.data&&st.data.order).filter(x=>x&&x.board).map(x=>({b:String(x.board),i:+x.index})),boards:mxBoards(st.data).filter(b=>b&&typeof b==="object"&&!Array.isArray(b)).map(b=>({id:b.id||b.board||"",glyph:b.glyph||"",glyphLevel:+b.glyphLevel||0,rot:+b.rotation||0,ns:Array.isArray(b.nodes)?b.nodes.map(Number):Object.keys(b.nodes||{}).filter(k=>(b.nodes||{})[k]).map(Number),n:lista(b.nodes).length||Object.keys(b.nodes||{}).length}))}));
     const trees=lista(p.skillTree&&p.skillTree.steps).filter(Boolean).map(st=>({name:String(st.name||""),d:mxTree(st.data)}));
-    return{name:String(p.name||("Versão "+(i+1))),level:+p.level||0,items:its,bar:lista(p.skillBar).slice(0,6),trees,shard:p.warlockShard||"",paragon:{steps,position:+(p.paragon&&p.paragon.position)||0}};
+    const wn=p.widgetNotes||{};const m=p.mercenary||null;
+    return{name:String(p.name||("Versão "+(i+1))),level:+p.level||0,items:its,bar:lista(p.skillBar).slice(0,6),trees,shard:p.warlockShard||"",paragon:{steps,position:+(p.paragon&&p.paragon.position)||0},
+      notas:{itens:mxNota(wn.equipment),hab:mxNota(wn.skills),par:mxNota(wn.paragon),merc:mxNota(wn.mercenary)},ench:lista(p.enchants).filter(x=>typeof x==="string"),merc:m&&m.id?{id:String(m.id),sup:m.support?String(m.support):"",supSk:lista(m.supportSkills).map(String)}:null};
   });
   profiles.forEach((p,i)=>p.items.forEach(it=>{
     if(it.aspects.length||it.kind!=="Lendário")return;
     for(let j=i+1;j<profiles.length;j++){const o=profiles[j].items.find(x=>x.slot===it.slot&&x.id===it.id&&x.aspects.length);if(o){it.sug={asp:o.aspects[0],from:profiles[j].name.trim()};return}}
     for(let j=0;j<profiles.length;j++){const o=profiles[j].items.find(x=>x.slot===it.slot&&x.aspects.length&&/Legendary/.test(x.id));if(o){it.sug={asp:o.aspects[0],from:profiles[j].name.trim()};return}}
   }));
-  return{pv:7,pact:Number.isInteger(d.activeProfile)?d.activeProfile:null,id:String(raw.id||""),src:"maxroll",url:url||("https://maxroll.gg/d4/planner/"+raw.id),name:String(raw.name||"Build"),cls:String(raw.class||""),season:raw.season||null,date:raw.date||"",profiles,imported:new Date().toISOString()};
+  return{pv:8,pact:Number.isInteger(d.activeProfile)?d.activeProfile:null,id:String(raw.id||""),src:"maxroll",url:url||("https://maxroll.gg/d4/planner/"+raw.id),name:String(raw.name||"Build"),cls:String(raw.class||""),season:raw.season||null,date:raw.date||"",profiles,imported:new Date().toISOString()};
 }
 /* ================= Infinity Builds ================= */
 function ibCodeOf(s){
@@ -427,6 +433,53 @@ function followSel(b){
   const f=followIdx(b),n=b.profiles.length,nx=b.profiles[f+1];
   return `<label class="follow"><b>Seguindo</b><select id="followSel" aria-label="Versão da build que você está seguindo">${b.profiles.map((p,i)=>`<option value="${i}"${i===f?" selected":""}>${esc(p.name.trim())}${isLev(p)?" (leveling)":""}</option>`).join("")}</select><span class="mut" style="font-size:12px;padding-right:6px" title="${nx?"Próximo: "+esc(nx.name.trim()):"Última versão"}">${f+1}/${n}</span></label>`;
 }
+/* Notas do guia (Maxroll, editor Lexical): guarda só o texto, os destaques e as referências (item, habilidade, glifo) */
+function mxNota(n){
+  if(!n||!n.root)return null;
+  const blocos=[];
+  const runs=ch=>lista(ch).flatMap(c=>{if(!c)return[];if(c.type==="text")return [{x:String(c.text||""),b:!!(+c.format&1)}];
+    if(c.type==="embed")return [{e:String(c.embedType||""),id:String(c.id||""),x:String(c.text||"")}];
+    if(c.type==="linebreak")return [{x:"\n"}];return runs(c.children)});
+  const anda=(arr,nivel)=>lista(arr).forEach(c=>{if(!c)return;
+    if(c.type==="paragraph"||c.type==="heading"){const r=runs(c.children);if(r.some(x=>(x.x||x.id||"").trim()))blocos.push({t:"p",r})}
+    else if(c.type==="list")lista(c.children).forEach((li,k)=>{const sub=lista(li.children).filter(x=>x&&x.type==="list");const r=runs(lista(li.children).filter(x=>!(x&&x.type==="list")));if(r.length)blocos.push({t:"li",n:c.listType==="number"?k+1:0,nv:nivel,r});if(sub.length)anda(sub,nivel+1)});
+    else anda(c.children,nivel)});
+  anda(n.root.children,0);
+  return blocos.length?blocos:null;
+}
+function uNome(id){const T=L();if(T.u[id])return T.u[id][0];const m=/^Talisman_Charm_Unique_(.+)$/.exec(id);if(m&&T.u[m[1]])return T.u[m[1]][0];return ""}
+function notaRef(r){
+  let nm="";
+  if(r.e==="d4-item")nm=uNome(r.id);
+  else if(r.e==="d4-skill"&&!/^NPC_/.test(r.id))nm=skillName(r.id);
+  else if(r.e==="d4-glyph")nm=glyphName(r.id,L());
+  if(!nm||/^[A-Z][a-z]+ [A-Z]/.test(nm)&&nm===humanize(String(r.id).replace(/^[A-Za-z]+_/,"")))nm=r.x;
+  return `<b class="nref"${nm!==r.x&&r.x?` title="${esc(r.x)}"`:""}>${esc(nm||r.x)}</b>`;
+}
+function notaHtml(bl,titulo,chave){
+  if(!bl||!bl.length)return"";
+  const aberto=S.notaAberta[chave]!==false;
+  const corpo=bl.map(b=>{const t=b.r.map(r=>r.e?notaRef(r):(r.b?`<b>${esc(r.x)}</b>`:esc(r.x))).join("");
+    return b.t==="li"?`<div class="nli" style="padding-left:${12+b.nv*16}px"><span class="mut">${b.n?b.n+".":"•"}</span> ${t}</div>`:`<p>${t}</p>`}).join("");
+  return `<details class="card nota"${aberto?" open":""} data-nota="${esc(chave)}"><summary><b>${esc(titulo)}</b> <span class="mut" style="font-size:12px">· do autor do guia, em inglês (nomes traduzidos)</span></summary><div class="ntxt">${corpo}</div></details>`;
+}
+/* Barra da build, encantamentos e mercenário */
+const MERC={BountyHunter:"Subo",ShieldBearer:"Raheir",Berserker:"Varyana",Barbarian:"Varyana",CursedChild:"Aldkin",Child:"Aldkin"};
+const mercNome=id=>{const k=String(id||"").replace(/^MercenaryClass_/,"");return MERC[k]||humanize(k)};
+const GATILHO={injured:"ao ficar ferido",healthy:"com vida cheia",crowdcontrolled:"ao sofrer controle de grupo",elite:"ao atacar elite",boss:"contra chefes"};
+function skillDescPor(id,T){if(!T)return"";const n=T.nodes.find(x=>x.p===id&&x.t==="s");return n?nodeDesc(n):""}
+function barraBuild(p,T){
+  const bar=p.bar||[];if(!bar.length)return"";
+  const tec=["1","2","3","4","Mouse esq.","Mouse dir."];
+  const cel=[0,1,2,3,4,5].map(i=>{const id=bar[i];if(!id)return `<div class="bslot vazio"><span class="mut">${tec[i]}</span><b>vazio</b></div>`;
+    const d=skillDescPor(id,T);return `<div class="bslot"${d?` title="${esc(d)}"`:""}><span class="mut">${tec[i]}</span><b>${esc(skillName(id))}</b></div>`}).join("");
+  const en=(p.ench||[]).map(id=>esc(skillName(id.replace(/_Enchantment_/,"_")))).join(" · ");
+  let mc="";
+  if(p.merc){const sk=p.merc.supSk||[];const hab=sk.find(x=>!/^trigger_/.test(x));const gt=sk.find(x=>/^trigger_/.test(x));
+    mc=`<div><span class="mut">Mercenário:</span> <b>${esc(mercNome(p.merc.id))}</b>${p.merc.sup?` · <span class="mut">Reforço:</span> <b>${esc(mercNome(p.merc.sup))}</b>${hab?` com ${esc(humanize(hab.replace(/^NPC_Mercenary_[A-Za-z]+_/,"")))}`:""}${gt?` ${esc(GATILHO[gt.replace(/^trigger_/,"").toLowerCase()]||humanize(gt.replace(/^trigger_/,"")))}`:""}`:""}</div>`}
+  return `<section class="card barcard"><h3 style="margin:0 0 8px">Barra da build</h3><div class="bslots">${cel}</div>
+    ${en?`<div style="margin-top:8px"><span class="mut">Encantamentos:</span> <b>${en}</b></div>`:""}${mc}</section>`;
+}
 function noBuild(){return `${header()}<div class="card empty-state"><h2>Nenhuma build escolhida</h2><p class="msg">Importe uma build da Maxroll ou do Infinity Builds em "Minhas builds" para começar.</p><div><button class="btn" data-go="builds">Ir para Minhas builds</button></div></div>`}
 
 function vBuilds(){
@@ -510,7 +563,9 @@ const pgTxt=n=>{const a=(L().pg||{})[n],b=(EN().pg||{})[n];return a||b||null};
 const PG_COR={n:"#8a8a8a",m:"#4f8cff",r:"#e3b341",l:"#ff7a2f",g:"#c084fc",s:"#e06c75",i:"#f5f5f5"};
 const PG_TIPO={n:"Comum",m:"Mágico",r:"Raro",l:"Lendário",g:"Portal",s:"Engaste de glifo",i:"Início"};
 let PCTX={};
-function parBoardSvg(bd,idx){
+function marcosDe(ord,bid){const m={};(ord||[]).forEach((x,k)=>{if(x.b===bid&&m[x.i]==null)m[x.i]=k+1});return m}
+function faixas(ns){ns=[...ns].sort((a,b)=>a-b);const out=[];for(let i=0;i<ns.length;i++){let j=i;while(j+1<ns.length&&ns[j+1]===ns[j]+1)j++;out.push(j>i?ns[i]+"–"+ns[j]:String(ns[i]));i=j}return out.join(", ")}
+function parBoardSvg(bd,idx,ord){
   const P=PGB();const BD=P&&P.boards[bd.id];if(!BD)return"";
   const w=BD.w||21,C=26,pad=6,tam=w*C+pad*2;const tem=new Set(bd.ns||[]);
   let cel="";
@@ -519,15 +574,18 @@ function parBoardSvg(bd,idx){
     const forma=N.r==="g"?`<rect x="${cx-sz*.75}" y="${cy-sz*.75}" width="${sz*1.5}" height="${sz*1.5}" transform="rotate(45 ${cx} ${cy})"`:N.r==="s"||N.r==="l"?`<circle cx="${cx}" cy="${cy}" r="${sz}"`:`<rect x="${cx-sz}" y="${cy-sz}" width="${sz*2}" height="${sz*2}" rx="${N.r==="r"?3:2}"`;
     cel+=`${forma} class="pgn${on?" on":""}" data-pc="${i}" fill="${on?cor:"#1d1515"}" stroke="${cor}" stroke-width="${on?1.5:1.2}" opacity="${on?1:.55}"/>`;
   }
-  PCTX={bd,idx,BD};
+  const MK=marcosDe(ord,bd.id);let mk="";
+  for(const k in MK){const i=+k,x=i%w,y=Math.floor(i/w);const cx=pad+x*C+C/2,cy=pad+y*C+C/2;
+    mk+=`<g class="pgmk"><circle cx="${cx+9}" cy="${cy-9}" r="8.5"/><text x="${cx+9}" y="${cy-5.6}">${MK[k]}</text></g>`}
+  PCTX={bd,idx,BD,MK,tot:(ord||[]).length};
   const rot=bd.rot?`<p class="mut" style="margin:6px 0 0">No jogo este tabuleiro fica girado ${bd.rot*90}° (o desenho está na posição original).</p>`:"";
-  return `<div class="pgwrap"><svg viewBox="0 0 ${tam} ${tam}" style="width:100%;max-width:${tam+40}px;display:block;margin:auto" role="img" aria-label="Tabuleiro ${esc(boardName(bd.id))}"><rect x="0" y="0" width="${tam}" height="${tam}" rx="12" fill="#120d0d" stroke="#3a2525"/>${cel}</svg><div class="tip" hidden></div></div>${rot}`;
+  return `<div class="pgwrap"><svg viewBox="0 0 ${tam} ${tam}" style="width:100%;max-width:${tam+40}px;display:block;margin:auto" role="img" aria-label="Tabuleiro ${esc(boardName(bd.id))}"><rect x="0" y="0" width="${tam}" height="${tam}" rx="12" fill="#120d0d" stroke="#3a2525"/>${cel}${mk}</svg><div class="tip" hidden></div></div>${rot}`;
 }
 function parTip(i){
-  const {bd,idx,BD}=PCTX;const nn=BD.c[i];if(!nn)return"";const P=PGB();const N=P.nodes[nn]||{r:"n"};const t=pgTxt(nn)||[nn,[]];
+  const {bd,idx,BD,MK,tot}=PCTX;const nn=BD.c[i];if(!nn)return"";const P=PGB();const N=P.nodes[nn]||{r:"n"};const t=pgTxt(nn)||[nn,[]];
   const on=(bd.ns||[]).includes(i)||N.r==="i";
   const nome=t[0]||PG_TIPO[N.r];const en=(EN().pg||{})[nn];
-  let h=`<b>${esc(nome)}</b>${S.lang!=="enUS"&&en&&en[0]&&en[0]!==nome?`<span class="en">${esc(en[0])}</span>`:""}<div class="mut" style="font-size:12px;margin:2px 0 6px">${PG_TIPO[N.r]||""} · ${on?'<span style="color:#f39a88">pego na build</span>':"não pego"}</div>`;
+  let h=`<b>${esc(nome)}</b>${S.lang!=="enUS"&&en&&en[0]&&en[0]!==nome?`<span class="en">${esc(en[0])}</span>`:""}${MK&&MK[i]?`<div class="pgmkt">Marco nº ${MK[i]} de ${tot} na ordem do guia</div>`:""}<div class="mut" style="font-size:12px;margin:2px 0 6px">${PG_TIPO[N.r]||""} · ${on?'<span style="color:#f39a88">pego na build</span>':"não pego"}</div>`;
   if(N.r==="s"&&bd.glyph)h+=`<div>Glifo: <b>${esc(glyphName(bd.glyph))}</b>${bd.glyphLevel?` (nível ${bd.glyphLevel})`:""}</div>`;
   (t[1]||[]).forEach(x=>h+=`<div>${esc(x)}</div>`);
   if(t[2]&&t[2].length){const atr=String(t[3]||"").replace(/^de\s+/i,"");const req=N.th?` (com ${N.th[0]+N.th[1]*idx} de ${esc(atr)})`:t[3]?` (exige ${esc(t[3])})`:"";h+=`<div style="margin-top:6px" class="mut">Bônus${req}:</div>`+t[2].map(x=>`<div>${esc(x)}</div>`).join("")}
@@ -547,16 +605,16 @@ function vPar(){
   let s=S.pstep[b.id+"|"+e.i];if(s==null||s>=steps.length)s=Math.min(e.p.paragon.position,steps.length-1);
   const st=steps[s];const kb=b.id+"|"+e.i+"|"+s;let sel=S.pboard[kb];if(sel==null||sel>=st.boards.length)sel=0;
   const tabs=steps.length>1?`<div class="tabs" role="tablist">${steps.map((x,j)=>`<button class="btn${j===s?"":" ghost"}" data-pstep="${j}">${esc(x.name)}</button>`).join("")}</div>`:"";
-  const lista1=st.boards.map((bd,j)=>{const k=dk("E"+e.i,"par",s,j,bd.id);return `<li class="pgitem${j===sel?" sel":""}"><input type="checkbox" aria-label="Feito" data-done="${esc(k)}"${isDone(k)?" checked":""}><button class="pgbtn" data-pboard="${j}" aria-pressed="${j===sel}"><span class="pgn1">${j+1}</span><span><b>${esc(boardName(bd.id))}</b>${bd.glyph?`<span class="en">Glifo: ${esc(glyphName(bd.glyph))}${bd.glyphLevel?" · nível "+bd.glyphLevel:""}</span>`:""}</span><span class="mut">${bd.n} pts</span></button></li>`}).join("");
+  const lista1=st.boards.map((bd,j)=>{const k=dk("E"+e.i,"par",s,j,bd.id);return `<li class="pgitem${j===sel?" sel":""}"><input type="checkbox" aria-label="Feito" data-done="${esc(k)}"${isDone(k)?" checked":""}><button class="pgbtn" data-pboard="${j}" aria-pressed="${j===sel}"><span class="pgn1">${j+1}</span><span><b>${esc(boardName(bd.id))}</b>${bd.glyph?`<span class="en">Glifo: ${esc(glyphName(bd.glyph))}${bd.glyphLevel?" · nível "+bd.glyphLevel:""}</span>`:""}</span><span class="mut">${bd.n} pts</span>${(()=>{const m=Object.values(marcosDe(st.ord,bd.id));return m.length?`<span class="pgmkl">marcos ${faixas(m)}</span>`:""})()}</button></li>`}).join("");
   const bd=st.boards[sel];const P=PGB();
   let corpo;
   if(!P)corpo=`<p class="msg">Os desenhos dos tabuleiros ainda não foram baixados. Clique em "Procurar atualização".</p>`;
   else if(!P.boards[bd.id])corpo=`<p class="msg">Este tabuleiro ainda não está nos dados do programa (${esc(bd.id)}).</p>`;
-  else if(!(bd.ns&&bd.ns.length))corpo=parBoardSvg(bd,sel)+`<p class="msg">Esta build foi importada antes do desenho do Paragon. Clique em "Atualizar" na build (ou importe o código de novo) para marcar os pontos.</p>`;
-  else corpo=parBoardSvg(bd,sel);
+  else if(!(bd.ns&&bd.ns.length))corpo=parBoardSvg(bd,sel,st.ord)+`<p class="msg">Esta build foi importada antes do desenho do Paragon. Clique em "Atualizar" na build (ou importe o código de novo) para marcar os pontos.</p>`;
+  else corpo=parBoardSvg(bd,sel,st.ord);
   const leg=Object.keys(PG_TIPO).map(k=>`<span class="pgleg"><i style="background:${PG_COR[k]}"></i>${PG_TIPO[k]}</span>`).join("");
-  return `${header(e.sel)}<section class="card"><h2>Paragon · ${esc(e.p.name)}</h2>${tabs}
-  <div class="pggrid"><div><ol class="pglist">${lista1}</ol><p class="msg">Siga os tabuleiros na ordem. Marque cada um quando terminar.</p></div>
+  return `${header(e.sel)}${notaHtml(e.p.notas&&e.p.notas.par,"Dicas do guia: Paragon","par")}<section class="card"><h2>Paragon · ${esc(e.p.name)}</h2>${tabs}
+  <div class="pggrid"><div><ol class="pglist">${lista1}</ol><p class="msg">Siga os tabuleiros na ordem. Marque cada um quando terminar.${(st.ord||[]).length?` Os números nos nós são a ordem que o autor do guia recomenda para os raros, lendários e glifos (${st.ord.length} marcos).`:""}</p></div>
   <div><h3 style="margin:0 0 4px">${sel+1}. ${dual(boardName(bd.id),boardName(bd.id,EN()))}</h3><div class="pglegs">${leg}<span class="pgleg"><i style="background:#1d1515;border:1px solid #888"></i>não pego</span></div>${corpo}</div></div></section>`;
 }
 function setDe(id){const L0=L();const s=L0.ci&&L0.ci[id];if(!s)return null;const c=L0.cs&&L0.cs[s];return c?{id:s,nome:c[0],bon:c[1]}:null}
@@ -578,7 +636,7 @@ function vItens(){
     const det=ex.length||tp.length?`<details><summary class="mut" style="cursor:pointer">Afixos (${ex.length+tp.length})</summary><ul class="msg" style="padding-left:18px;margin:4px 0">${ex.map(t=>`<li>${esc(t)}</li>`).join("")}${tp.map(t=>`<li>Têmpera: ${esc(t)}</li>`).join("")}</ul></details>`:"";
     return `<tr><td><input type="checkbox" aria-label="Já tenho" data-done="${esc(k)}"${isDone(k)?" checked":""}></td><td class="mut">${esc(SLOTS[it.slot]||"")}</td><td>${dual(itemName(it),itemName(it,EN()))}${asp}${soc}${det}</td><td><span class="tag">${esc(it.kind)}${it.myth?" · mítico":""}${it.hor?" · horádrico":""}</span></td><td class="mut">${esc(whereDrops(it))}</td></tr>`}).join("");
   const miss=its.filter(it=>!isDone(dk(sk,"item",it.slot,it.id)));
-  return `${header(e.sel)}<div class="grid2"><section class="card"><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><h2>Itens e onde caem</h2><span class="mut">${have} de ${its.length} que você já tem</span><div style="flex:1"></div><label class="mut" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="hideHave"${S.hideHave?" checked":""}>Esconder o que já tenho</label></div>
+  return `${header(e.sel)}${notaHtml(e.p.notas&&e.p.notas.itens,"Dicas do guia: equipamento","itens")}<div class="grid2"><section class="card"><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><h2>Itens e onde caem</h2><span class="mut">${have} de ${its.length} que você já tem</span><div style="flex:1"></div><label class="mut" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="hideHave"${S.hideHave?" checked":""}>Esconder o que já tenho</label></div>
    <div style="overflow:auto"><table><thead><tr><th><span class="sr">Já tenho</span></th><th>Espaço</th><th>Item (no seu idioma)</th><th>Tipo</th><th>Onde cai</th></tr></thead><tbody>${rows}</tbody></table></div>
    <div><button class="btn ghost" id="copyNames">Copiar nomes para buscar no jogo</button></div></section>
    <aside class="card"><b>O que farmar primeiro</b>${rotaMini(b,e)}${farmSuggest(miss)}</aside></div>${conjuntosHtml(its,sk)}`;
@@ -762,7 +820,7 @@ function vHab(){
   const ex=S.itRk?rankExtras(T,pts,e.p):null;const temItens=(e.p.items||[]).length>0;
   const side=sel?treeSide(sel,pts,T,e,sk,b):`<p class="msg">Esta versão não tem pontos na árvore.</p>`;
   const lst=skills.map(n=>`<li><button class="tsk${sel&&sel.i===n.i?" on":""}" data-tnode="${n.i}"><span style="flex:1">${esc(nodeLabel(n))}</span><span class="mut" style="font-size:12px">${pts[n.i]}/${n.m}${ex&&ex[n.i]?` <b class="rkb">+${ex[n.i].tot}</b>`:""}</span></button></li>`).join("");
-  return `${header()}<div class="treegrid">
+  return `${header()}${barraBuild(e.p,T)}${notaHtml(e.p.notas&&e.p.notas.hab,"Dicas do guia: habilidades","hab")}${notaHtml(e.p.notas&&e.p.notas.merc,"Dicas do guia: mercenário","merc")}<div class="treegrid">
    <section class="card treecard" aria-label="Árvore de habilidades">
     <div class="tbar"><span class="tag">${total} pontos da build</span><span class="mut" style="font-size:12px">${CLS_NOME[CLS_KEY(b.cls)]||esc(b.cls)} · dados do jogo ${esc(ARV().jogo||"")}</span><div style="flex:1"></div>${temItens?`<label class="rktog" title="Soma os níveis que os itens equipados desta versão dão às habilidades"><input type="checkbox" id="itRk"${S.itRk?" checked":""}> Contar níveis dos itens</label>`:""}${treeTools(key)}</div>
     ${treeAviso(T,pts,b)}${treeSvgHtml(T,pts,null,key,sel&&sel.i,id=>{TREE_SEL[key]=id;render()},ex)}
@@ -983,6 +1041,7 @@ document.addEventListener("click",async ev=>{
   if(t.id==="copyNames"){const txt=namesOfCurrent();try{await navigator.clipboard.writeText(txt);t.textContent="Nomes copiados"}catch(e){prompt("Copie os nomes:",txt)}return}
   if(t.id==="wipe"){if(confirm("Apagar todas as marcações de progresso?")){S.done={};save();render()}return}
 });
+document.addEventListener("toggle",ev=>{const d=ev.target;if(d&&d.dataset&&d.dataset.nota){S.notaAberta[d.dataset.nota]=d.open;save()}},true);
 document.addEventListener("change",ev=>{
   if(ev.target&&ev.target.id==="itRk"){S.itRk=ev.target.checked;save();render();return}
   const t=ev.target;
@@ -1028,7 +1087,7 @@ document.addEventListener("click",async ev=>{
 });
 showVer();
 render();
-(async()=>{for(const b of S.builds.filter(x=>x.src==="maxroll"&&(x.pv||1)<7)){try{const nb=normaliseMaxroll(await fetchMaxroll(b.id),b.url);nb.id=b.id;S.builds=S.builds.map(x=>x.id===b.id?nb:x);save();render()}catch(e){}}})();
+(async()=>{for(const b of S.builds.filter(x=>x.src==="maxroll"&&(x.pv||1)<8)){try{const nb=normaliseMaxroll(await fetchMaxroll(b.id),b.url);nb.id=b.id;S.builds=S.builds.map(x=>x.id===b.id?nb:x);save();render()}catch(e){}}})();
 </script>
 </body>
 </html>
