@@ -67,14 +67,28 @@ for L in LANGS:
     tem = set()
     for k in u: tem.update(k.split(';'))
     novos = 0
+    chave = {}
+    for k in u:
+        for x in k.split(';'): chave[x] = k
+    corrigidos = 0
     for iid in itens:
         nm = stl(pasta, 'Item_' + iid).get('Name')
         if not nm: continue
         nm = re.sub(r'^[#\s]+', '', limpar(nm))
-        if iid not in tem or iid.startswith('Talisman_Charm_Set_'):
-            if iid not in u: novos += 1
-            desc = u.get(iid, ['', ''])[1] if iid in u else ''
-            u[iid] = [nm, desc]
+        k = chave.get(iid)
+        if k is None:
+            novos += 1; u[iid] = [nm, '']; chave[iid] = iid; continue
+        if u[k][0] == nm: continue
+        # o nome do jogo manda: tira o item do grupo com nome errado e guarda com o nome certo
+        desc = u[k][1]
+        resto = [x for x in k.split(';') if x != iid]
+        if resto:
+            u[';'.join(resto)] = u.pop(k)
+            for x in resto: chave[x] = ';'.join(resto)
+        else:
+            u.pop(k)
+        u[iid] = [nm, desc]; chave[iid] = iid; corrigidos += 1
+    print(L, corrigidos, 'nomes corrigidos pelo jogo')
     if MANTER_CONJ:
         json.dump(d, open(f, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
         print(L, novos, 'itens novos · conjuntos mantidos'); continue
