@@ -1,10 +1,9 @@
 {
-  "version": "0.15.0",
+  "version": "0.15.1",
   "data": "2026-12-03",
-  "dados": "2026-12-04-3.3.0.74415",
+  "dados": "2026-12-04-3.3.0.74415+sigilo",
   "notas": [
-    "Nova aba Planos de Guerra (Bênçãos de Tyrael) com as escolhas do guia",
-    "Filtros de saque do guia (Light, Medium, Strict) com botão Copiar na tela Itens"
+    "Chefes e Farm: como conseguir o Sigilo de Escalada (Astaroth)"
   ],
   "exe_minimo": "0.4.0"
 }

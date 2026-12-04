@@ -32,7 +32,7 @@ CHAVES = {
                  'como': 'Depois de matar um chefe de covil, às vezes aparece uma emboscada de Belial. Derrotar essa emboscada deixa cair a Chave Superior (e mais uma rodada de loot do chefe). Antes da Temporada 14 era a Casca do Traidor (Betrayer\'s Husk); alguns guias ainda falam em 2 Cascas.',
                  'uso': 'Abre o baú de Belial.'},
     'escalada': {'pt': 'Sigilo de Escalada', 'en': 'Escalation Sigil',
-                 'como': 'Use numa Masmorra Pesadelo em Escalada e siga a sequência de masmorras até o Covil de Astaroth. Confira no jogo de onde vêm os Sigilos de Escalada nesta temporada.',
+                 'como': 'Junte 5 Sigilos de Masmorra Pesadelo e transmute no Cubo Horádrico: saem 1 Sigilo de Escalada (os Sigilos de Pesadelo saem das masmorras ou são feitos no Ocultista com Pó de Sigilo). Nos Planos de Guerra (Geral), o nó Escalation Dungeons faz as atividades de Masmorra Pesadelo virarem Masmorras em Escalada com mais frequência. Use o Sigilo e siga as masmorras em sequência até o Covil de Astaroth.',
                  'uso': 'Entrada da Masmorra Pesadelo em Escalada (Planos de Guerra: Recurring Nightmare).'},
     'hordas': {'pt': 'Bússola das Hordas Infernais', 'en': 'Infernal Hordes Compass',
                'como': 'Entre nas Hordas Infernais com a Bússola e junte 666 Éter Ardente (Burning Aether) na mesma corrida para enfrentar Bartuc.',

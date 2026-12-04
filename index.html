@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="rush-d4-version" content="0.15.0">
+<meta name="rush-d4-version" content="0.15.1">
 <title>Rush D4</title>
 <style>
 :root{--bg:#110d0d;--side:#170f0f;--card:#181111;--card2:#221818;--line:#2c1d1d;--txt:#ede4da;--mut:#b9ada1;--acc:#e8735f;--acc2:#f39a88;--sel:#2a1515;--on:#3a1a16}
@@ -699,7 +699,8 @@ const FARM=[
  ["Masmorras do Codex","Para liberar os aspectos da build. Cada masmorra só precisa ser feita uma vez."],
  ["Chefes do Ladder (covis)","Para os únicos da build. Cada chefe tem a sua lista de drops; use as chaves de covil."],
  ["Fosso (The Pit)","Para subir o nível dos glifos do Paragon e conseguir materiais de masterwork."],
- ["Hordas Infernais","Muitos itens e materiais de uma vez quando a build já aguenta ondas grandes."]];
+ ["Hordas Infernais","Muitos itens e materiais de uma vez quando a build já aguenta ondas grandes."],
+ ["Masmorras em Escalada (Astaroth)","Três masmorras seguidas e Astaroth no fim. Precisa de Sigilo de Escalada: transmute 5 Sigilos de Masmorra Pesadelo no Cubo Horádrico. O nó Escalation Dungeons dos Planos de Guerra (Geral) faz aparecer mais delas no mapa."]];
 function vFarm(){
   const b=B();
   const sug=b?(()=>{const e=endSel(b);const sk="E"+e.i;return farmSuggest(e.p.items.filter(it=>!isDone(dk(sk,"item",it.slot,it.id))))})():'<p class="msg">Importe uma build para ver o que falta para ela.</p>';
