@@ -29,17 +29,17 @@ Error parsing #14268 data/base/meta/ParagonNode/Warlock_Rare_041.pgn
 Error parsing #14269 data/base/meta/ParagonNode/Warlock_Rare_042.pgn
 Error parsing #14275 data/base/meta/ParagonNode/Warlock_Rare_048.pgn
 == gerador
-nó lido da d4data: Generic_Rare_071
-nó lido da d4data: Generic_Magic_DamageInDemonform
-nó lido da d4data: Generic_Rare_072
-nó lido da d4data: Generic_Magic_DamageInShadowform
 nó lido da d4data: Generic_Magic_OverpowerDamage
+nó lido da d4data: Generic_Magic_DamageInDemonform
+nó lido da d4data: Generic_Magic_DamageInShadowform
+nó lido da d4data: Barbarian_Rare_030
 nó lido da d4data: Warlock_Rare_042
 nó lido da d4data: Warlock_Rare_019
 nó lido da d4data: Warlock_Rare_048
 nó lido da d4data: Generic_Rare_089
-nó lido da d4data: Barbarian_Rare_030
-nó lido da d4data: Generic_Magic_VolatileDamage
 nó lido da d4data: Warlock_Rare_041
+nó lido da d4data: Generic_Magic_VolatileDamage
+nó lido da d4data: Generic_Rare_072
+nó lido da d4data: Generic_Rare_071
 nó lido da d4data: Warlock_Rare_034
 paragon: 80 tabuleiros, 565 nós; idiomas: enUS, ptBR, zhCN
