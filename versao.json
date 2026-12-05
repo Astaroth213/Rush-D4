@@ -1,9 +1,10 @@
 {
-  "version": "0.16.1",
+  "version": "0.16.2",
   "data": "2026-12-04",
-  "dados": "2026-12-04-3.3.0.74415+codex2",
+  "dados": "2026-12-04-3.3.0.74415+codex3",
   "notas": [
-    "Origem de 69 aspectos novos corrigida: agora mostra que caem em lendários pelo mundo"
+    "Onde cai: 69 aspectos novos agora mostram que caem em lendários pelo mundo",
+    "Aspectos antigos da Jornada da Temporada e de masmorra sem nome com aviso próprio"
   ],
   "exe_minimo": "0.4.0"
 }

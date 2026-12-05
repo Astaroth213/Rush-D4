@@ -2,6 +2,8 @@
 
   cx : { "<id do aspecto>": [[masmorra, região], ...] }   (nomes no idioma do arquivo)
        lista vazia [] = o jogo marca o aspecto como "cai no mundo" (não sai de masmorra)
+       "j"  = prêmio antigo da Jornada da Temporada (não sai de masmorra)
+       "m"  = o jogo diz que sai de masmorra, mas não diz qual
 
 De onde vem:
   - dados do jogo (DiabloTools/d4data, pasta json/):
@@ -43,20 +45,25 @@ def pasta(*p):
 ASP, TR = pasta('base/meta/Aspect'), pasta('base/meta/TrackedReward')
 if not ASP or not TR: sys.exit('faltam base/meta/Aspect ou base/meta/TrackedReward')
 aspecto = {}  # sno do aspecto -> id do afixo (chave "a")
+arq = {}      # id do afixo -> nome do arquivo (para ligar a versão nova _x2 à antiga)
 for f in os.listdir(ASP):
     try: j = load(os.path.join(ASP, f))
     except Exception: continue
-    if j.get('snoAffix'): aspecto[j['__snoID__']] = str(j['snoAffix']['__raw__'])
+    if j.get('snoAffix'):
+        aspecto[j['__snoID__']] = str(j['snoAffix']['__raw__'])
+        arq[str(j['snoAffix']['__raw__'])] = f.lower().split('.')[0]
+porArq = {v: k for k, v in arq.items()}
 
 EN = load(os.path.join(REPO, 'data', 'enUS.json'))['a']
 liga = []        # (id do aspecto, mundo da masmorra, região)
-de_masmorra, do_mundo = set(), set()
+de_masmorra, do_mundo, jornada = set(), set(), set()
 for f in sorted(os.listdir(TR)):
     try: j = load(os.path.join(TR, f))
     except Exception: continue
     a = aspecto.get((j.get('snoAspect') or {}).get('__raw__'))
     if not a: continue
     if j.get('eSource') == 0: do_mundo.add(a); continue   # 0 = cai no mundo
+    if j.get('eSource') == 4: jornada.add(a); continue    # 4 = prêmio da Jornada da Temporada
     if j.get('eSource') != 2: continue                    # 2 = recompensa de masmorra
     de_masmorra.add(a)
     m = re.match(r'TR_ASP_(Frac|Hawe|Kehj|Scos|Step)_(.+)\.trd\.json$', f)
@@ -94,8 +101,14 @@ for L in LANGS:
         print(L, 'sem os textos das masmorras; mantendo os nomes traduzidos anteriores')
     for a in do_mundo:
         if a in EN and a not in cx and a not in de_masmorra: cx[a] = []
+    for a in de_masmorra:   # masmorra sem nome: a versão nova (_x2) herda a masmorra da antiga
+        if a in EN and a not in cx:
+            b = porArq.get(re.sub(r'_x2$', '', arq.get(a, '')))
+            cx[a] = cx[b] if b and b != a and isinstance(cx.get(b), list) and cx[b] else 'm'
+    for a in jornada:
+        if a in EN and a not in cx: cx[a] = 'j'
     d['cx'] = dict(sorted(cx.items(), key=lambda x: int(x[0])))
     if L == 'enUS': cx_en = d['cx']
     json.dump(d, open(f, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
     ex = d['cx'].get('578875')
-    print(L, sum(1 for v in cx.values() if v), 'aspectos com masmorra ·', sum(1 for v in cx.values() if not v), 'só no mundo', '(nomes em inglês: %d)' % sem if sem else '', '· ex.:', ex)
+    print(L, sum(1 for v in cx.values() if isinstance(v, list) and v), 'aspectos com masmorra ·', sum(1 for v in cx.values() if v == []), 'só no mundo ·', sum(1 for v in cx.values() if v == 'j'), 'jornada ·', sum(1 for v in cx.values() if v == 'm'), 'masmorra sem nome', '(nomes em inglês: %d)' % sem if sem else '', '· ex.:', ex)

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="rush-d4-version" content="0.16.1">
+<meta name="rush-d4-version" content="0.16.2">
 <title>Rush D4</title>
 <style>
 :root{--bg:#110d0d;--side:#170f0f;--card:#181111;--card2:#221818;--line:#2c1d1d;--txt:#ede4da;--mut:#b9ada1;--acc:#e8735f;--acc2:#f39a88;--sel:#2a1515;--on:#3a1a16}
@@ -411,6 +411,8 @@ function whereDrops(it){
   if(/^Selo/.test(it.kind))return"Qualquer selo lendário; confira os atributos na lista.";
   if(it.kind==="Palavra de runa")return"Monte com as runas: as runas caem em atividades de endgame e podem ser trocadas no vendedor de runas.";
   if(it.aspects.length){const m=cxDe(it.aspects[0]);
+    if(m==="j")return"Prêmio antigo da Jornada da Temporada. Não sai de masmorra: procure em lendários pelo mundo. Recicle (ou extraia no Ocultista) um lendário que tenha ele para liberar no Codex.";
+    if(m==="m")return"Codex de Poder: sai de uma masmorra, mas o jogo não informa qual (talvez Skovos). Também pode cair em lendários: recicle (ou extraia no Ocultista) um que tenha ele.";
     if(m&&m.length)return"Codex de Poder: complete uma vez a masmorra "+m.map(([d,r])=>d+" ("+r+")").join(" ou ")+". Ou extraia de um lendário no Ocultista.";
     if(m)return"Este aspecto não sai de masmorra: cai em lendários pelo mundo. Recicle (ou extraia no Ocultista) um lendário que tenha ele para liberar no Codex.";
     return"Masmorra deste aspecto não conhecida (aspecto novo ou de Skovos). Recicle (ou extraia no Ocultista) um lendário que tenha ele para liberar no Codex.";}
@@ -753,7 +755,7 @@ function farmSuggest(miss){
   const c={u:miss.filter(i=>i.kind==="Único").length,m:miss.filter(i=>i.kind==="Mítico").length,a:miss.filter(i=>i.kind!=="Único"&&i.kind!=="Mítico"&&i.aspects.length).length,r:miss.filter(i=>i.kind==="Palavra de runa").length};
   const out=[];
   if(c.a){const reg={};let sem=0;
-    for(const it of miss.filter(i=>i.kind!=="Único"&&i.kind!=="Mítico"&&i.aspects.length)){const m=cxDe(it.aspects[0]);if(!m||!m.length){sem++;continue}const [d,r]=m[0];(reg[r]=reg[r]||new Set()).add(d)}
+    for(const it of miss.filter(i=>i.kind!=="Único"&&i.kind!=="Mítico"&&i.aspects.length)){const m=cxDe(it.aspects[0]);if(!Array.isArray(m)||!m.length){sem++;continue}const [d,r]=m[0];(reg[r]=reg[r]||new Set()).add(d)}
     const rs=Object.keys(reg).sort();
     out.push(["Masmorras do Codex",c.a+" aspecto(s)",(rs.length?"Faça uma vez cada: "+rs.map(r=>r+": "+[...reg[r]].sort().join(", ")).join(" · ")+".":"Cada aspecto fica no Codex de Poder depois que você completa a masmorra dele uma vez.")+(sem?" "+sem+" aspecto(s) não saem de masmorra (ou a masmorra não é conhecida): recicle um lendário que tenha o aspecto.":"")])}
   if(c.u&&!CHF())out.push(["Chefes do Ladder",c.u+" único(s)","Os únicos caem dos chefes que têm o item na lista deles. Use as chaves de covil."]);
