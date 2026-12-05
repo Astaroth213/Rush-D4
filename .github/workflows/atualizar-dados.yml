@@ -46,7 +46,7 @@ jobs:
         run: |
           git clone --depth 1 --filter=blob:none --sparse https://github.com/DiabloTools/d4data d4data
           cd d4data
-          git sparse-checkout set --no-cone /parse.js /definitions.json /attributeList.json /TactKey.js /json/snoGroups.json /json/snoFileInfo.json /json/base/meta/GameBalance/SkillTreeRewards.gam.json /json/base/meta/GameBalance/Warplans_SkillTreeRewards.gam.json /json/GBID.json /json/base/meta/ParagonNode/ /json/base/meta/ParagonBoard/ /json/base/meta/ParagonThreshold/ /json/base/meta/Aspect/ '/json/base/meta/TrackedReward/TR_ASP_*' '/json/enUS_Text/meta/StringList/World_DGN_*' '/json/enUS_Text/meta/StringList/Zone_*'
+          git sparse-checkout set --no-cone /parse.js /definitions.json /attributeList.json /TactKey.js /json/snoGroups.json /json/snoFileInfo.json /json/base/meta/GameBalance/SkillTreeRewards.gam.json /json/base/meta/GameBalance/Warplans_SkillTreeRewards.gam.json /json/GBID.json /json/base/meta/ParagonNode/ /json/base/meta/ParagonBoard/ /json/base/meta/ParagonThreshold/ /json/base/meta/Aspect/ /json/base/meta/TrackedReward/ '/json/enUS_Text/meta/StringList/World_DGN_*' '/json/enUS_Text/meta/StringList/Zone_*'
           cp json/base/meta/GameBalance/SkillTreeRewards.gam.json rewards_anterior.json || true
           mkdir -p /tmp/pgn_repo && cp json/base/meta/ParagonNode/*.json /tmp/pgn_repo/ 2>/dev/null || true
           git clone https://github.com/WoW-Tools/CASCExplorer CASCExplorer

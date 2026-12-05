@@ -1,10 +1,9 @@
 {
-  "version": "0.16.0",
-  "data": "2026-12-03",
-  "dados": "2026-12-04-3.3.0.74415+sigilo",
+  "version": "0.16.1",
+  "data": "2026-12-04",
+  "dados": "2026-12-04-3.3.0.74415+codex2",
   "notas": [
-    "Dicas do guia traduzidas automaticamente (botões Português / Original)",
-    "Filtros de saque copiados com os nomes das regras em português"
+    "Origem de 69 aspectos novos corrigida: agora mostra que caem em lendários pelo mundo"
   ],
   "exe_minimo": "0.4.0"
 }

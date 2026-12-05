@@ -6,6 +6,8 @@
 De onde vem:
   - dados do jogo (DiabloTools/d4data, pasta json/):
       base/meta/TrackedReward/TR_ASP_<Região>_<Masmorra>.trd  -> o aspecto que a masmorra dá ao ser completada
+      base/meta/TrackedReward/*.trd (todos)                   -> origem de cada aspecto (0 = mundo, 2 = masmorra);
+                                                                 os aspectos novos (_x2) têm arquivos sem o prefixo TR_ASP_
       base/meta/Aspect/*.asp                                 -> o id do aspecto (o mesmo de data/<idioma>.json "a")
       <idioma>_Text/meta/StringList/World_DGN_*.stl, Zone_*.stl -> nomes oficiais das masmorras e regiões
     Isso cobre as 5 regiões do jogo base (Picos Partidos, Estepes Secas, Scosglen, Hawezar, Kehjistan).
@@ -50,7 +52,6 @@ EN = load(os.path.join(REPO, 'data', 'enUS.json'))['a']
 liga = []        # (id do aspecto, mundo da masmorra, região)
 de_masmorra, do_mundo = set(), set()
 for f in sorted(os.listdir(TR)):
-    if not f.startswith('TR_ASP_'): continue
     try: j = load(os.path.join(TR, f))
     except Exception: continue
     a = aspecto.get((j.get('snoAspect') or {}).get('__raw__'))
