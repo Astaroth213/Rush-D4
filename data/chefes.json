@@ -1,13 +1,14 @@
 {
  "temporada": 16,
  "nome": "Tyrael's Gambit",
- "atualizado": "2026-12-01",
+ "atualizado": "2026-12-08",
  "patch": "3.3.0",
  "regras": [
   "Chefes de covil abrem a partir do Tormento 1. A luta é livre; a chave abre o baú (Hoard) depois.",
   "Belial deixa escolher a lista de outro chefe e tem chance bem maior de item mítico.",
   "O troféu de cada chefe pode ser transmutado no Cubo Horádrico em itens do baú daquele chefe.",
-  "Planos de Guerra (Temporada 16): o nó Exotic Armory faz os baús (Hoard) darem 1 único genérico garantido a mais."
+  "Planos de Guerra (Temporada 16): o nó Exotic Armory faz os baús (Hoard) darem 1 único genérico garantido a mais.",
+  "Conselho dos Ceifadores (Temporada 16): ainda sem lista própria de únicos publicada; as fontes falam em chance alta de mítico."
  ],
  "chaves": {
   "covil": {
@@ -25,8 +26,8 @@
   "superior": {
    "pt": "Chave de Covil Superior",
    "en": "Superior Lair Key",
-   "como": "Depois de matar um chefe de covil, às vezes aparece uma emboscada de Belial. Derrotar essa emboscada deixa cair a Chave Superior (e mais uma rodada de loot do chefe). Antes da Temporada 14 era a Casca do Traidor (Betrayer's Husk); alguns guias ainda falam em 2 Cascas.",
-   "uso": "Abre o baú de Belial."
+   "como": "Depois de matar um chefe de covil, às vezes aparece uma emboscada de Belial. Derrotar essa emboscada deixa cair a Chave Superior (e mais uma rodada de loot do chefe). Só cai no Tormento. A aoeah cita também as Deathtoll Chambers como fonte. Antes da Temporada 14 era a Casca do Traidor (Betrayer's Husk); alguns guias ainda falam em 2 Cascas.",
+   "uso": "Abre o baú de Belial e o baú do Conselho dos Ceifadores (1 chave por jogador)."
   },
   "escalada": {
    "pt": "Sigilo de Escalada",
@@ -43,7 +44,7 @@
   "tristram": {
    "pt": "Entrada em Uber Tristram",
    "en": "Uber Tristram entrance",
-   "como": "Desde a Temporada 16, Diablo, Mefisto e Baal são Chefes de Covil, com entrada em Uber Tristram. Os Pesadelos Despertos (Waking Nightmares) continuam e abrem com Chave de Masmorra Pesadelo.",
+   "como": "Desde a Temporada 16, Diablo, Mefisto e Baal são Chefes de Covil, com entrada em Uber Tristram. A luta é livre; cada jogador precisa de 1 Moeda da Sorte de Wirt (Wirt's Lucky Coin) para abrir o próprio baú. Os Pesadelos Despertos (Waking Nightmares) continuam e abrem com Chave de Masmorra Pesadelo.",
    "uso": "Acesso aos Males Supremos como Chefes de Covil."
   }
  },
@@ -685,17 +686,108 @@
      "Ring_Unique_Generic_108"
     ]
    }
+  },
+  {
+   "id": "ceifadores",
+   "pt": "Conselho dos Ceifadores",
+   "en": "Reaper Council (Corrupted + Fractured Reaper)",
+   "nivel": "Temporada",
+   "local": "Limiar do Pandemônio · Zarbinzet, Hawezar (Pandemonium Threshold) · só no reino sazonal; libera depois da missão da temporada",
+   "chave": "superior",
+   "trofeu": "",
+   "itens": {
+    "*": [
+     "2HStaff_Unique_Generic_100;S14_2HStaff_Unique_Generic_100",
+     "1HSword_Unique_Generic_001;S14_1HSword_Unique_Generic_001",
+     "1HSword_Unique_Generic_002;S14_1HSword_Unique_Generic_002",
+     "Glaive_Unique_Spiritborn_014_x1;S14_Glaive_Unique_Spiritborn_014_x1",
+     "2HPolearm_Unique_Generic_001;S14_2HPolearm_Unique_Generic_001",
+     "2HSword_Unique_Generic_001;S14_2HSword_Unique_Generic_001",
+     "Helm_Unique_Generic_001;S14_Helm_Unique_Generic_001",
+     "Helm_Unique_Generic_002;S14_Helm_Unique_Generic_002",
+     "Helm_Unique_Generic_004;S14_Helm_Unique_Generic_004",
+     "Chest_Unique_Generic_103;S14_Chest_Unique_Generic_103",
+     "Chest_Unique_Generic_127;S14_Chest_Unique_Generic_127",
+     "Amulet_Unique_Generic_100;S14_Amulet_Unique_Generic_100",
+     "Ring_Unique_Generic_101;S14_Ring_Unique_Generic_104"
+    ]
+   }
   }
  ],
  "divergem": {
-  "Pants_Unique_Warlock_004": "fera",
-  "1HWand_Unique_Sorc_101": "fera",
-  "S05_BSK_2HStaff_Unique_Sorcerer_001": "varshan",
-  "S10_S05_BSK_2HStaff_Unique_Sorcerer_001_Boots": "varshan",
-  "S10_S05_BSK_2HStaff_Unique_Sorcerer_001_Chest": "varshan",
-  "S10_S05_BSK_2HStaff_Unique_Sorcerer_001_Gloves": "varshan",
-  "S10_S05_BSK_2HStaff_Unique_Sorcerer_001_Helm": "varshan",
-  "S10_S05_BSK_2HStaff_Unique_Sorcerer_001_Legs": "varshan"
+  "Chest_Unique_Barb_102_x2": "urivar",
+  "Chest_Unique_Necro_101": "urivar",
+  "Chest_Unique_Necro_101_x2": "urivar",
+  "Ring_Unique_Barb_100": "grigoire",
+  "S10_Ring_Unique_Barb_100_Boots": "grigoire",
+  "S10_Ring_Unique_Barb_100_Chest": "grigoire",
+  "S10_Ring_Unique_Barb_100_Gloves": "grigoire",
+  "S10_Ring_Unique_Barb_100_Helm": "grigoire",
+  "S10_Ring_Unique_Barb_100_Legs": "grigoire",
+  "Gloves_Unique_Necro_101": "grigoire",
+  "Gloves_Unique_Rogue_102": "grigoire",
+  "Ring_Unique_Rogue_102": "grigoire",
+  "S10_Ring_Unique_Rogue_102_Boots": "grigoire",
+  "S10_Ring_Unique_Rogue_102_Chest": "grigoire",
+  "S10_Ring_Unique_Rogue_102_Gloves": "grigoire",
+  "S10_Ring_Unique_Rogue_102_Helm": "grigoire",
+  "S10_Ring_Unique_Rogue_102_Legs": "grigoire",
+  "Helm_Unique_Necro_101": "fera",
+  "Boots_Unique_Rogue_101": "fera",
+  "Ring_Unique_Rogue_101": "fera",
+  "S10_Ring_Unique_Rogue_101_Boots": "fera",
+  "S10_Ring_Unique_Rogue_101_Chest": "fera",
+  "S10_Ring_Unique_Rogue_101_Gloves": "fera",
+  "S10_Ring_Unique_Rogue_101_Helm": "fera",
+  "S10_Ring_Unique_Rogue_101_Legs": "fera",
+  "Amulet_Unique_Barb_102_x2": "varshan",
+  "1HAxe_Unique_Druid_100": "varshan",
+  "1HScythe_Unique_Necro_100": "varshan",
+  "S10_1HScythe_Unique_Necro_100_Boots": "varshan",
+  "S10_1HScythe_Unique_Necro_100_Chest": "varshan",
+  "S10_1HScythe_Unique_Necro_100_Gloves": "varshan",
+  "S10_1HScythe_Unique_Necro_100_Helm": "varshan",
+  "S10_1HScythe_Unique_Necro_100_Legs": "varshan",
+  "Amulet_Unique_Barb_104_x2": "zir",
+  "Amulet_Unique_Necro_100": "zir",
+  "S10_Amulet_Unique_Necro_100_Boots": "zir",
+  "S10_Amulet_Unique_Necro_100_Chest": "zir",
+  "S10_Amulet_Unique_Necro_100_Gloves": "zir",
+  "S10_Amulet_Unique_Necro_100_Helm": "zir",
+  "S10_Amulet_Unique_Necro_100_Legs": "zir",
+  "Amulet_Unique_Necro_100_x2": "zir",
+  "2HStaff_Unique_Sorc_101_x2": "zir",
+  "Boots_Unique_Barb_101": "duriel",
+  "S10_Boots_Unique_Barb_101_Chest": "duriel",
+  "S10_Boots_Unique_Barb_101_Gloves": "duriel",
+  "S10_Boots_Unique_Barb_101_Helm": "duriel",
+  "S10_Boots_Unique_Barb_101_Legs": "duriel",
+  "Helm_Unique_Druid_102": "duriel",
+  "Quarterstaff_Unique_Spiritborn_016_x1": "duriel",
+  "S10_Quarterstaff_Unique_Spiritborn_016_x1_Boots": "duriel",
+  "S10_Quarterstaff_Unique_Spiritborn_016_x1_Chest": "duriel",
+  "S10_Quarterstaff_Unique_Spiritborn_016_x1_Gloves": "duriel",
+  "S10_Quarterstaff_Unique_Spiritborn_016_x1_Helm": "duriel",
+  "S10_Quarterstaff_Unique_Spiritborn_016_x1_Legs": "duriel",
+  "Helm_Unique_Druid_100": "arauto",
+  "S10_Helm_Unique_Druid_100_Boots": "arauto",
+  "S10_Helm_Unique_Druid_100_Chest": "arauto",
+  "S10_Helm_Unique_Druid_100_Gloves": "arauto",
+  "S10_Helm_Unique_Druid_100_Legs": "arauto",
+  "Helm_Unique_Druid_100_x2": "arauto",
+  "Boots_Unique_Necro_100": "arauto",
+  "Pants_Unique_Necro_102": "arauto",
+  "Pants_Unique_Rogue_004": "arauto",
+  "Gloves_Unique_Sorc_002": "arauto",
+  "Gloves_Unique_Sorc_102_x2": "arauto",
+  "Gloves_Unique_Sorc_103_x2": "arauto",
+  "Chest_Unique_Spiritborn_013_x1": "arauto",
+  "S10_Chest_Unique_Spiritborn_013_x1_Boots": "arauto",
+  "S10_Chest_Unique_Spiritborn_013_x1_Gloves": "arauto",
+  "S10_Chest_Unique_Spiritborn_013_x1_Helm": "arauto",
+  "S10_Chest_Unique_Spiritborn_013_x1_Legs": "arauto",
+  "Amulet_Unique_Necro_102": "andariel",
+  "1HSword_Unique_Warlock_001": "andariel"
  },
  "belial": {
   "id": "belial",
@@ -753,11 +845,10 @@
   "Ring_Unique_Generic_101;S14_Ring_Unique_Generic_104"
  ],
  "fontes": [
-  "notas do patch 3.3.0 (icy-veins.com)",
+  "notas do patch 3.3.0 (news.blizzard.com)",
   "op.gg/diablo4/boss-loot-tables",
-  "aoeah.com (Season 15 boss loot table)",
-  "lfcarry.com",
-  "timesaver.gg",
-  "allthings.how"
+  "aoeah.com (Season 16 boss loot table)",
+  "d4guides.gg",
+  "timesaver.gg"
  ]
 }

@@ -1,9 +1,9 @@
 """Gera data/chefes.json: tabela de drops dos chefes da Temporada 16 (Tyrael's Gambit, patch 3.3.0).
 
-Fontes conferidas em 30/11/2026:
+Fontes conferidas em 30/11/2026 e de novo em 08/12/2026:
   - op.gg/diablo4/boss-loot-tables (lista principal, por classe)
-  - aoeah.com (Season 15 boss loot table) para conferir; onde divergem, o item fica nos dois chefes com aviso
-  - icy-veins / lfcarry / timesaver / allthings.how para chaves, níveis e como farmar
+  - aoeah.com (Season 16 boss loot table, 04/12/2026) para conferir; onde divergem, o item fica nos dois chefes com aviso
+  - d4guides.gg (Reaper bosses) / timesaver.gg / notas do patch 3.3.0 para chaves, níveis e como farmar
 Os nomes dos itens são casados com os nomes oficiais em data/enUS.json (Diablo4Companion).
 
 Uso: python3 tools/gerar_chefes.py
@@ -29,8 +29,8 @@ CHAVES = {
               'como': 'Cai dos baús dos chefes Iniciantes (Varshan, Grigoire, Fera no Gelo, Lorde Zir, Urivar). Ou seja: farme os Iniciantes com Chaves de Covil e junte as Maiores.',
               'uso': 'Abre o baú dos chefes Maiores (Duriel, Andariel, Arauto do Ódio, Carniceiro).'},
     'superior': {'pt': 'Chave de Covil Superior', 'en': 'Superior Lair Key',
-                 'como': 'Depois de matar um chefe de covil, às vezes aparece uma emboscada de Belial. Derrotar essa emboscada deixa cair a Chave Superior (e mais uma rodada de loot do chefe). Antes da Temporada 14 era a Casca do Traidor (Betrayer\'s Husk); alguns guias ainda falam em 2 Cascas.',
-                 'uso': 'Abre o baú de Belial.'},
+                 'como': 'Depois de matar um chefe de covil, às vezes aparece uma emboscada de Belial. Derrotar essa emboscada deixa cair a Chave Superior (e mais uma rodada de loot do chefe). Só cai no Tormento. A aoeah cita também as Deathtoll Chambers como fonte. Antes da Temporada 14 era a Casca do Traidor (Betrayer\'s Husk); alguns guias ainda falam em 2 Cascas.',
+                 'uso': 'Abre o baú de Belial e o baú do Conselho dos Ceifadores (1 chave por jogador).'},
     'escalada': {'pt': 'Sigilo de Escalada', 'en': 'Escalation Sigil',
                  'como': 'Junte 5 Sigilos de Masmorra Pesadelo e transmute no Cubo Horádrico: saem 1 Sigilo de Escalada (os Sigilos de Pesadelo saem das masmorras ou são feitos no Ocultista com Pó de Sigilo). Nos Planos de Guerra (Geral), o nó Escalation Dungeons faz as atividades de Masmorra Pesadelo virarem Masmorras em Escalada com mais frequência. Use o Sigilo e siga as masmorras em sequência até o Covil de Astaroth.',
                  'uso': 'Entrada da Masmorra Pesadelo em Escalada (Planos de Guerra: Recurring Nightmare).'},
@@ -38,7 +38,7 @@ CHAVES = {
                'como': 'Entre nas Hordas Infernais com a Bússola e junte 666 Éter Ardente (Burning Aether) na mesma corrida para enfrentar Bartuc.',
                'uso': 'Entrada das Hordas Infernais.'},
     'tristram': {'pt': 'Entrada em Uber Tristram', 'en': 'Uber Tristram entrance',
-                 'como': 'Desde a Temporada 16, Diablo, Mefisto e Baal são Chefes de Covil, com entrada em Uber Tristram. Os Pesadelos Despertos (Waking Nightmares) continuam e abrem com Chave de Masmorra Pesadelo.',
+                 'como': 'Desde a Temporada 16, Diablo, Mefisto e Baal são Chefes de Covil, com entrada em Uber Tristram. A luta é livre; cada jogador precisa de 1 Moeda da Sorte de Wirt (Wirt\'s Lucky Coin) para abrir o próprio baú. Os Pesadelos Despertos (Waking Nightmares) continuam e abrem com Chave de Masmorra Pesadelo.',
                  'uso': 'Acesso aos Males Supremos como Chefes de Covil.'},
 }
 
@@ -102,6 +102,8 @@ B = [
  ('supremos', 'Baal · Mefisto · Diablo', 'Prime Evils', 'Covil', 'Uber Tristram (entrada dos Chefes de Covil) · também nos Pesadelos Despertos', 'tristram', '', {
    '*': ["Arioc's Needle", "Henri's Perquisition", 'In-Geom', "Messerschmidt's Reaver", 'The Furnace', "Leoric's Crown", 'Nemesis Bracers', "Squirt's Blouse", 'Stone of Jordan']}),
 ]
+# Temporada 16: Conselho dos Ceifadores (Ceifador Corrompido + Ceifador Fraturado), só no reino sazonal.
+# Ainda não há lista própria de únicos publicada (op.gg: "still being verified"); as fontes citam os míticos.
 # Temporada 16: nós dos Planos de Guerra que garantem os únicos de um chefe (notas do patch 3.3.0)
 PLANOS = {
     'grigoire': "Grigoire's Gambit: o Cavaleiro de Grigoire sempre solta únicos do Grigoire.",
@@ -111,14 +113,25 @@ PLANOS = {
     'fera': "Out of the Cold: a Fera no Gelo aparece junto com o chefe da Masmorra Pesadelo e sempre solta os itens dela.",
     'astaroth': "Dog of Astaroth: matar o Cão de Astaroth sempre solta únicos de Astaroth.",
 }
-# onde as duas fontes discordam: o item também pode estar neste outro chefe
-DIVERGE = {'Morlu Fleshward': 'fera', 'The Oculus': 'fera', 'Vox Omnium': 'varshan'}
+# onde as duas fontes discordam (op.gg x aoeah Temporada 16): o item também pode estar neste outro chefe
+DIVERGE = {"The Relentless Heart": 'urivar', "Blood Artisan's Cuirass": 'urivar', 'Vengeful Sinew': 'urivar',
+           'Ring of Red Furor': 'grigoire', "Cruor's Embrace": 'grigoire', 'Bands of Ichorous Rose': 'grigoire', "Saboteur's Signet": 'grigoire',
+           'The Undercrown': 'fera', "Assassin's Stride": 'fera', "Scoundrel's Kiss": 'fera',
+           'Emblem of Staalbreak': 'varshan', 'Waxing Gibbous': 'varshan', 'Black River': 'varshan',
+           "Nomad's Longing Heart": 'zir', "Deathspeaker's Pendant": 'zir', 'Red Blessing': 'zir', 'Staff of Zerae': 'zir',
+           'Hooves of the Mountain God': 'duriel', "Gathlen's Birthright": 'duriel', 'Rod of Kepeleke': 'duriel',
+           'Tempest Roar': 'arauto', 'Will of Stone': 'arauto', 'Greaves of the Empty Tomb': 'arauto', "Indira's Memory": 'arauto',
+           'Eyes in the Dark': 'arauto', 'Gloves of the Illuminator': 'arauto', 'Levin Grasp': 'arauto', 'Rimeblood': 'arauto', 'Jacinth Shell': 'arauto',
+           'Will of Rathma': 'andariel', 'Elegy': 'andariel'}
 
 GERAL = ['Azurewrath', 'Rustbitten Dirk', 'Shard of Verathiel', "The Butcher's Cleaver", 'Thousand-Eye Reaver', 'Crown of Lucion', 'Endurant Faith', 'Fists of Fate', 'Flickerstep',
          'Frostburn', 'Godslayer Crown', "Paingorger's Gauntlets", 'Penitent Greaves', "Rakanoth's Wake", 'Razorplate', 'Soulbrand', 'Tassets of the Dawning Sky', 'Temerity', "Tibault's Will",
          'Wyrdskin', "Yen's Blessing", "Banished Lord's Talisman", 'Blood-Mad Idol', "Locran's Talisman", "Mother's Embrace", 'Signet of Pelghain', "Thundergod's Blessing", 'Wendigo Brand', "X'Fal's Corroded Signet"]
 MITICOS = ['Ahavarion, Spear of Lycander', 'Doombringer', "El'Druin, Sword of Justice", 'Nesekem, the Herald', 'Shattered Vow', 'The Grandfather', "Andariel's Visage", 'Harlequin Crest',
            'Heir of Perdition', 'Shroud of False Death', "Tyrael's Might", 'Melted Heart of Selig', 'Ring of Starless Skies']
+B.append(('ceifadores', 'Conselho dos Ceifadores', 'Reaper Council (Corrupted + Fractured Reaper)', 'Temporada',
+          'Limiar do Pandemônio · Zarbinzet, Hawezar (Pandemonium Threshold) · só no reino sazonal; libera depois da missão da temporada', 'superior', '',
+          {'*': MITICOS}))
 
 faltou = set()
 def ids(names):
@@ -138,15 +151,16 @@ for bid, pt, en, nivel, local, chave, trofeu, itens in B:
 dv = {}
 for n, outro in DIVERGE.items():
     for k in BYNAME.get(norm(n), []): dv[k] = outro
-out = {'temporada': 16, 'nome': "Tyrael's Gambit", 'atualizado': '2026-12-01', 'patch': '3.3.0',
+out = {'temporada': 16, 'nome': "Tyrael's Gambit", 'atualizado': '2026-12-08', 'patch': '3.3.0',
        'regras': ['Chefes de covil abrem a partir do Tormento 1. A luta é livre; a chave abre o baú (Hoard) depois.',
                   'Belial deixa escolher a lista de outro chefe e tem chance bem maior de item mítico.',
                   'O troféu de cada chefe pode ser transmutado no Cubo Horádrico em itens do baú daquele chefe.',
-                  'Planos de Guerra (Temporada 16): o nó Exotic Armory faz os baús (Hoard) darem 1 único genérico garantido a mais.'],
+                  'Planos de Guerra (Temporada 16): o nó Exotic Armory faz os baús (Hoard) darem 1 único genérico garantido a mais.',
+                  'Conselho dos Ceifadores (Temporada 16): ainda sem lista própria de únicos publicada; as fontes falam em chance alta de mítico.'],
        'chaves': CHAVES, 'chefes': chefes, 'divergem': dv,
        'belial': {'id': 'belial', 'pt': 'Belial, Senhor das Mentiras', 'en': 'Belial, Lord of Lies', 'nivel': 'Exaltado', 'local': 'Palácio do Enganador · Kehjistan (oeste do ponto de Tarsarak)', 'chave': 'superior',
                   'planos': 'Infernal Deception (Hordas Infernais): cada onda concluída dá 10% de chance de Belial aparecer no fim da corrida.'},
        'geral': ids(GERAL), 'miticos': ids(MITICOS),
-       'fontes': ['notas do patch 3.3.0 (icy-veins.com)', 'op.gg/diablo4/boss-loot-tables', 'aoeah.com (Season 15 boss loot table)', 'lfcarry.com', 'timesaver.gg', 'allthings.how']}
+       'fontes': ['notas do patch 3.3.0 (news.blizzard.com)', 'op.gg/diablo4/boss-loot-tables', 'aoeah.com (Season 16 boss loot table)', 'd4guides.gg', 'timesaver.gg']}
 json.dump(out, open(os.path.join(REPO, 'data', 'chefes.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
 print('chefes:', len(chefes), '· itens sem nome oficial:', sorted(faltou))
