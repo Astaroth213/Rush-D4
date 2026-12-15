@@ -1,8 +1,8 @@
 {
  "temporada": 16,
  "nome": "Tyrael's Gambit",
- "atualizado": "2026-12-08",
- "patch": "3.3.0",
+ "atualizado": "2026-12-15",
+ "patch": "3.3.1",
  "regras": [
   "Chefes de covil abrem a partir do Tormento 1. A luta é livre; a chave abre o baú (Hoard) depois.",
   "Belial deixa escolher a lista de outro chefe e tem chance bem maior de item mítico.",
@@ -14,7 +14,7 @@
   "covil": {
    "pt": "Chave de Covil",
    "en": "Lair Key",
-   "como": "Cai em Planos de Guerra, Helltide, Chefes Mundiais, eventos de Legião e no baú da Árvore dos Sussurros. Na Temporada 15 a rota mais rápida é a Helltide.",
+   "como": "Cai em Planos de Guerra, Helltide, Chefes Mundiais, eventos de Legião, Subcidade de Kurast (Undercity) e no baú da Árvore dos Sussurros. Na Temporada 15 a rota mais rápida é a Helltide.",
    "uso": "Abre o baú (Hoard) dos chefes Iniciantes depois da luta. A luta em si é livre."
   },
   "maior": {
@@ -44,7 +44,7 @@
   "tristram": {
    "pt": "Entrada em Uber Tristram",
    "en": "Uber Tristram entrance",
-   "como": "Desde a Temporada 16, Diablo, Mefisto e Baal são Chefes de Covil, com entrada em Uber Tristram. A luta é livre; cada jogador precisa de 1 Moeda da Sorte de Wirt (Wirt's Lucky Coin) para abrir o próprio baú. Os Pesadelos Despertos (Waking Nightmares) continuam e abrem com Chave de Masmorra Pesadelo.",
+   "como": "Desde a Temporada 16, Diablo, Mefisto e Baal são Chefes de Covil, com entrada em Uber Tristram. A luta é livre; cada jogador precisa de 1 Moeda da Sorte de Wirt (Wirt's Lucky Coin) para abrir o próprio baú. A fonte de Tristram não é mais a entrada (desativada no patch 3.3.1). Os Pesadelos Despertos (Waking Nightmares) continuam e abrem com Chave de Masmorra Pesadelo.",
    "uso": "Acesso aos Males Supremos como Chefes de Covil."
   }
  },
@@ -70,6 +70,7 @@
      "Totem_Unique_Druid_101_x1;x1_unique_druid_127"
     ],
     "Necromancer": [
+     "1HScythe_Unique_Necro_100;S10_1HScythe_Unique_Necro_100_Boots;S10_1HScythe_Unique_Necro_100_Chest;S10_1HScythe_Unique_Necro_100_Gloves;S10_1HScythe_Unique_Necro_100_Helm;S10_1HScythe_Unique_Necro_100_Legs",
      "Gloves_Unique_Necro_103",
      "S05_BSK_1HSword_Unique_Generic_001;S05_BSK_Generic_004",
      "Gloves_Unique_Necro_102;S10_Gloves_Unique_Necro_102_Boots;S10_Gloves_Unique_Necro_102_Chest;S10_Gloves_Unique_Necro_102_Helm;S10_Gloves_Unique_Necro_102_Legs"
@@ -231,6 +232,7 @@
     ],
     "Necromancer": [
      "Gloves_Unique_Necro_101",
+     "Amulet_Unique_Necro_100;S10_Amulet_Unique_Necro_100_Boots;S10_Amulet_Unique_Necro_100_Chest;S10_Amulet_Unique_Necro_100_Gloves;S10_Amulet_Unique_Necro_100_Helm;S10_Amulet_Unique_Necro_100_Legs",
      "2HSword_Unique_Necro_100",
      "Ring_Unique_Generic_102;S10_Ring_Unique_Generic_102_Boots;S10_Ring_Unique_Generic_102_Chest;S10_Ring_Unique_Generic_102_Gloves;S10_Ring_Unique_Generic_102_Helm;S10_Ring_Unique_Generic_102_Legs"
     ],
@@ -285,6 +287,7 @@
      "Boots_Unique_Generic_003"
     ],
     "Necromancer": [
+     "Chest_Unique_Necro_101",
      "1HFocus_Unique_Necro_100;S10_1HFocus_Unique_Necro_100_Boots;S10_1HFocus_Unique_Necro_100_Chest;S10_1HFocus_Unique_Necro_100_Gloves;S10_1HFocus_Unique_Necro_100_Helm;S10_1HFocus_Unique_Necro_100_Legs",
      "Amulet_Unique_Necro_102",
      "Boots_Unique_Generic_003"
@@ -455,10 +458,13 @@
      "1HMace_Unique_Druid_001;S10_1HMace_Unique_Druid_001_Boots;S10_1HMace_Unique_Druid_001_Chest;S10_1HMace_Unique_Druid_001_Gloves;S10_1HMace_Unique_Druid_001_Helm;S10_1HMace_Unique_Druid_001_Legs",
      "1HTotem_Unique_Druid_01_x2",
      "Ring_Unique_Druid_07_x2",
-     "Pants_Unique_Generic_100"
+     "Pants_Unique_Generic_100",
+     "Helm_Unique_Druid_100;S10_Helm_Unique_Druid_100_Boots;S10_Helm_Unique_Druid_100_Chest;S10_Helm_Unique_Druid_100_Gloves;S10_Helm_Unique_Druid_100_Legs"
     ],
     "Necromancer": [
      "Boots_Unique_Necro_102",
+     "Boots_Unique_Necro_100",
+     "Pants_Unique_Necro_102",
      "Ring_Unique_Necro_100_x2",
      "Pants_Unique_Generic_100",
      "1HShield_Unique_Necro_101"
@@ -476,6 +482,7 @@
     ],
     "Sorcerer": [
      "Gloves_Unique_Sorc_101",
+     "Gloves_Unique_Sorc_002",
      "Gloves_Unique_Sorc_143_x1;x1_unique_sorc_143",
      "Ring_Unique_Sorc_101",
      "Pants_Unique_Generic_100"
@@ -692,7 +699,7 @@
    "pt": "Conselho dos Ceifadores",
    "en": "Reaper Council (Corrupted + Fractured Reaper)",
    "nivel": "Temporada",
-   "local": "Limiar do Pandemônio · Zarbinzet, Hawezar (Pandemonium Threshold) · só no reino sazonal; libera depois da missão da temporada",
+   "local": "Limiar do Pandemônio (Pandemonium Threshold) · entradas perto de Cerrigar (Scosglen) e em Serac Rapture (Picos Partidos); alguns guias ainda citam Zarbinzet (Hawezar), o local anunciado antes · só no reino sazonal; libera depois da missão da temporada",
    "chave": "superior",
    "trofeu": "",
    "itens": {
@@ -716,7 +723,6 @@
  ],
  "divergem": {
   "Chest_Unique_Barb_102_x2": "urivar",
-  "Chest_Unique_Necro_101": "urivar",
   "Chest_Unique_Necro_101_x2": "urivar",
   "Ring_Unique_Barb_100": "grigoire",
   "S10_Ring_Unique_Barb_100_Boots": "grigoire",
@@ -742,19 +748,7 @@
   "S10_Ring_Unique_Rogue_101_Legs": "fera",
   "Amulet_Unique_Barb_102_x2": "varshan",
   "1HAxe_Unique_Druid_100": "varshan",
-  "1HScythe_Unique_Necro_100": "varshan",
-  "S10_1HScythe_Unique_Necro_100_Boots": "varshan",
-  "S10_1HScythe_Unique_Necro_100_Chest": "varshan",
-  "S10_1HScythe_Unique_Necro_100_Gloves": "varshan",
-  "S10_1HScythe_Unique_Necro_100_Helm": "varshan",
-  "S10_1HScythe_Unique_Necro_100_Legs": "varshan",
   "Amulet_Unique_Barb_104_x2": "zir",
-  "Amulet_Unique_Necro_100": "zir",
-  "S10_Amulet_Unique_Necro_100_Boots": "zir",
-  "S10_Amulet_Unique_Necro_100_Chest": "zir",
-  "S10_Amulet_Unique_Necro_100_Gloves": "zir",
-  "S10_Amulet_Unique_Necro_100_Helm": "zir",
-  "S10_Amulet_Unique_Necro_100_Legs": "zir",
   "Amulet_Unique_Necro_100_x2": "zir",
   "2HStaff_Unique_Sorc_101_x2": "zir",
   "Boots_Unique_Barb_101": "duriel",
@@ -769,16 +763,8 @@
   "S10_Quarterstaff_Unique_Spiritborn_016_x1_Gloves": "duriel",
   "S10_Quarterstaff_Unique_Spiritborn_016_x1_Helm": "duriel",
   "S10_Quarterstaff_Unique_Spiritborn_016_x1_Legs": "duriel",
-  "Helm_Unique_Druid_100": "arauto",
-  "S10_Helm_Unique_Druid_100_Boots": "arauto",
-  "S10_Helm_Unique_Druid_100_Chest": "arauto",
-  "S10_Helm_Unique_Druid_100_Gloves": "arauto",
-  "S10_Helm_Unique_Druid_100_Legs": "arauto",
   "Helm_Unique_Druid_100_x2": "arauto",
-  "Boots_Unique_Necro_100": "arauto",
-  "Pants_Unique_Necro_102": "arauto",
   "Pants_Unique_Rogue_004": "arauto",
-  "Gloves_Unique_Sorc_002": "arauto",
   "Gloves_Unique_Sorc_102_x2": "arauto",
   "Gloves_Unique_Sorc_103_x2": "arauto",
   "Chest_Unique_Spiritborn_013_x1": "arauto",
@@ -845,10 +831,11 @@
   "Ring_Unique_Generic_101;S14_Ring_Unique_Generic_104"
  ],
  "fontes": [
-  "notas do patch 3.3.0 (news.blizzard.com)",
-  "op.gg/diablo4/boss-loot-tables",
+  "notas dos patches 3.3.0 e 3.3.1 (news.blizzard.com)",
+  "op.gg/diablo4/boss-loot-tables (conferido em 08/12)",
   "aoeah.com (Season 16 boss loot table)",
   "d4guides.gg",
+  "d4-forge.com",
   "timesaver.gg"
  ]
 }

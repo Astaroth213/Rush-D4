@@ -1,7 +1,8 @@
-"""Gera data/chefes.json: tabela de drops dos chefes da Temporada 16 (Tyrael's Gambit, patch 3.3.0).
+"""Gera data/chefes.json: tabela de drops dos chefes da Temporada 16 (Tyrael's Gambit, patch 3.3.1).
 
-Fontes conferidas em 30/11/2026 e de novo em 08/12/2026:
-  - op.gg/diablo4/boss-loot-tables (lista principal, por classe)
+Fontes conferidas em 30/11/2026, 08/12/2026 e 15/12/2026:
+  - op.gg/diablo4/boss-loot-tables (lista principal, por classe; em 15/12 não foi possível abrir, vale a conferência de 08/12)
+  - d4guides.gg/en/loot-table (Temporada 16, sem classe; em 15/12 não mostrava as listas de Astaroth e Bartuc)
   - aoeah.com (Season 16 boss loot table, 04/12/2026) para conferir; onde divergem, o item fica nos dois chefes com aviso
   - d4guides.gg (Reaper bosses) / timesaver.gg / notas do patch 3.3.0 para chaves, níveis e como farmar
 Os nomes dos itens são casados com os nomes oficiais em data/enUS.json (Diablo4Companion).
@@ -23,7 +24,7 @@ for n in BYNAME: BYNAME[n].sort(key=lambda x: (x.startswith('S') and x[1:3].isdi
 
 CHAVES = {
     'covil': {'pt': 'Chave de Covil', 'en': 'Lair Key',
-              'como': 'Cai em Planos de Guerra, Helltide, Chefes Mundiais, eventos de Legião e no baú da Árvore dos Sussurros. Na Temporada 15 a rota mais rápida é a Helltide.',
+              'como': 'Cai em Planos de Guerra, Helltide, Chefes Mundiais, eventos de Legião, Subcidade de Kurast (Undercity) e no baú da Árvore dos Sussurros. Na Temporada 15 a rota mais rápida é a Helltide.',
               'uso': 'Abre o baú (Hoard) dos chefes Iniciantes depois da luta. A luta em si é livre.'},
     'maior': {'pt': 'Chave de Covil Maior', 'en': 'Greater Lair Key',
               'como': 'Cai dos baús dos chefes Iniciantes (Varshan, Grigoire, Fera no Gelo, Lorde Zir, Urivar). Ou seja: farme os Iniciantes com Chaves de Covil e junte as Maiores.',
@@ -38,7 +39,7 @@ CHAVES = {
                'como': 'Entre nas Hordas Infernais com a Bússola e junte 666 Éter Ardente (Burning Aether) na mesma corrida para enfrentar Bartuc.',
                'uso': 'Entrada das Hordas Infernais.'},
     'tristram': {'pt': 'Entrada em Uber Tristram', 'en': 'Uber Tristram entrance',
-                 'como': 'Desde a Temporada 16, Diablo, Mefisto e Baal são Chefes de Covil, com entrada em Uber Tristram. A luta é livre; cada jogador precisa de 1 Moeda da Sorte de Wirt (Wirt\'s Lucky Coin) para abrir o próprio baú. Os Pesadelos Despertos (Waking Nightmares) continuam e abrem com Chave de Masmorra Pesadelo.',
+                 'como': 'Desde a Temporada 16, Diablo, Mefisto e Baal são Chefes de Covil, com entrada em Uber Tristram. A luta é livre; cada jogador precisa de 1 Moeda da Sorte de Wirt (Wirt\'s Lucky Coin) para abrir o próprio baú. A fonte de Tristram não é mais a entrada (desativada no patch 3.3.1). Os Pesadelos Despertos (Waking Nightmares) continuam e abrem com Chave de Masmorra Pesadelo.',
                  'uso': 'Acesso aos Males Supremos como Chefes de Covil.'},
 }
 
@@ -46,7 +47,7 @@ CHAVES = {
 B = [
  ('varshan', 'Eco de Varshan', 'Echo of Varshan', 'Iniciante', 'Toca Maligna · Árvore dos Sussurros (Malignant Burrow)', 'covil', 'Malignant Heart', {
    'Barbarian': ['100,000 Steps', 'Overkill', 'Shard of Verathiel'], 'Druid': ['Autumnal Crown', 'Greatstaff of the Crone', 'Shard of Verathiel', 'Stone of Vehemen'],
-   'Necromancer': ["Hangman's Hand", 'Shard of Verathiel', 'The Hand of Naz'], 'Paladin': ['Seal of the Second Trumpet', 'Shard of Verathiel', 'Wreath of Auric Laurel'],
+   'Necromancer': ['Black River', "Hangman's Hand", 'Shard of Verathiel', 'The Hand of Naz'], 'Paladin': ['Seal of the Second Trumpet', 'Shard of Verathiel', 'Wreath of Auric Laurel'],
    'Rogue': ["Death's Pavane", 'Eaglehorn', "Pitfighter's Gull", 'Shard of Verathiel'], 'Sorcerer': ['Levin Grasp', 'Onyx Soul', 'Raiment of the Sea', 'Shard of Verathiel'],
    'Spiritborn': ["Balazan's Maxtlatl", 'Wound Drinker'], 'Warlock': ["Ae'grom's Schism", 'Seal of the Ophanim', 'Shard of Verathiel', 'Thrice-Woven Nightmare']}),
  ('grigoire', 'Grigoire, o Santo Galvânico', 'Grigoire, The Galvanic Saint', 'Iniciante', 'Salão do Penitente · Estepes Secas (Hall of the Penitent)', 'covil', 'Living Steel', {
@@ -61,12 +62,12 @@ B = [
    'Spiritborn': ['Protection of the Prime', 'Scorn of the Earth'], 'Warlock': ["Hellhound's Sabatons", "Kabraxis' Will", 'The Eightfold Idol']}),
  ('zir', 'Lorde Zir', 'Lord Zir', 'Iniciante', 'O Caminho Escurecido · Picos Partidos (The Darkened Way)', 'covil', 'Exquisite Blood', {
    'Barbarian': ['Fields of Crimson', 'Twin Strikes', "X'Fal's Corroded Signet"], 'Druid': ["Gathlen's Birthright", "Unsung Ascetic's Wraps", 'Waxing Gibbous', "X'Fal's Corroded Signet"],
-   'Necromancer': ["Cruor's Embrace", 'Sanguivor, Blade of Zir', "X'Fal's Corroded Signet"], 'Paladin': ['Judgment of Auriel', "Judicant's Glaivehelm"],
+   'Necromancer': ["Cruor's Embrace", "Deathspeaker's Pendant", 'Sanguivor, Blade of Zir', "X'Fal's Corroded Signet"], 'Paladin': ['Judgment of Auriel', "Judicant's Glaivehelm"],
    'Rogue': ['Shroud of Khanduras', 'Skyhunter', 'The Umbracrux', "X'Fal's Corroded Signet"], 'Sorcerer': ['Fang of the Vipermagi', 'Rimeblood', 'Staff of Lam Esen', "X'Fal's Corroded Signet"],
    'Spiritborn': ['Ring of the Midday Hunt', 'Ring of Writhing Moon', "X'Fal's Corroded Signet"], 'Warlock': ['Dirge of Odium', 'Elegy', 'Fleshwrit Carapace', "X'Fal's Corroded Signet"]}),
  ('urivar', 'Urivar', 'Urivar', 'Iniciante', 'Campos do Julgamento · Nahantu (Fields of Judgement)', 'covil', "Judicator's Mask", {
    'Barbarian': ["Mantle of Mountain's Fury", 'Unbroken Chain', "Yen's Blessing"], 'Druid': ['Dark Howl', 'Dolmen Stone', 'Kilt of Blackwing', "Yen's Blessing"],
-   'Necromancer': ['Gospel of the Devotee', 'Will of Rathma', "Yen's Blessing"], 'Paladin': ["Cathedral's Song", "Herald's Morningstar", "Yen's Blessing"],
+   'Necromancer': ["Blood Artisan's Cuirass", 'Gospel of the Devotee', 'Will of Rathma', "Yen's Blessing"], 'Paladin': ["Cathedral's Song", "Herald's Morningstar", "Yen's Blessing"],
    'Rogue': ["Cassia's Grace", 'Windforce', 'Writhing Band of Trickery', "Yen's Blessing"], 'Sorcerer': ['Flamescar', 'Iceheart Brais', 'Molten Band', "Yen's Blessing"],
    'Spiritborn': ['Band of First Breath', "Sunbird's Gorget", "Yen's Blessing"], 'Warlock': ['Cowl of Malefic Torment', 'Infernal Homunculus', 'The Blade of Sight Aflame', "Yen's Blessing"]}),
  ('duriel', 'Eco de Duriel', 'Echo of Duriel', 'Maior', 'Fenda Escancarada · Kehjistan (Gaping Crevasse)', 'maior', 'Shard of Agony', {
@@ -80,9 +81,9 @@ B = [
    'Rogue': ["Assassin's Stride", 'Beastfall Boots', 'Deathmask of Nirmitruq', 'Godslayer Crown'], 'Sorcerer': ["Drognan's Anguish", "Esadora's Overflowing Cameo", 'Godslayer Crown', 'Orsivane'],
    'Spiritborn': ['Craze of the Dead God', 'Godslayer Crown', 'Jacinth Shell'], 'Warlock': ['Anathema of the Primes', 'Godslayer Crown', 'Night Terror', 'Scepter of the Three']}),
  ('arauto', 'Arauto do Ódio', 'Harbinger of Hatred', 'Maior', 'Covil do Arauto · Nahantu (Harbinger\'s Den)', 'maior', 'Abhorrent Heart', {
-   'Barbarian': ['Bane of Ahjad-Den', "Nomad's Longing Heart", 'Temerity', 'Ugly Bastard Helm'], 'Druid': ['Fleshrender', "Ifeh's Dire Totem", 'Might of the Ursine', 'Temerity'],
-   'Necromancer': ['Blood Wake', 'Pact of Bone', 'Temerity', 'The Gloom Ward'], 'Paladin': ['Gate of the Red Dawn', 'Mantle of the Grey', 'Temerity'],
-   'Rogue': ["Etna's Lost Dagger", "Scoundrel's Leathers", 'Shrouded Gift', 'Temerity'], 'Sorcerer': ['Flameweaver', 'Sidhe Bindings', "Tal Rasha's Iridescent Loop", 'Temerity'],
+   'Barbarian': ['Bane of Ahjad-Den', "Nomad's Longing Heart", 'Temerity', 'Ugly Bastard Helm'], 'Druid': ['Fleshrender', "Ifeh's Dire Totem", 'Might of the Ursine', 'Temerity', 'Tempest Roar'],
+   'Necromancer': ['Blood Wake', 'Greaves of the Empty Tomb', "Indira's Memory", 'Pact of Bone', 'Temerity', 'The Gloom Ward'], 'Paladin': ['Gate of the Red Dawn', 'Mantle of the Grey', 'Temerity'],
+   'Rogue': ["Etna's Lost Dagger", "Scoundrel's Leathers", 'Shrouded Gift', 'Temerity'], 'Sorcerer': ['Flameweaver', 'Gloves of the Illuminator', 'Sidhe Bindings', "Tal Rasha's Iridescent Loop", 'Temerity'],
    'Spiritborn': ['Protean Heart', 'Sepazontec', 'Temerity'], 'Warlock': ["Bridle of Tor'Baalos", 'Spine of Tathamet', 'Temerity', 'The Fecund Seal']}),
  ('carniceiro', 'O Carniceiro', 'The Butcher', 'Maior', 'O Assador · Gea Kul (The Broiler)', 'maior', 'Fresh Meat', {
    'Barbarian': ['Chainscourged Mail', "Ramaladni's Magnum Opus", 'Ring of Red Furor', "The Butcher's Cleaver"], 'Druid': ['Fury of the Wilds', 'Heart of Azgar', 'Purified Lightbringer', "The Butcher's Cleaver"],
@@ -114,14 +115,14 @@ PLANOS = {
     'astaroth': "Dog of Astaroth: matar o Cão de Astaroth sempre solta únicos de Astaroth.",
 }
 # onde as duas fontes discordam (op.gg x aoeah Temporada 16): o item também pode estar neste outro chefe
-DIVERGE = {"The Relentless Heart": 'urivar', "Blood Artisan's Cuirass": 'urivar', 'Vengeful Sinew': 'urivar',
+DIVERGE = {"The Relentless Heart": 'urivar', 'Vengeful Sinew': 'urivar',
            'Ring of Red Furor': 'grigoire', "Cruor's Embrace": 'grigoire', 'Bands of Ichorous Rose': 'grigoire', "Saboteur's Signet": 'grigoire',
            'The Undercrown': 'fera', "Assassin's Stride": 'fera', "Scoundrel's Kiss": 'fera',
-           'Emblem of Staalbreak': 'varshan', 'Waxing Gibbous': 'varshan', 'Black River': 'varshan',
-           "Nomad's Longing Heart": 'zir', "Deathspeaker's Pendant": 'zir', 'Red Blessing': 'zir', 'Staff of Zerae': 'zir',
+           'Emblem of Staalbreak': 'varshan', 'Waxing Gibbous': 'varshan',
+           "Nomad's Longing Heart": 'zir', 'Red Blessing': 'zir', 'Staff of Zerae': 'zir',
            'Hooves of the Mountain God': 'duriel', "Gathlen's Birthright": 'duriel', 'Rod of Kepeleke': 'duriel',
-           'Tempest Roar': 'arauto', 'Will of Stone': 'arauto', 'Greaves of the Empty Tomb': 'arauto', "Indira's Memory": 'arauto',
-           'Eyes in the Dark': 'arauto', 'Gloves of the Illuminator': 'arauto', 'Levin Grasp': 'arauto', 'Rimeblood': 'arauto', 'Jacinth Shell': 'arauto',
+           'Will of Stone': 'arauto',
+           'Eyes in the Dark': 'arauto', 'Levin Grasp': 'arauto', 'Rimeblood': 'arauto', 'Jacinth Shell': 'arauto',
            'Will of Rathma': 'andariel', 'Elegy': 'andariel'}
 
 GERAL = ['Azurewrath', 'Rustbitten Dirk', 'Shard of Verathiel', "The Butcher's Cleaver", 'Thousand-Eye Reaver', 'Crown of Lucion', 'Endurant Faith', 'Fists of Fate', 'Flickerstep',
@@ -130,7 +131,7 @@ GERAL = ['Azurewrath', 'Rustbitten Dirk', 'Shard of Verathiel', "The Butcher's C
 MITICOS = ['Ahavarion, Spear of Lycander', 'Doombringer', "El'Druin, Sword of Justice", 'Nesekem, the Herald', 'Shattered Vow', 'The Grandfather', "Andariel's Visage", 'Harlequin Crest',
            'Heir of Perdition', 'Shroud of False Death', "Tyrael's Might", 'Melted Heart of Selig', 'Ring of Starless Skies']
 B.append(('ceifadores', 'Conselho dos Ceifadores', 'Reaper Council (Corrupted + Fractured Reaper)', 'Temporada',
-          'Limiar do Pandemônio · Zarbinzet, Hawezar (Pandemonium Threshold) · só no reino sazonal; libera depois da missão da temporada', 'superior', '',
+          'Limiar do Pandemônio (Pandemonium Threshold) · entradas perto de Cerrigar (Scosglen) e em Serac Rapture (Picos Partidos); alguns guias ainda citam Zarbinzet (Hawezar), o local anunciado antes · só no reino sazonal; libera depois da missão da temporada', 'superior', '',
           {'*': MITICOS}))
 
 faltou = set()
@@ -151,7 +152,7 @@ for bid, pt, en, nivel, local, chave, trofeu, itens in B:
 dv = {}
 for n, outro in DIVERGE.items():
     for k in BYNAME.get(norm(n), []): dv[k] = outro
-out = {'temporada': 16, 'nome': "Tyrael's Gambit", 'atualizado': '2026-12-08', 'patch': '3.3.0',
+out = {'temporada': 16, 'nome': "Tyrael's Gambit", 'atualizado': '2026-12-15', 'patch': '3.3.1',
        'regras': ['Chefes de covil abrem a partir do Tormento 1. A luta é livre; a chave abre o baú (Hoard) depois.',
                   'Belial deixa escolher a lista de outro chefe e tem chance bem maior de item mítico.',
                   'O troféu de cada chefe pode ser transmutado no Cubo Horádrico em itens do baú daquele chefe.',
@@ -161,6 +162,6 @@ out = {'temporada': 16, 'nome': "Tyrael's Gambit", 'atualizado': '2026-12-08', '
        'belial': {'id': 'belial', 'pt': 'Belial, Senhor das Mentiras', 'en': 'Belial, Lord of Lies', 'nivel': 'Exaltado', 'local': 'Palácio do Enganador · Kehjistan (oeste do ponto de Tarsarak)', 'chave': 'superior',
                   'planos': 'Infernal Deception (Hordas Infernais): cada onda concluída dá 10% de chance de Belial aparecer no fim da corrida.'},
        'geral': ids(GERAL), 'miticos': ids(MITICOS),
-       'fontes': ['notas do patch 3.3.0 (news.blizzard.com)', 'op.gg/diablo4/boss-loot-tables', 'aoeah.com (Season 16 boss loot table)', 'd4guides.gg', 'timesaver.gg']}
+       'fontes': ['notas dos patches 3.3.0 e 3.3.1 (news.blizzard.com)', 'op.gg/diablo4/boss-loot-tables (conferido em 08/12)', 'aoeah.com (Season 16 boss loot table)', 'd4guides.gg', 'd4-forge.com', 'timesaver.gg']}
 json.dump(out, open(os.path.join(REPO, 'data', 'chefes.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
 print('chefes:', len(chefes), '· itens sem nome oficial:', sorted(faltou))
