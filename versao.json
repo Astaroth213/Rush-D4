@@ -1,9 +1,10 @@
 {
-  "version": "0.17.0",
+  "version": "0.17.1",
   "data": "2026-12-22",
   "dados": "2026-12-16-3.3.1.74542",
   "notas": [
-    "Nova aba Guia de Farm: Crux do Mefisto, Selo Mítico, análise da build e recomendação pelo que você consegue fazer"
+    "Guia de Farm: nova aba Planos de Guerra com os pontos a pegar para cada drop (Selo, Crux, Chaves, Gemas, Ouro, Runas, Glifos e outros)",
+    "Guia de Farm usa Suplício, o nome do jogo em português"
   ],
   "exe_minimo": "0.4.0"
 }

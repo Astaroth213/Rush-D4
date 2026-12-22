@@ -30,6 +30,14 @@ async def main():
     await pg.screenshot(path="/tmp/gf1.png",full_page=True)
     await pg.reload();await pg.wait_for_timeout(600)
     print("GUARDADO:",await pg.evaluate("JSON.stringify(LS.get('rd4GF'))"))
+    print("RESUMO NO PASSO:",(await pg.inner_text(".gfpasso.agora .gfpl")))
+    await pg.click(".gfpasso.agora [data-gfdrop]");await pg.wait_for_timeout(250)
+    print("PLANOS:",(await pg.inner_text("#main")).replace("\n"," | ")[:900])
+    print("marcas guia:",await pg.eval_on_selector_all(".gfc.ok:has-text('guia da build')","e=>e.length"))
+    await pg.screenshot(path="/tmp/gf_planos.png",full_page=True)
+    for k in ["chaves","gemas","glifos","xp","ouro","runas","unico","mitico","crux"]:
+      await pg.click(f"[data-gfdrop={k}]");await pg.wait_for_timeout(120)
+      print(k,"nós:",await pg.eval_on_selector_all(".gfpno","e=>e.map(x=>x.querySelector('b').innerText).join(', ')"))
     for aba in ["crux","selo","build"]:
       await pg.click(f"[data-gfaba={aba}]");await pg.wait_for_timeout(250)
       t=await pg.inner_text("#main");print(aba.upper()+":",t.replace("\n"," | ")[:300])
