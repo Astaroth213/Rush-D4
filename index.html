@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="rush-d4-version" content="0.16.2">
+<meta name="rush-d4-version" content="0.17.0">
 <title>Rush D4</title>
 <style>
 :root{--bg:#110d0d;--side:#170f0f;--card:#181111;--card2:#221818;--line:#2c1d1d;--txt:#ede4da;--mut:#b9ada1;--acc:#e8735f;--acc2:#f39a88;--sel:#2a1515;--on:#3a1a16}
@@ -140,6 +140,13 @@ li.boss.hit{outline:2px solid #6b3a30}
 .banner{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 16px;border-radius:12px;background:#1d2a1c;border:1px solid #3d6b38;color:#d6f0cf}
 .banner.warn{background:#2a2216;border-color:#7a5a24;color:#f3e2c2}
 .banner.err{background:#2a1616;border-color:#7a2f2f;color:#ffd2c9}
+.gfc{font-size:11px;padding:2px 7px;border-radius:999px;white-space:nowrap;flex-shrink:0}.gfc.ok{background:#16301f;color:#86efac}.gfc.aviso{background:#33260f;color:#fcd34d}
+.gful,.gfol{margin:6px 0 12px;padding-left:20px;display:flex;flex-direction:column;gap:6px;font-size:14px}.gfli{line-height:1.45}.gfli>span:first-child{margin-right:8px}
+.gfdoc .sec{margin-top:10px}.gfform{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px;margin-top:10px}.gfform label,.gfnum{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mut)}
+.gfkeys{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:6px}.gfnum input{padding:9px 10px;border-radius:8px;border:1px solid #3a2828;background:#1b1313;color:var(--txt);min-height:40px;width:100%;box-sizing:border-box}
+.gfgrid{grid-template-columns:minmax(0,1fr) 360px}@media(max-width:1000px){.gfgrid{grid-template-columns:1fr}}
+.gfpasso{display:flex;flex-direction:column;gap:4px;padding:10px;border-radius:10px;background:var(--card2);margin-top:6px}.gfpasso.agora{border:1px solid var(--acc);background:#2a1a16}.gfonde{color:#e9cfc0}
+.gftab td,.gftab th{font-size:13px}.gffon{margin-top:12px}.gffon summary{cursor:pointer}
 </style>
 </head>
 <body>
@@ -154,6 +161,7 @@ li.boss.hit{outline:2px solid #6b3a30}
     <button class="sub" data-v="itens">Itens e drops</button>
     <button class="sub" data-v="chefes">Chefes</button>
     <button class="sub" data-v="farm">Farm</button>
+    <button class="sub" data-v="guiafarm">Guia de Farm</button>
     <button class="sub" data-v="planos">Planos de Guerra</button>
     <div style="flex:1"></div>
     <button id="updBtn" class="updb">Procurar atualização</button>
@@ -778,6 +786,188 @@ function vFarm(){
    <p class="msg">A lista de drops de cada chefe, com as chaves e como farmar cada uma, fica na aba <b>Chefes</b>. Ela é atualizada pelo botão Procurar atualização.</p><div><button class="btn ghost sm" data-go="chefes">Abrir Chefes</button></div></section>
    <aside class="card"><b>Para a sua build agora</b>${sug}</aside></div>`;
 }
+/* ================= Guia de Farm (Temporada 16 · patch 3.3.x) =================
+   Conferido em 22/12/2026. Cada informação tem um selo de confiança:
+     j = texto do próprio jogo (dados 3.3.1)   b = notas/artigo da Blizzard
+     2 = duas ou mais fontes concordam        1 = só uma fonte   x = fontes discordam */
+const GF_CONF={j:["ok","texto do jogo"],b:["ok","Blizzard"],2:["ok","2+ guias"],1:["aviso","só 1 fonte"],x:["aviso","fontes discordam"]};
+const cf=c=>{const v=GF_CONF[c];return v?`<span class="gfc ${v[0]}" title="De onde vem esta informação">${v[0]==="ok"?"✔":"⚠"} ${v[1]}</span>`:""};
+const gfLi=(txt,c)=>`<li class="gfli"><span>${txt}</span>${cf(c)}</li>`;
+const GF_PAD={aba:"sit",tor:0,tIni:"",tMaior:"",meph:"",baal:"",ch:{covil:0,maior:0,sup:0,crux:0},obj:"selo",lh:true};
+function gfS(){if(!S.gf)S.gf=Object.assign({},GF_PAD,LS.get("rd4GF",{}));if(!S.gf.ch)S.gf.ch=Object.assign({},GF_PAD.ch);return S.gf}
+const gfSave=()=>LS.set("rd4GF",S.gf);
+const ROM=["","I","II","III","IV","V","VI","VII","VIII","IX","X","XI","XII"];
+const GF_TEMPO=[["","escolha"],["15","menos de 15 s"],["30","15 a 30 s"],["60","30 s a 1 min"],["90","mais de 1 min"],["x","ainda não consigo"]];
+const GF_MEPH=[["","escolha"],["facil","mato sem morrer"],["dificil","mato, mas morro às vezes"],["x","ainda não consigo"],["n","não testei"]];
+const GF_BAAL=[["","escolha"],["facil","limpo rápido"],["lento","limpo, mas devagar"],["x","não consigo"],["n","não testei"]];
+const GF_OBJ=[["selo","Selo mítico"],["mitico","Itens míticos"],["unico","Únicos da build"],["chaves","Juntar chaves"]];
+const gfSel=(id,ops,v)=>`<select id="${id}" data-gf="${id}">${ops.map(([k,t])=>`<option value="${k}"${String(v)===k?" selected":""}>${esc(t)}</option>`).join("")}</select>`;
+const rapido=t=>t==="15"||t==="30", aguenta=t=>t==="15"||t==="30"||t==="60";
+
+/* Recomendação: lista de passos {t, por, onde, c}. O primeiro é o "faça agora". */
+function gfPlano(g,an){
+  const P=[],ch=g.ch,tor=+g.tor||0,T=ROM[Math.min(Math.max(tor,10),12)];
+  const torChefe=tor>=10?(rapido(g.tMaior)?"o mais alto em que o chefe morre em 15 a 30 s":"o mais alto em que você mata sem demorar; se passar de 1 min, desça um nível"):"";
+  if(!g.lh)P.push({t:"Sem Lord of Hatred: foque em Chefes Maiores e Belial",por:"O Eco de Mefisto (Skovos), o Crux e os talismãs são da expansão Lord of Hatred.",onde:"Belial e os Chefes Maiores dão chance de mítico sem a expansão.",c:"2"});
+  if(tor<10){
+    P.push({t:"Suba até o Tormento X",por:"Crux, Eco de Mefisto e a Masmorra Capstone só começam no Tormento X.",onde:"Fosso (The Pit) para subir os glifos. Referência de um guia: quem limpa o Fosso 80 costuma aguentar o Tormento X.",c:"j"});
+    if(ch.covil>0||ch.maior>0)P.push({t:`Use as chaves no Tormento ${ROM[tor]||"I"}`,por:"Os chefes de covil abrem a partir do Tormento I e dão os únicos da build.",onde:"Iniciantes com Chave de Covil; Maiores com Chave de Covil Maior.",c:"b"});
+    P.push({t:"Helltide para juntar Chaves de Covil e materiais",por:"É a fonte mais constante de Chaves de Covil (baús Presentes Torturados).",onde:"Uma Helltide fica sempre ativa nas regiões originais; outra em Nahantu ou Skovos.",c:"j"});
+    return P;
+  }
+  const temCrux=ch.crux>0&&g.lh;
+  const meph=g.meph;
+  const passoMeph=()=>{
+    if(!temCrux)return null;
+    if(meph==="facil")return {t:`Eco de Mefisto no Tormento ${tor>=12?"XII":ROM[tor]}`,por:`Você tem ${ch.crux} Crux e mata o Mefisto. O baú garante 1 item mítico ou 1 selo mítico.`,onde:"O Local de Nascimento (The Birthplace), Skovos. 1 Crux por baú, por jogador.",c:"2"};
+    if(meph==="dificil")return {t:"Eco de Mefisto no Tormento X (o mínimo)",por:"Morrer na luta não gasta o Crux: ele só é usado ao abrir o baú. Prefira o tormento em que você não morre.",onde:"O Local de Nascimento, Skovos.",c:"j"};
+    if(meph==="n")return {t:"Teste o Eco de Mefisto sem gastar o Crux",por:"A luta é livre; o Crux só é pedido para abrir o baú no fim.",onde:"Comece no Tormento X.",c:"j"};
+    return null;
+  };
+  const passoMaior=()=>ch.maior>0&&aguenta(g.tMaior)?{t:`Chefes Maiores no Tormento ${ROM[tor]}`,por:`Você tem ${ch.maior} Chave(s) de Covil Maior. No Tormento X ou mais, o baú deles é a fonte "rara" de Crux.`,onde:"Duriel, Andariel, Arauto do Ódio e o Carniceiro. Tormento: "+torChefe+".",c:"j"}:null;
+  const passoSup=()=>ch.sup>0?{t:"Belial ou Conselho dos Ceifadores",por:`Você tem ${ch.sup} Chave(s) de Covil Superior. Os dois têm chance alta de item mítico.`,onde:"Belial: Palácio do Enganador (Kehjistan). Ceifadores: Limiar do Pandemônio (depois da missão da temporada).",c:"b"}:null;
+  const passoIni=()=>ch.covil>0&&g.tIni!=="x"?{t:"Chefes Iniciantes para juntar Chaves Maiores",por:`Você tem ${ch.covil} Chave(s) de Covil. Cada baú de Iniciante dá Chave de Covil Maior (e Crux muito raramente).`,onde:"Varshan, Grigoire, Fera no Gelo, Lorde Zir, Urivar.",c:"j"}:null;
+  const passoBaal=()=>g.baal==="facil"?{t:"Masmorra Capstone de Baal (sem chave)",por:"Não precisa de chave. Os monstros são sempre do Tormento XIII. Não tem mítico garantido, mas há relatos de selo mítico.",onde:"Cronometre a corrida inteira (entrar, limpar, matar, sair) para comparar com os chefes.",c:"1"}:null;
+  const passoHell={t:"Helltide com o baú Prêmio do Inferno",por:"Repõe as chaves. As Cinzas Aberrantes agora ficam guardadas entre as Helltides (até 5.000).",onde:"Nos Planos de Guerra (Helltide), pegue o nó Hell's Prize: cada baú custa 666 Cinzas. Tactics: até 3 pontos em Activity Key Rewards.",c:"b"};
+  const ordem={
+    selo:[passoMeph,passoMaior,passoBaal,passoIni,passoSup],
+    mitico:[passoMeph,passoSup,passoMaior,passoIni,passoBaal],
+    unico:[passoMaior,passoIni,passoSup,passoMeph,passoBaal],
+    chaves:[passoIni,passoMaior,passoMeph,passoSup,passoBaal]}[g.obj]||[];
+  for(const f of ordem){const p=f();if(p)P.push(p)}
+  if(g.obj==="unico"&&an&&an.chefes.length)P.splice(0,0,{t:"Chefes com os únicos que faltam na build",por:an.chefes.map(x=>x.c.pt+" ("+x.falta.length+")").join(", ")+".",onde:"A lista completa de drops está na aba Chefes.",c:"2"});
+  if(temCrux&&meph==="x")P.push({t:"Guarde os Crux por enquanto",por:"Você ainda não mata o Eco de Mefisto. Os Crux não vencem; use quando a build aguentar o Tormento X.",onde:"",c:"j"});
+  P.push(passoHell);
+  if(tor>=10&&g.tMaior==="90")P.push({t:"Chefes demorando mais de 1 minuto",por:"Os guias recomendam farmar no tormento em que o chefe morre em 15 a 30 s. Mas o Crux só cai no Tormento X ou mais: não desça abaixo do X se o objetivo for Crux.",onde:"",c:"1"});
+  return P;
+}
+
+/* Análise da build seguida */
+function gfAnalise(){
+  const b=B();if(!b)return null;const e=endSel(b);const sk="E"+e.i;const its=e.p.items||[];
+  const tem=it=>isDone(dk(sk,"item",it.slot,it.id));
+  const selo=its.find(it=>it.slot==="20"||/Talisman_Seal/i.test(it.id));
+  const miticos=its.filter(it=>it.myth||it.kind==="Mítico").filter(it=>!/Talisman_Seal/i.test(it.id));
+  const nomes=(b.profiles||[]).map(p=>String(p.name||""));const nome=String(e.p.name||"");
+  const tipo=/push|pit|fosso|t1[0-9]|torment/i.test(nome)?"push":/boss|uber|chefe|belial|meph/i.test(nome)?"chefe":/speed|farm|helltide|undercity|velocid|hordes|hordas/i.test(nome)?"rapida":/starter|inicial|budget|leveling/i.test(nome)?"inicial":"";
+  let chefes=[];try{chefes=rotaChefes(b,e).filter(x=>x.falta.length).slice(0,4)}catch(_){}
+  return {b,e,selo,seloTem:selo?tem(selo):false,miticos,miticosFalta:miticos.filter(it=>!tem(it)),tipo,nome,nomes,chefes,falta:its.filter(it=>!tem(it)).length,total:its.length};
+}
+const GF_TIPO={push:["Fosso e tormento alto","O guia montou esta versão para subir no Fosso. Ela costuma matar chefe rápido também, mas é mais frágil para o Mefisto se o equipamento ainda não estiver pronto."],
+  chefe:["Matar chefes","Versão feita para chefes: é a ideal para Chefes Maiores, Belial e Eco de Mefisto."],
+  rapida:["Farm rápido (Helltide, Undercity, Hordas)","Versão feita para limpar mapa rápido: ótima para juntar chaves na Helltide e para a Cidade Subterrânea. Para o Mefisto, troque para a versão de chefe se o guia tiver uma."],
+  inicial:["Início do endgame","Versão de começo: use para subir até o Tormento X e juntar chaves. Troque de versão antes de gastar Crux."]};
+
+function gfSituacao(g,an){
+  const P=gfPlano(g,an);const [ag,...dep]=P;
+  const num=(k,t)=>`<label class="gfnum"><span>${t}</span><input type="number" min="0" max="999" inputmode="numeric" data-gfch="${k}" value="${+g.ch[k]||0}"></label>`;
+  const form=`<section class="card"><h2>Minha situação</h2><p class="msg">Responda com o que você consegue fazer hoje. O Rush D4 guarda as respostas.</p>
+   <div class="gfform">
+    <label><span>Tormento que faço com facilidade</span>${gfSel("tor",[["0","ainda não estou no Tormento"],...ROM.slice(1).map((r,i)=>[String(i+1),"Tormento "+r])],g.tor)}</label>
+    <label><span>Tempo para matar um chefe Iniciante (Varshan, Grigoire…)</span>${gfSel("tIni",GF_TEMPO,g.tIni)}</label>
+    <label><span>Tempo para matar um chefe Maior (Duriel, Andariel…)</span>${gfSel("tMaior",GF_TEMPO,g.tMaior)}</label>
+    <label><span>Eco de Mefisto no Tormento X ou mais</span>${gfSel("meph",GF_MEPH,g.meph)}</label>
+    <label><span>Masmorra Capstone de Baal (monstros do Tormento XIII)</span>${gfSel("baal",GF_BAAL,g.baal)}</label>
+    <label><span>Objetivo agora</span>${gfSel("obj",GF_OBJ,g.obj)}</label>
+   </div>
+   <div class="sec" style="margin-top:12px">Chaves que você tem</div>
+   <div class="gfkeys">${num("covil","Chave de Covil")}${num("maior","Chave de Covil Maior")}${num("sup","Chave de Covil Superior")}${num("crux","Crux do Falso Profeta")}</div>
+   <label class="mut" style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" data-gf="lh"${g.lh?" checked":""}> Tenho a expansão Lord of Hatred</label></section>`;
+  const passo=(p,grande)=>`<div class="gfpasso${grande?" agora":""}"><div style="display:flex;gap:8px;align-items:flex-start"><b style="flex:1">${esc(p.t)}</b>${cf(p.c)}</div><span class="mut">${esc(p.por)}</span>${p.onde?`<span class="mut gfonde">${esc(p.onde)}</span>`:""}</div>`;
+  const mod=an&&an.tipo?`<p class="msg" style="margin-top:8px">Sua build (${esc(an.nome.trim())}): <b>${esc(GF_TIPO[an.tipo][0])}</b>. Veja a aba Minha build.</p>`:"";
+  const res=`<aside class="card"><div class="sec">Faça agora</div>${passo(ag,true)}${dep.length?`<div class="sec" style="margin-top:10px">Depois</div>${dep.map(p=>passo(p)).join("")}`:""}${mod}</aside>`;
+  return `<div class="grid2 gfgrid">${form}${res}</div>`;
+}
+
+function gfCrux(){
+  return `<section class="card gfdoc"><h2>Crux do Falso Profeta (Crux of the False Prophet)</h2>
+  <div class="sec">O que é</div><ul class="gful">
+   ${gfLi("É a chave do <b>Baú de Mefisto</b> (Mephisto's Hoard). Cada baú pede 1 Crux.","j")}
+   ${gfLi("A luta contra o <b>Eco de Mefisto</b> é livre. O Crux só é gasto ao abrir o baú no fim; se você morrer na luta, ele não é perdido.","j")}
+   ${gfLi("Cada jogador precisa do próprio Crux para abrir o próprio baú. Um guia antigo dizia que um só bastava para o grupo; o patch 3.1 corrigiu esse erro.","x")}
+   ${gfLi("O baú garante 1 item mítico <b>ou</b> 1 selo mítico, mais loot extra. Não garante selo.","2")}
+   ${gfLi("Precisa da expansão Lord of Hatred.","2")}</ul>
+  <div class="sec">Onde fica o Eco de Mefisto</div><ul class="gful">
+   ${gfLi("O Local de Nascimento (The Birthplace), em Skovos (região de Atanos). Ícone dourado de masmorra no mapa.","2")}
+   ${gfLi("Abre a partir do <b>Tormento X</b>. Conquista da temporada: derrotar o Eco de Mefisto no Tormento XII.","j")}</ul>
+  <div class="sec">Onde cai o Crux</div><ul class="gful">
+   ${gfLi("Só cai no <b>Tormento X ou mais</b>.","j")}
+   ${gfLi("<b>Raramente</b>: baú dos Chefes Maiores (Duriel, Andariel, Arauto do Ódio, Carniceiro).","j")}
+   ${gfLi("<b>Muito raramente</b>: Espólios de Chaves (Key Spoils) dos Planos de Guerra, Chefes Iniciantes, Chefes Mundiais e monstros de elite.","j")}
+   ${gfLi("Baú <b>Prêmio do Inferno</b> (Hell's Prize) na Helltide: custa 666 Cinzas Aberrantes e precisa do nó Hell's Prize nos Planos de Guerra (Helltide). Há relatos de Crux nele, mas o jogo não lista essa fonte.","1")}
+   ${gfLi("Rank VII da temporada dando 1 Crux garantido: aparece em guias de outras temporadas; a página da Blizzard da Temporada 16 não cita.","x")}</ul>
+  <div class="sec">Rota para juntar Crux</div><ol class="gfol">
+   ${gfLi("Helltide: junte Chaves de Covil (baús Presentes Torturados) e abra o Prêmio do Inferno a cada 666 Cinzas. As Cinzas ficam guardadas até 5.000.","b")}
+   ${gfLi("Chefes Iniciantes: cada baú dá Chave de Covil Maior.","j")}
+   ${gfLi("Chefes Maiores no Tormento X ou mais: é aqui que o Crux cai com mais frequência.","j")}
+   ${gfLi("Com Crux na mão: Eco de Mefisto. Os guias apontam o Tormento XII como alvo quando a luta já é tranquila; a Blizzard não publicou diferença de chance entre X e XII.","x")}</ol>
+  <div class="sec">Planos de Guerra que ajudam</div><ul class="gful">
+   ${gfLi("<b>Lair of Plenty</b> (árvore dos Chefes de Covil): baú extra depois de um chefe Iniciante ou Maior.","2")}
+   ${gfLi("<b>Tactics</b>: até 3 pontos por nó de recompensa; cada ponto aumenta a chance do nó aparecer (+200%, +400%, +600%). <b>Activity Key Rewards</b> faz aparecer mais chaves, mas não aumenta a chance de Crux.","b")}</ul>
+  <div class="sec">A luta (3 fases)</div><ul class="gful">
+   ${gfLi("<b>Fase 1, Akarat</b>: fique ao lado dele no golpe de espada inicial; ande em círculos largos contra as estocadas e a chuva de espadas; procure o espaço livre nos círculos vermelhos.","1")}
+   ${gfLi("<b>Fase 2, forma verdadeira</b>: continue circulando; nas bombas de veneno fique entre ele e as bordas; no raio da morte vá para o lado oposto. Perto de 25% de vida há uma pausa para dano e depois uma onda de linhas vermelhas: mantenha distância.","1")}
+   ${gfLi("<b>Fase 3, Mefisto Pesadelo</b>: comece perto das bordas; pegue os orbes brancos; fique atrás dele nas paredes de mãos, cabeças e no raio Ômega. Se ele te puxar para comer, sair do puxão é obrigatório: ficar nele mata na hora.","1")}
+   ${gfLi("Dica dos guias: <b>Fé Duradoura</b> (Endurant Faith), como item ou talismã, transforma a maioria dos golpes fatais em dano ao longo do tempo.","1")}</ul>
+  ${gfFontes()}</section>`;
+}
+
+function gfSelo(){
+  return `<section class="card gfdoc"><h2>Onde farmar Selo Mítico</h2>
+  <div class="sec">Os selos míticos (nomes oficiais do jogo)</div><ul class="gful">
+   ${gfLi("<b>Selo da Mente de Diamante</b> (Seal of the Diamond Mind): cada bônus de conjunto precisa de 1 talismã a menos (mínimo 2). Permite dois conjuntos de 5 peças ao mesmo tempo. É o mais procurado.","2")}
+   ${gfLi("<b>Selo da Epifania Dourada</b> (Seal of the Golden Epiphany): permite até 3 talismãs únicos, mas limita os engastes (os guias discordam se são 4 ou 6).","x")}
+   ${gfLi("<b>Selo do Dedo Decepado</b> (Seal of the Severed Finger): até 2 talismãs únicos e no máximo 5 engastes. Um guia diz que ele foi removido; ele ainda existe nos dados do jogo 3.3.1.","x")}
+   ${gfLi("<b>Selo Horádrico Único Mítico</b>: sem efeito especial, afixos aleatórios.","1")}
+   ${gfLi("Os selos míticos ficam presos à conta: não dá para trocar com outros jogadores.","1")}</ul>
+  <div class="sec">Onde cair</div><ol class="gfol">
+   ${gfLi("<b>Baú de Mefisto</b> (Eco de Mefisto, Tormento X+, 1 Crux): a melhor fonte. Garante 1 mítico ou 1 selo mítico por baú, mas o selo não é garantido.","2")}
+   ${gfLi("A Blizzard não publicou a chance de cada selo. Uma amostra de jogadores deu cerca de 3 Mentes de Diamante em 600 corridas no Tormento XII (perto de 0,5%). Use só como ideia de escala.","1")}
+   ${gfLi("<b>Masmorra Capstone de Baal</b>: não precisa de chave. Abre no Tormento X, mas os monstros são sempre do Tormento XIII. Não tem mítico garantido; há relatos de Mente de Diamante.","2")}
+   ${gfLi("<b>Cidade Subterrânea de Kurast</b> (Undercity, precisa de Vessel of Hatred): junto com um Tributo dos Horadrim e os nós Last Gasp, Initiative e Thief's Gambit (matar o chefe do distrito com cerca de 60 s sobrando). Sem garantia; relato de 1 Mente de Diamante em 210 corridas.","1")}
+   ${gfLi("<b>Planos de Guerra · Talisman Rewards 3/3</b>: até +600% de chance de aparecer nó de recompensa de talismã. Não é multiplicador de loot dentro dos baús. Perto do Rank 10 dos Planos aparecem nós lendários e míticos.","2")}
+   ${gfLi("<b>Belial e Conselho dos Ceifadores</b> (Chave de Covil Superior): chance alta de item mítico. Nenhuma fonte confirma selo mítico neles.","1")}</ol>
+  <div class="sec">Qual escolher</div>
+  <table class="gftab"><thead><tr><th>Sua situação</th><th>Vá para</th></tr></thead><tbody>
+   <tr><td>Tem Crux e a build mata o Mefisto</td><td>Eco de Mefisto</td></tr>
+   <tr><td>Sem Crux, e a build limpa a Capstone de Baal com folga</td><td>Masmorra Capstone de Baal</td></tr>
+   <tr><td>Muitas Chaves de Covil / Maiores</td><td>Chefes Maiores (ou Iniciantes, se só tiver Chaves de Covil)</td></tr>
+   <tr><td>Poucas chaves e Baal muito lento</td><td>Helltide com o Prêmio do Inferno ativo</td></tr></tbody></table>
+  <p class="msg" style="margin-top:6px">Tabela dos guias da Temporada 16 (u4n, Mobalytics). ${cf("2")}</p>
+  ${gfFontes()}</section>`;
+}
+
+function gfBuild(an,g){
+  if(!an)return `<div class="card empty-state"><h2>Nenhuma build escolhida</h2><p class="msg">Importe uma build em "Minhas builds" para o Rush D4 analisar qual farm combina com ela.</p><div><button class="btn" data-go="builds">Ir para Minhas builds</button></div></div>`;
+  const L1=[];
+  if(an.tipo)L1.push(`<li class="row" style="flex-direction:column;gap:4px"><b>Modelo da versão: ${esc(GF_TIPO[an.tipo][0])}</b><span class="mut">${esc(GF_TIPO[an.tipo][1])}</span><span class="mut">Pelo nome da versão no guia: "${esc(an.nome.trim())}".</span></li>`);
+  else L1.push(`<li class="row" style="flex-direction:column;gap:4px"><b>Modelo da versão: não dá para saber pelo nome</b><span class="mut">O nome "${esc(an.nome.trim())}" não diz se é para chefes, Fosso ou farm rápido. A recomendação usa suas respostas em Minha situação.</span></li>`);
+  if(an.selo){const nm=itemName(an.selo);const mit=/Mythic/i.test(an.selo.id);
+    L1.push(`<li class="row" style="flex-direction:column;gap:4px"><b>Selo da build: ${esc(nm)}${an.seloTem?" (você já tem)":""}</b><span class="mut">${mit?(an.seloTem?"Pronto. Agora o Crux serve para os outros míticos.":"Esta build depende de um selo mítico: o farm principal é o Baú de Mefisto (junte Crux nos Chefes Maiores no Tormento X+). Enquanto não cai, use um Selo Horádrico Ancestral."):"A build não pede selo mítico: o Crux não é prioridade; foque nos únicos e nos talismãs de conjunto."}</span></li>`)}
+  else L1.push(`<li class="row"><span class="mut">Esta versão não marca selo.</span></li>`);
+  if(an.miticos.length)L1.push(`<li class="row" style="flex-direction:column;gap:4px"><b>Míticos da build: ${an.miticos.length-an.miticosFalta.length} de ${an.miticos.length}</b><span class="mut">${an.miticosFalta.length?"Faltam: "+an.miticosFalta.map(it=>esc(itemName(it))).join(", ")+". Saem do Baú de Mefisto, de Belial e do Conselho dos Ceifadores.":"Você já tem todos."}</span></li>`);
+  if(an.chefes.length)L1.push(`<li class="row" style="flex-direction:column;gap:4px"><b>Chefes com únicos que faltam</b><span class="mut">${an.chefes.map(x=>esc(x.c.pt)+" ("+x.falta.length+")").join(" · ")}</span></li>`);
+  const meta=[];
+  const tor=+g.tor||0;
+  if(!g.tMaior||!g.meph)meta.push("Responda os tempos dos chefes e o Mefisto em Minha situação para eu indicar o farm certo.");
+  else if(tor<10)meta.push("A build ainda não está no Tormento X: o modelo certo agora é subir (Fosso, Helltide e chefes de covil no seu tormento).");
+  else if(rapido(g.tMaior)&&g.meph==="facil")meta.push("Mata chefe rápido e aguenta o Mefisto: <b>modelo Chefes</b>. Loop: Helltide → Iniciantes → Maiores → Mefisto.");
+  else if(rapido(g.tMaior))meta.push("Mata chefe rápido, mas o Mefisto ainda é difícil: <b>modelo Chefes Maiores</b> para juntar Crux enquanto melhora a defesa.");
+  else meta.push("Chefe demora: <b>modelo Farm rápido</b>. Helltide (Prêmio do Inferno) e Cidade Subterrânea, e chefes num tormento mais baixo até a build melhorar.");
+  return `<div class="grid2 gfgrid"><section class="card"><h2>Minha build · ${esc(an.b.name||"")}</h2><ul class="list">${L1.join("")}</ul></section>
+   <aside class="card"><div class="sec">Qual farm combina</div>${meta.map(t=>`<p class="msg" style="font-size:14px;color:var(--txt)">${t}</p>`).join("")}<div style="margin-top:8px"><button class="btn ghost sm" data-gfaba="sit">Abrir Minha situação</button></div></aside></div>`;
+}
+
+function gfFontes(){return `<details class="gffon"><summary class="mut">Fontes (conferido em 22/12/2026)</summary><p class="msg">Textos do jogo 3.3.1 (projeto d4data): descrição do Crux, das chaves e do baú Prêmio do Inferno · Blizzard: artigo da Temporada de Tyrael's Gambit (3.3.0) · Icy Veins: guia da luta do Eco de Mefisto · Mobalytics: farm de selos míticos (10/12) · u4n, u4gm, timesaver.gg, dving.net (guias da Temporada 16). Onde as fontes discordam, aparece o selo ⚠.</p></details>`}
+
+function vGuiaFarm(){
+  const g=gfS();const an=gfAnalise();
+  const abas=[["sit","Minha situação"],["crux","Crux do Mefisto"],["selo","Selo Mítico"],["build","Minha build"]];
+  const tabs=`<div class="tabs" role="tablist" aria-label="Guia de Farm">${abas.map(([k,t])=>`<button class="btn${g.aba===k?"":" ghost"}" role="tab" aria-selected="${g.aba===k}" data-gfaba="${k}">${t}</button>`).join("")}</div>`;
+  const corpo=g.aba==="crux"?gfCrux():g.aba==="selo"?gfSelo():g.aba==="build"?gfBuild(an,g):gfSituacao(g,an);
+  return `${header(an?an.e.sel:"")}<section class="card" style="padding:12px 14px"><h2 style="margin:0 0 8px">Guia de Farm · Temporada 16</h2>${tabs}</section>${corpo}`;
+}
+
 function vCfg(){
   return `${header()}<section class="card" style="max-width:720px"><h2>Ajustes</h2>
   <p class="msg">Idioma do jogo: escolha no topo da tela. Os nomes de itens, aspectos, únicos, runas, tabuleiros e glifos aparecem no idioma escolhido, com o nome em inglês embaixo.</p>
@@ -1078,7 +1268,7 @@ function bossLine(it){
 }
 
 /* ================= Render ================= */
-const VIEWS={builds:vBuilds,lev:vLev,hab:vHab,par:vPar,itens:vItens,chefes:vChefes,farm:vFarm,planos:vPlanos,cfg:vCfg};
+const VIEWS={builds:vBuilds,lev:vLev,hab:vHab,par:vPar,itens:vItens,chefes:vChefes,farm:vFarm,guiafarm:vGuiaFarm,planos:vPlanos,cfg:vCfg};
 const AFTER={hab:treeAfter,lev:treeAfter,par:parAfter};
 async function render(){
   try{await Promise.all([loadLang(S.lang),loadLang("enUS"),loadExtra("arvores"),loadExtra("chefes")])}catch(e){}
@@ -1097,6 +1287,7 @@ document.addEventListener("click",async ev=>{
   const t=ev.target.closest("button");if(!t)return;
   if(t.dataset.v){S.view=t.dataset.v;save();render();return}
   if(t.dataset.go){S.view=t.dataset.go;save();render();return}
+  if(t.dataset.gfaba){gfS().aba=t.dataset.gfaba;gfSave();render();return}
   if(t.dataset.tnode){const b=B();const e=endSel(b);TREE_SEL[b.id+"|"+e.i]=+t.dataset.tnode;render();return}
   if(t.id==="chefCls"){S.chefAll=false;render();return}
   if(t.id==="chefTodas"){S.chefAll=true;render();return}
@@ -1157,6 +1348,8 @@ document.addEventListener("change",ev=>{
   if(t.id==="langSel"){S.lang=t.value;save();render();return}
   if(t.id==="followSel"){const b=B();const i=+t.value;setFollow(b,i);const lv=isLev(b.profiles[i]);if(lv&&S.view!=="lev"&&S.view!=="builds"&&S.view!=="cfg")S.view="lev";else if(!lv&&S.view==="lev")S.view="hab";save();render();return}
   if(t.id==="hideHave"){S.hideHave=t.checked;save();render();return}
+  if(t.dataset&&t.dataset.gf){const g=gfS();g[t.dataset.gf]=t.type==="checkbox"?t.checked:t.value;gfSave();render();return}
+  if(t.dataset&&t.dataset.gfch){const g=gfS();g.ch[t.dataset.gfch]=Math.max(0,Math.min(999,parseInt(t.value,10)||0));gfSave();render();return}
   if(t.id==="chefOnly"){S.chefOnly=t.checked;render();return}
   if(t.dataset&&t.dataset.done){toggleDone(t.dataset.done,t.checked);render();return}
 });
