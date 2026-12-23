@@ -1,7 +1,7 @@
 {
   "version": "0.19.0",
   "data": "2026-12-23",
-  "dados": "2026-12-16-3.3.1.74542+filtro1",
+  "dados": "2026-12-23-3.3.1.74542",
   "notas": [
     "Nova aba Filtros: escolha o que destacar e esconder e o Rush D4 gera o código do filtro de saque para importar no jogo",
     "Os filtros prontos do guia agora ficam na aba Filtros"
