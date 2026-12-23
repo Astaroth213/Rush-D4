@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="rush-d4-version" content="0.21.0">
+<meta name="rush-d4-version" content="0.21.1">
 <title>Rush D4</title>
 <style>
 :root{--bg:#110d0d;--side:#170f0f;--card:#181111;--card2:#221818;--line:#2c1d1d;--txt:#ede4da;--mut:#b9ada1;--acc:#e8735f;--acc2:#f39a88;--sel:#2a1515;--on:#3a1a16}
@@ -610,12 +610,16 @@ function filtroRegraPt(t){
   return [nucleo,...fim,m?m[1]:""].filter(Boolean).join(" ").replace(/\s+/g," ").trim();
 }
 const FILTRO_DICA={light:"mostra mais coisa, bom para começar",medium:"meio termo",strict:"só o melhor, para o fim do endgame"};
-function filtroCodigo(f){if(S.lang!=="ptBR")return f.c;try{return filtroTraduzir(f.c,filtroRegraPt)}catch(e){return f.c}}
+/* nomes de regra até 24 caracteres (o maior nome nos filtros da Maxroll); se não couber, abrevia; senão fica o original */
+function filtroRegraCurta(t){let x=filtroRegraPt(t);if(x.length<=24)return x;
+  x=x.replace(/não ancestrais/g,"não anc.").replace(/ancestrais/g,"anc.").replace(/sem afixo maior/g,"s/ maior").replace(/\(sem armas\)/g,"s/ arma").replace(/lendários/g,"lend.").replace(/\s+/g," ").trim();
+  return x.length<=24?x:(t.length<=24?t:t.slice(0,24).trim())}
+function filtroCodigo(f){if(S.lang!=="ptBR")return f.c;try{return filtroTraduzir(f.c,filtroRegraCurta)}catch(e){return f.c}}
 function filtrosHtml(b){
   const fs=b.filtros||[];if(!fs.length)return"";const pt=S.lang==="ptBR";
   const linhas=fs.map((f,j)=>{let r=[];try{r=filtroLer(f.c).regras.filter(Boolean)}catch(e){}
     const chave=Object.keys(FILTRO_DICA).find(k=>new RegExp(k,"i").test(f.n));
-    const regras=pt?r.map(filtroRegraPt):r;
+    const regras=pt?r.map(filtroRegraCurta):r;
     return `<li class="row" style="flex-direction:column;align-items:stretch;gap:4px"><div style="display:flex;align-items:center;gap:8px"><b style="flex:1">${esc(f.n)}</b>${chave?`<span class="mut" style="font-size:12px">${FILTRO_DICA[chave]}</span>`:""}<button class="btn ghost" data-filtro="${j}">Copiar</button></div>${regras.length?`<details><summary class="mut" style="font-size:12px;cursor:pointer">regras do filtro (${regras.length}${pt?"":", em inglês"})</summary><div class="mut" style="font-size:12px">${regras.map(esc).join(" · ")}</div></details>`:""}</li>`}).join("");
   return `<section class="card"><h3 style="margin:0 0 6px">Filtros prontos do guia da build</h3><ul class="list">${linhas}</ul><p class="msg" style="margin:6px 0 0">Copie o filtro e, no jogo, abra o filtro de saque e use a opção de importar código.${pt?" O código copiado já vem com os nomes das regras em português; as regras em si são as mesmas do guia.":""}</p></section>`;
 }
@@ -1145,21 +1149,25 @@ function ftRegras(){
   if(o.mitico)R.push(["Míticos",2,cor("mitico"),[ftCond(1,{v1:FT_RAR.mitico})]]);
   if(o.unicosBuild&&db.unicos.length)R.push(["Únicos da build",2,cor("unicosBuild"),[ftCond(8,{ids:db.unicos})]]);
   if(o.talBuild&&db.conj.length)R.push(["Talismãs da build",2,cor("talBuild"),[ftCond(9,{ids:db.conj})]]);
-  if(o.talBuild&&db.talUnicos.length)R.push(["Talismãs únicos da build",2,cor("talBuild"),[ftCond(8,{ids:db.talUnicos})]]);
+  if(o.talBuild&&db.talUnicos.length)R.push(["Talismãs únicos",2,cor("talBuild"),[ftCond(8,{ids:db.talUnicos})]]);
   if(o.selo&&F.t.HoradricSeal)R.push(["Selos",2,cor("selo"),[ftCond(1,{v1:FT_RAR.lendario|FT_RAR.unico|FT_RAR.mitico}),ftCond(5,{ids:[F.t.HoradricSeal]})]]);
   if(o.codex)R.push(["Melhoria do Codex",2,cor("codex"),[ftCond(3,{v3:1})]]);
   if(o.ga)R.push([gaN+"+ afixos maiores",2,cor("ga"),[ftCond(4,{v1:gaN,v3:1})]]);
   if(o.unicoAnc)R.push(["Únicos ancestrais",0,0,[ftCond(1,{v1:FT_RAR.unico|FT_RAR.mitico}),ftCond(2,{v1:4})]]);
   if(o.talConj)R.push(["Talismãs de conjunto",0,0,[ftCond(1,{v1:FT_RAR.talisma})]]);
-  if(o.escCM)R.push(["Esconder comuns e mágicos",esc,0,[ftCond(1,{v1:FT_RAR.comum|FT_RAR.magico})]]);
-  if(o.escRaro)R.push(["Esconder raros sem afixo maior",esc,0,[ftCond(1,{v1:FT_RAR.raro}),ftCond(4,{v1:1})]]);
-  if(o.escLend)R.push(["Esconder lendários sem afixo maior",esc,0,[ftCond(1,{v1:FT_RAR.lendario}),ftCond(4,{v1:1})]]);
-  if(o.escNaoAnc)R.push(["Esconder não ancestrais",esc,0,[ftCond(1,{v1:FT_RAR.comum|FT_RAR.magico|FT_RAR.raro|FT_RAR.lendario}),ftCond(2,{v1:1})]]);
-  if(o.escUnicoNaoAnc)R.push(["Esconder únicos não ancestrais",esc,0,[ftCond(1,{v1:FT_RAR.unico}),ftCond(2,{v1:1})]]);
+  if(o.escCM)R.push(["Comuns e mágicos",esc,0,[ftCond(1,{v1:FT_RAR.comum|FT_RAR.magico})]]);
+  if(o.escRaro)R.push(["Raros sem afixo maior",esc,0,[ftCond(1,{v1:FT_RAR.raro}),ftCond(4,{v1:1})]]);
+  if(o.escLend)R.push(["Lendários s/ afixo maior",esc,0,[ftCond(1,{v1:FT_RAR.lendario}),ftCond(4,{v1:1})]]);
+  if(o.escNaoAnc)R.push(["Não ancestrais",esc,0,[ftCond(1,{v1:FT_RAR.comum|FT_RAR.magico|FT_RAR.raro|FT_RAR.lendario}),ftCond(2,{v1:1})]]);
+  if(o.escUnicoNaoAnc)R.push(["Únicos não ancestrais",esc,0,[ftCond(1,{v1:FT_RAR.unico}),ftCond(2,{v1:1})]]);
   return R.slice(0,25);
 }
-function ftCodigo(){const f=ftS();const b=B();const nome=(f.nome||"").trim()||("Rush D4"+(b?" · "+b.name:"")).slice(0,40);
-  const R=ftRegras();const bytes=[...R.flatMap(([n,v,c,cs])=>ftRegra(n,v,c,cs)),...pbS(2,nome),...pbV(3,3),...pbV(4,3)];
+/* O jogo recusa o código ("código inválido") se o nome do filtro passar de 30 caracteres.
+   Nomes de regra ficam com até 24, como nos filtros da Maxroll. */
+const ftNomeOk=n=>{let x=String(n).replace(/[^\p{L}\p{N} +\-()'!.,/]/gu," ").replace(/\s+/g," ").trim();if(x.length>30){x=x.slice(0,31);x=x.slice(0,x.lastIndexOf(" ")>10?x.lastIndexOf(" "):30)}return x.trim()||"Rush D4"};
+const ftRegraOk=n=>String(n).slice(0,24).trim();
+function ftCodigo(){const f=ftS();const b=B();const nome=ftNomeOk((f.nome||"").trim()||("Rush D4"+(b?" "+b.name:"")));
+  const R=ftRegras();const bytes=[...R.flatMap(([n,v,c,cs])=>ftRegra(ftRegraOk(n),v,c,cs)),...pbS(2,nome),...pbV(3,3),...pbV(4,3)];
   return{code:B64E(Uint8Array.from(bytes)),n:R.length,nome};}
 function vFiltros(){
   const b=B();const f=ftS();const db=ftDaBuild();const temF=!!(ARV()||{}).filtro;
@@ -1178,7 +1186,7 @@ function vFiltros(){
   return `${header(b?endSel(b).sel:"")}<div class="grid2 gfgrid"><section class="card"><h2>Filtros de saque</h2><p class="msg">Escolha o que destacar e o que esconder. O Rush D4 monta o código; no jogo, vá em Opções › Jogabilidade › Filtro de Saque › Importar e cole.</p>${nivel}
    ${grupo("d","Destacar (muda a cor do nome)")}${grupo("m","Garantir que apareçam")}${grupo("e","Esconder",escSel)}
    <p class="msg" style="margin-top:10px">As regras valem de cima para baixo: o que estiver destacado em cima não é escondido pelas regras de baixo.${b?` As regras da build usam a versão "${esc(String(db.versao||"").trim())}".`:""}</p>${aviso}</section>
-   <aside class="card"><div class="sec">Seu código</div>${C?`<label class="gfnum" style="margin-bottom:8px"><span>Nome do filtro no jogo</span><input type="text" id="ftNome" maxlength="40" value="${esc(f.nome||"")}" placeholder="${esc(C.nome)}"></label>
+   <aside class="card"><div class="sec">Seu código</div>${C?`<label class="gfnum" style="margin-bottom:8px"><span>Nome do filtro no jogo (até 30 letras)</span><input type="text" id="ftNome" maxlength="30" value="${esc(f.nome||"")}" placeholder="${esc(C.nome)}"></label>
      <textarea id="ftCod" readonly rows="5" aria-label="Código do filtro" style="width:100%;box-sizing:border-box;font-size:12px;resize:vertical;background:#1b1313;color:var(--txt);border:1px solid #3a2828;border-radius:8px;padding:8px;font-family:ui-monospace,monospace">${esc(C.code)}</textarea>
      <div style="display:flex;gap:8px;margin-top:8px"><button class="btn" data-ftcopiar="1">Copiar código</button></div><p class="msg" id="ftMsg" role="status" style="margin:6px 0 0"></p>
      <div class="sec" style="margin-top:12px">${C.n} regra(s) · máximo do jogo: 25</div><ol class="ftlista">${lista}</ol>`:`<p class="msg">Faltam os dados do filtro. Clique em <b>Procurar atualização</b>.</p>`}</aside></div>
@@ -1711,7 +1719,7 @@ document.addEventListener("change",ev=>{
   if(t.dataset&&t.dataset.ftga!=null){const f=ftS();f.on.gaN=+t.value;f.nivel="";ftSave();render();return}
   if(t.dataset&&t.dataset.ftcor){const f=ftS();f.cor[t.dataset.ftcor]=t.value;ftSave();render();return}
   if(t.dataset&&t.dataset.ftesc){const f=ftS();f.esc=+t.dataset.ftesc;ftSave();render();return}
-  if(t.id==="ftNome"){const f=ftS();f.nome=t.value.slice(0,40);ftSave();render();return}
+  if(t.id==="ftNome"){const f=ftS();f.nome=t.value.slice(0,30);ftSave();render();return}
   if(t.dataset&&t.dataset.gf){const g=gfS();g[t.dataset.gf]=t.type==="checkbox"?t.checked:t.value;gfSave();render();return}
   if(t.dataset&&t.dataset.gfch){const g=gfS();g.ch[t.dataset.gfch]=Math.max(0,Math.min(999,parseInt(t.value,10)||0));gfSave();render();return}
   if(t.id==="chefOnly"){S.chefOnly=t.checked;render();return}
