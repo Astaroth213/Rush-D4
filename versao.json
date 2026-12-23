@@ -1,10 +1,13 @@
 {
-  "version": "0.19.0",
+  "version": "0.20.0",
   "data": "2026-12-23",
-  "dados": "2026-12-23-3.3.1.74542",
+  "dados": "2026-12-23-3.3.1.74542+craft1",
   "notas": [
-    "Nova aba Filtros: escolha o que destacar e esconder e o Rush D4 gera o código do filtro de saque para importar no jogo",
-    "Os filtros prontos do guia agora ficam na aba Filtros"
+    "Nova aba Craft: passo a passo de cada item da build (afixos, têmpera com o manual certo, Masterwork, engastes) e Como craftar",
+    "Explicações ⓘ das palavras do jogo",
+    "Itens: coluna Já tenho e selo versão mítica; valores em % corrigidos",
+    "Copiar mostra um aviso no canto",
+    "Depois de atualizar, o app mostra as novidades"
   ],
   "exe_minimo": "0.4.0"
 }

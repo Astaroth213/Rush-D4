@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="rush-d4-version" content="0.19.0">
+<meta name="rush-d4-version" content="0.20.0">
 <title>Rush D4</title>
 <style>
 :root{--bg:#110d0d;--side:#170f0f;--card:#181111;--card2:#221818;--line:#2c1d1d;--txt:#ede4da;--mut:#b9ada1;--acc:#e8735f;--acc2:#f39a88;--sel:#2a1515;--on:#3a1a16}
@@ -151,6 +151,12 @@ li.boss.hit{outline:2px solid #6b3a30}
 nav button.off{opacity:.45}.gford{flex-shrink:0;width:26px;color:var(--mut);font-size:12px;padding-top:5px}.gfcam{opacity:.85;border-left:3px solid #5a4440}
 .comece{border:1px solid var(--acc)}.cpassos{margin:6px 0 0;padding-left:20px;display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px 26px}.cpassos li b{display:block}.cpassos li .mut{font-size:13px}
 .ftrow{align-items:center;gap:10px}.ftrow input[type=color]{width:38px;height:30px;border:0;background:none;padding:0;cursor:pointer}.ftrow.off{opacity:.5}.ftesc{display:flex;gap:16px;flex-wrap:wrap;align-items:center;margin-top:8px;font-size:14px}.ftlista{margin:4px 0 0;padding-left:0;list-style:none;display:flex;flex-direction:column;gap:3px;font-size:13px}
+.gl{display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;margin-left:5px;border-radius:999px;font-size:11px;color:var(--acc2);border:1px solid #5a4440;cursor:help;vertical-align:middle}.gl:focus{outline:2px solid var(--acc)}
+.tag.mitv{margin-left:4px;background:#2b1f33;color:#d7a6f8}
+#toast{position:fixed;right:20px;bottom:20px;background:#16301f;color:#c9f7d8;padding:10px 14px;border-radius:10px;box-shadow:0 6px 20px #0008;opacity:0;transform:translateY(8px);transition:.2s;pointer-events:none;max-width:420px;z-index:50}#toast.vis{opacity:1;transform:none}#toast.erro{background:#3a1f16;color:#ffd2c9}
+.cfgrid{display:grid;grid-template-columns:300px minmax(0,1fr);gap:16px}@media(max-width:900px){.cfgrid{grid-template-columns:1fr}}
+.cflista{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-direction:column;gap:4px}.cfit{all:unset;box-sizing:border-box;width:100%;display:flex;gap:8px;align-items:center;padding:8px 10px;border-radius:10px;cursor:pointer;background:var(--card2)}.cfit.sel{outline:1px solid var(--acc);background:#2a1a16}.cfit:focus-visible{outline:2px solid var(--acc)}.tag.ok{background:#16301f;color:#86efac}
+.cfpassos{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}.cfpasso{background:var(--card2);border-radius:10px;padding:10px 12px}.cful{margin:6px 0 0 26px;padding-left:14px;font-size:14px;display:flex;flex-direction:column;gap:3px}
 </style>
 </head>
 <body>
@@ -164,6 +170,7 @@ nav button.off{opacity:.45}.gford{flex-shrink:0;width:26px;color:var(--mut);font
     <button class="sub" data-v="par">Paragon</button>
     <button class="sub" data-v="itens">Itens e drops</button>
     <button class="sub" data-v="filtros">Filtros</button>
+    <button class="sub" data-v="craft">Craft</button>
     <button class="sub" data-v="chefes">Chefes</button>
     <button class="sub" data-v="farm">Farm</button>
     <div style="flex:1"></div>
@@ -249,7 +256,7 @@ function normaliseMaxroll(raw,url){
     for(const k of SLOT_ORDER){
       const ref=(p.items||{})[k];if(ref==null)continue;
       const it=items[String(ref)];if(!it||!it.id)continue;
-      its.push({slot:k,id:it.id,kind:kindOf(it.id,it),myth:!!it.mythic&&/_Unique_/.test(it.id),hor:!!(it.horadric||it.isHoradric||it.horadricSeal||(it.seals&&it.seals.length)),aspects:aspIds(it),explicits:lista(it.explicits).filter(Boolean).map(a=>({nid:String(a.nid),values:a.values||[],greater:!!a.greater})),tempered:(it.tempered||[]).filter(Boolean).map(a=>({nid:String(a.nid),values:a.values||[]})),sockets:(it.sockets||[]).filter(Boolean)});
+      its.push({slot:k,id:it.id,kind:kindOf(it.id,it),myth:!!it.mythic&&/_Unique_/.test(it.id),hor:!!(it.horadric||it.isHoradric||it.horadricSeal||(it.seals&&it.seals.length)),aspects:aspIds(it),explicits:lista(it.explicits).filter(Boolean).map(a=>({nid:String(a.nid),values:a.values||[],greater:!!a.greater,mw:!!a.upgrade})),tempered:(it.tempered||[]).filter(Boolean).map(a=>({nid:String(a.nid),values:a.values||[],greater:!!a.greater})),sockets:(it.sockets||[]).filter(Boolean),mwq:+it.upgrade||0});
     }
     const steps=lista(p.paragon&&p.paragon.steps).filter(Boolean).map((st,j)=>({name:st.name||("Etapa "+(j+1)),ord:lista(st.data&&st.data.order).filter(x=>x&&x.board).map(x=>({b:String(x.board),i:+x.index})),boards:mxBoards(st.data).filter(b=>b&&typeof b==="object"&&!Array.isArray(b)).map(b=>({id:b.id||b.board||"",glyph:b.glyph||"",glyphLevel:+b.glyphLevel||0,rot:+b.rotation||0,ns:Array.isArray(b.nodes)?b.nodes.map(Number):Object.keys(b.nodes||{}).filter(k=>(b.nodes||{})[k]).map(Number),n:lista(b.nodes).length||Object.keys(b.nodes||{}).length}))}));
     const trees=lista(p.skillTree&&p.skillTree.steps).filter(Boolean).map(st=>({name:String(st.name||""),d:mxTree(st.data)}));
@@ -262,7 +269,7 @@ function normaliseMaxroll(raw,url){
     for(let j=i+1;j<profiles.length;j++){const o=profiles[j].items.find(x=>x.slot===it.slot&&x.id===it.id&&x.aspects.length);if(o){it.sug={asp:o.aspects[0],from:profiles[j].name.trim()};return}}
     for(let j=0;j<profiles.length;j++){const o=profiles[j].items.find(x=>x.slot===it.slot&&x.aspects.length&&/Legendary/.test(x.id));if(o){it.sug={asp:o.aspects[0],from:profiles[j].name.trim()};return}}
   }));
-  return{pv:9,pact:Number.isInteger(d.activeProfile)?d.activeProfile:null,id:String(raw.id||""),src:"maxroll",filtros:lista(d.lootFilters).filter(f=>f&&f.code).map(f=>({n:String(f.name||"Filtro"),c:String(f.code)})),url:url||("https://maxroll.gg/d4/planner/"+raw.id),name:String(raw.name||"Build"),cls:String(raw.class||""),season:raw.season||null,date:raw.date||"",profiles,imported:new Date().toISOString()};
+  return{pv:10,pact:Number.isInteger(d.activeProfile)?d.activeProfile:null,id:String(raw.id||""),src:"maxroll",filtros:lista(d.lootFilters).filter(f=>f&&f.code).map(f=>({n:String(f.name||"Filtro"),c:String(f.code)})),url:url||("https://maxroll.gg/d4/planner/"+raw.id),name:String(raw.name||"Build"),cls:String(raw.class||""),season:raw.season||null,date:raw.date||"",profiles,imported:new Date().toISOString()};
 }
 /* ================= Infinity Builds ================= */
 function ibCodeOf(s){
@@ -404,7 +411,7 @@ const GEMS={amethyst:"Ametista",sapphire:"Safira",ruby:"Rubi",emerald:"Esmeralda
 const runeName=(id,l)=>{const T=l||L();const k=String(id).replace(/^Item_/,"");if(T.r[k])return T.r[k][0];const g=/^gem_([a-z]+)/i.exec(k);if(g)return (l?g[1][0].toUpperCase()+g[1].slice(1).toLowerCase():(GEMS[g[1].toLowerCase()]||humanize(g[1])));return humanize(id)};
 const boardName=(id,l)=>{const T=l||L();return T.b[id]||humanize(id)};
 const glyphName=(id,l)=>{const T=l||L();return T.g[id]||(id?humanize(id):"")};
-const affixTxt=(a,l)=>{if(a.txt)return a.txt;const T=l||L();let t=T.f[a.nid]||"";if(!t)return"";let i=0;t=t.replace(/#/g,()=>{const v=a.values[i++];return v==null?"#":String(+(+v).toFixed(1))});return t};
+const affixTxt=(a,l)=>{if(a.txt)return a.txt;const T=l||L();let t=T.f[a.nid]||"";if(!t)return"";let i=0;t=t.replace(/#(%?)/g,(m,pc)=>{let v=a.values[i++];if(v==null)return m;v=+v;if(pc&&Math.abs(v)<1.5&&!Number.isInteger(v))v*=100;return String(+v.toFixed(1))+pc});return t};
 const dual=(pt,en)=>`<b>${esc(pt)}</b>${S.lang!=="enUS"&&en&&en!==pt?`<span class="en">${esc(en)}</span>`:""}`;
 
 /* ================= Onde cai ================= */
@@ -737,7 +744,7 @@ function vPar(){
   else corpo=parBoardSvg(bd,sel,st.ord);
   const leg=Object.keys(PG_TIPO).map(k=>`<span class="pgleg"><i style="background:${PG_COR[k]}"></i>${PG_TIPO[k]}</span>`).join("");
   return `${header(e.sel)}${notaHtml(e.p.notas&&e.p.notas.par,"Dicas do guia: Paragon","par")}<section class="card"><h2>Paragon · ${esc(e.p.name)}</h2>${tabs}
-  <div class="pggrid"><div><ol class="pglist">${lista1}</ol><p class="msg">Siga os tabuleiros na ordem. Marque cada um quando terminar.${(st.ord||[]).length?` Os números nos nós são a ordem que o autor do guia recomenda para os raros, lendários e glifos (${st.ord.length} marcos).`:""}</p></div>
+  <div class="pggrid"><div><ol class="pglist">${lista1}</ol><p class="msg">Siga os tabuleiros na ordem. Marque cada um quando terminar.${(st.ord||[]).length?` Os números nos nós (marcos) ${gl("marcos")} são a ordem que o autor do guia recomenda para os raros, lendários e glifos (${st.ord.length} marcos).`:""}</p></div>
   <div><h3 style="margin:0 0 4px">${sel+1}. ${dual(boardName(bd.id),boardName(bd.id,EN()))}</h3><div class="pglegs">${leg}<span class="pgleg"><i style="background:#1d1515;border:1px solid #888"></i>não pego</span></div>${corpo}</div></div></section>`;
 }
 function setDe(id){const L0=L();const s=L0.ci&&L0.ci[id];if(!s)return null;const c=L0.cs&&L0.cs[s];return c?{id:s,nome:c[0],bon:c[1]}:null}
@@ -757,10 +764,10 @@ function vItens(){
     const asp=it.aspects.length&&L().u[it.id]?`<span class="en">+ ${esc(aspName(it.aspects[0]))}</span>`:"";
     const soc=it.sockets.length?`<span class="en">Engastes: ${esc(it.sockets.map(x=>runeName(x)).join(", "))}</span>`:"";
     const det=ex.length||tp.length?`<details><summary class="mut" style="cursor:pointer">Afixos (${ex.length+tp.length})</summary><ul class="msg" style="padding-left:18px;margin:4px 0">${ex.map(t=>`<li>${esc(t)}</li>`).join("")}${tp.map(t=>`<li>Têmpera: ${esc(t)}</li>`).join("")}</ul></details>`:"";
-    return `<tr><td><input type="checkbox" aria-label="Já tenho" data-done="${esc(k)}"${isDone(k)?" checked":""}></td><td class="mut">${esc(SLOTS[it.slot]||"")}</td><td>${dual(itemName(it),itemName(it,EN()))}${asp}${soc}${det}</td><td><span class="tag">${esc(it.kind)}${it.myth?" · mítico":""}${it.hor?" · horádrico":""}</span></td><td class="mut">${esc(whereDrops(it))}</td></tr>`}).join("");
+    return `<tr><td><input type="checkbox" aria-label="Já tenho" data-done="${esc(k)}"${isDone(k)?" checked":""}></td><td class="mut">${esc(SLOTS[it.slot]||"")}</td><td>${dual(itemName(it),itemName(it,EN()))}${asp}${soc}${det}</td><td><span class="tag">${esc(it.kind)}${it.hor?" · horádrico":""}</span>${it.myth?`<span class="tag mitv">versão mítica</span>${gl("versao mitica")}`:""}</td><td class="mut">${esc(whereDrops(it))}</td></tr>`}).join("");
   const miss=its.filter(it=>!isDone(dk(sk,"item",it.slot,it.id)));
   return `${header(e.sel)}${notaHtml(e.p.notas&&e.p.notas.itens,"Dicas do guia: equipamento","itens")}<div class="grid2"><section class="card"><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><h2>Itens e onde caem</h2><span class="mut">${have} de ${its.length} que você já tem</span><div style="flex:1"></div><label class="mut" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="hideHave"${S.hideHave?" checked":""}>Esconder o que já tenho</label></div>
-   <div style="overflow:auto"><table><thead><tr><th><span class="sr">Já tenho</span></th><th>Espaço</th><th>Item (no seu idioma)</th><th>Tipo</th><th>Onde cai</th></tr></thead><tbody>${rows}</tbody></table></div>
+   <div style="overflow:auto"><table><thead><tr><th>Já tenho</th><th>Espaço</th><th>Item (no seu idioma)</th><th>Tipo</th><th>Onde cai</th></tr></thead><tbody>${rows}</tbody></table></div>
    <div><button class="btn ghost" id="copyNames">Copiar nomes para buscar no jogo</button></div></section>
    <aside class="card"><b>O que farmar primeiro</b>${rotaMini(b,e)}${farmSuggest(miss)}</aside></div>${conjuntosHtml(its,sk)}`;
 }
@@ -768,13 +775,16 @@ function rotaMini(b,e){
   const r=rotaChefes(b,e).filter(x=>x.falta.length).slice(0,4);if(!r.length)return"";
   return `<div class="sec" style="margin-top:4px">Chefes para farmar</div><ul class="list">${r.map(x=>{const k=chaveDe(x.c);return `<li class="row" style="flex-direction:column;gap:3px;align-items:stretch"><div style="display:flex;gap:8px"><b style="flex:1">${esc(x.c.pt)}</b><span class="tag">${x.falta.length} ${x.falta.length>1?"itens":"item"}</span></div><span class="mut" style="font-size:13px">${x.falta.map(u=>esc(itemName(u.it))).join(", ")}${k?" · "+esc(k.pt):""}</span></li>`}).join("")}</ul><div><button class="btn ghost sm" data-go="chefes">Ver chefes, chaves e como farmar</button></div><div class="sec">Outros</div>`;
 }
+function cxResumo(ms){const n={mundo:0,j:0,m:0,x:0};ms.forEach(m=>{if(Array.isArray(m))n.mundo++;else if(m==="j")n.j++;else if(m==="m")n.m++;else n.x++});
+  const p=[];if(n.mundo)p.push(n.mundo+(n.mundo>1?" caem":" cai")+" em lendários pelo mundo");if(n.j)p.push(n.j+" da Jornada da Temporada (antigo)");if(n.m)p.push(n.m+" de masmorra que o jogo não diz qual");if(n.x)p.push(n.x+" sem informação");
+  return ms.length+" aspecto(s) não saem de masmorra conhecida: "+p.join(", ")+". Para liberar no Codex, recicle (ou extraia no Ocultista) um lendário que tenha o aspecto."}
 function farmSuggest(miss){
   const c={u:miss.filter(i=>i.kind==="Único").length,m:miss.filter(i=>i.kind==="Mítico").length,a:miss.filter(i=>i.kind!=="Único"&&i.kind!=="Mítico"&&i.aspects.length).length,r:miss.filter(i=>i.kind==="Palavra de runa").length};
   const out=[];
   if(c.a){const reg={};let sem=0;
     for(const it of miss.filter(i=>i.kind!=="Único"&&i.kind!=="Mítico"&&i.aspects.length)){const m=cxDe(it.aspects[0]);if(!Array.isArray(m)||!m.length){sem++;continue}const [d,r]=m[0];(reg[r]=reg[r]||new Set()).add(d)}
     const rs=Object.keys(reg).sort();
-    out.push(["Masmorras do Codex",c.a+" aspecto(s)",(rs.length?"Faça uma vez cada: "+rs.map(r=>r+": "+[...reg[r]].sort().join(", ")).join(" · ")+".":"Cada aspecto fica no Codex de Poder depois que você completa a masmorra dele uma vez.")+(sem?" "+sem+" aspecto(s) não saem de masmorra (ou a masmorra não é conhecida): recicle um lendário que tenha o aspecto.":"")])}
+    out.push(["Masmorras do Codex",c.a+" aspecto(s)",(rs.length?"Faça uma vez cada: "+rs.map(r=>r+": "+[...reg[r]].sort().join(", ")).join(" · ")+".":"Cada aspecto fica no Codex de Poder depois que você completa a masmorra dele uma vez.")+(sem?" "+cxResumo(miss.filter(i=>i.kind!=="Único"&&i.kind!=="Mítico"&&i.aspects.length).map(i=>cxDe(i.aspects[0])).filter(m=>!Array.isArray(m)||!m.length)):"")])}
   if(c.u&&!CHF())out.push(["Chefes do Ladder",c.u+" único(s)","Os únicos caem dos chefes que têm o item na lista deles. Use as chaves de covil."]);
   if(c.m)out.push(["Chefes de topo",c.m+" mítico(s)","Míticos têm chance nos chefes mais fortes e em Belial."]);
   if(c.r)out.push(["Runas",c.r+" palavra(s) de runa","Junte as runas nas atividades de endgame."]);
@@ -1068,7 +1078,7 @@ function vGuiaFarm(){
   const abas=[["sit","Minha situação"],["crux","Crux do Mefisto"],["selo","Selo Mítico"],["planos","Planos de Guerra"],["ativ","Atividades"],["build","Minha build"]];
   const tabs=`<div class="tabs" role="tablist" aria-label="Farm">${abas.map(([k,t])=>`<button class="btn${g.aba===k?"":" ghost"}" role="tab" aria-selected="${g.aba===k}" data-gfaba="${k}">${t}</button>`).join("")}</div>`;
   const corpo=g.aba==="crux"?gfCrux():g.aba==="selo"?gfSelo():g.aba==="build"?gfBuild(an,g):g.aba==="planos"?gfPlanosAba(g):g.aba==="ativ"?farmAtiv():gfSituacao(g,an);
-  return `${header(an?an.e.sel:"")}<section class="card" style="padding:12px 14px"><h2 style="margin:0 0 8px">Farm · Temporada 16</h2><p class="msg" style="margin:-4px 0 8px">Suplício = Torment no jogo em inglês.</p>${tabs}</section>${corpo}`;
+  return `${header(an?an.e.sel:"")}<section class="card" style="padding:12px 14px"><h2 style="margin:0 0 8px">Farm · Temporada 16</h2><p class="msg" style="margin:-4px 0 8px">Suplício = Torment no jogo em inglês. ${gl("suplicio")}</p>${tabs}</section>${corpo}`;
 }
 
 /* ================= Filtros: monta o código do filtro de saque do jogo =================
@@ -1090,14 +1100,14 @@ const FT_OPC=[
  {k:"unicosBuild",g:"d",t:"Únicos da sua build",d:"Só os únicos que a versão seguida usa.",cor:"#ff5050",build:1},
  {k:"talBuild",g:"d",t:"Talismãs da sua build",d:"Peças dos conjuntos de talismã e os talismãs únicos da versão seguida.",cor:"#be82ff",build:1},
  {k:"selo",g:"d",t:"Selos lendários, únicos e míticos",d:"Selos Horádricos acima de raro.",cor:"#ff64c8"},
- {k:"codex",g:"d",t:"Melhoria do Codex",d:"Aspecto mais forte que o guardado no Codex de Poder.",cor:"#00c800"},
- {k:"ga",g:"d",t:"Afixos maiores",d:"Itens com pelo menos este número de afixos maiores.",cor:"#00ffff",num:1},
+ {k:"codex",g:"d",t:"Melhoria do Codex",gl:"codex",d:"Aspecto mais forte que o guardado no Codex de Poder.",cor:"#00c800"},
+ {k:"ga",g:"d",t:"Afixos maiores",gl:"afixo maior",d:"Itens com pelo menos este número de afixos maiores.",cor:"#00ffff",num:1},
  {k:"unicoAnc",g:"m",t:"Mostrar únicos ancestrais",d:"Garante que únicos e míticos ancestrais não sejam escondidos pelas regras de baixo."},
  {k:"talConj",g:"m",t:"Mostrar todos os talismãs de conjunto",d:"Para não esconder peças de conjunto que você ainda não usa."},
  {k:"escCM",g:"e",t:"Comuns e mágicos",d:"Itens brancos e azuis."},
  {k:"escRaro",g:"e",t:"Raros sem afixo maior",d:"Amarelos sem nenhum afixo maior."},
  {k:"escLend",g:"e",t:"Lendários sem afixo maior",d:"Laranjas sem nenhum afixo maior."},
- {k:"escNaoAnc",g:"e",t:"Itens não ancestrais (até lendário)",d:"Para o Suplício alto, onde só os ancestrais interessam."},
+ {k:"escNaoAnc",g:"e",t:"Itens não ancestrais (até lendário)",gl:"ancestral",d:"Para o Suplício alto, onde só os ancestrais interessam."},
  {k:"escUnicoNaoAnc",g:"e",t:"Únicos não ancestrais",d:"Únicos comuns (não ancestrais) que não são da sua build."}
 ];
 const FT_NIVEL={
@@ -1146,7 +1156,7 @@ function vFiltros(){
   const nivel=`<div class="tabs" role="tablist" aria-label="Nível do filtro">${[["leve","Leve"],["medio","Médio"],["rigido","Rígido"]].map(([k,t])=>`<button class="btn${f.nivel===k?"":" ghost"}" role="tab" aria-selected="${f.nivel===k}" data-ftnivel="${k}">${t}</button>`).join("")}</div>
    <p class="msg" style="margin:6px 0 0">${{leve:"Leve: destaca o que importa e só esconde comuns e mágicos. Bom para leveling e começo do endgame.",medio:"Médio: também esconde raros sem afixo maior.",rigido:"Rígido: para o Suplício alto. Esconde tudo que não é ancestral ou não tem afixo maior."}[f.nivel]||"Personalizado: você mudou as opções."}</p>`;
   const linha=x=>{const on=!!f.on[x.k];const sem=x.build&&!b;const n=x.k==="unicosBuild"?db.unicos.length:x.k==="talBuild"?db.conj.length+db.talUnicos.length:null;
-    return `<li class="row ftrow${sem?" off":""}"><label style="display:flex;gap:10px;align-items:flex-start;flex:1;cursor:pointer"><input type="checkbox" data-fton="${x.k}"${on?" checked":""}${sem?" disabled":""}><span><b>${esc(x.t)}</b>${n!=null&&b?` <span class="tag">${n} na build</span>`:""}<span class="mut" style="display:block;font-size:13px">${esc(sem?"Importe uma build para usar.":x.d)}</span></span></label>
+    return `<li class="row ftrow${sem?" off":""}"><label style="display:flex;gap:10px;align-items:flex-start;flex:1;cursor:pointer"><input type="checkbox" data-fton="${x.k}"${on?" checked":""}${sem?" disabled":""}><span><b>${esc(x.t)}</b>${x.gl?gl(x.gl):""}${n!=null&&b?` <span class="tag">${n} na build</span>`:""}<span class="mut" style="display:block;font-size:13px">${esc(sem?"Importe uma build para usar.":x.d)}</span></span></label>
     ${x.num?`<select data-ftga aria-label="Número de afixos maiores">${[1,2,3,4].map(i=>`<option value="${i}"${(+f.on.gaN||2)===i?" selected":""}>${i}+</option>`).join("")}</select>`:""}
     ${x.cor?`<input type="color" data-ftcor="${x.k}" value="${esc(f.cor[x.k]||x.cor)}" aria-label="Cor de ${esc(x.t)}" title="Cor do nome no chão">`:""}</li>`};
   const grupo=(g,tit,extra)=>`<div class="sec" style="margin-top:12px">${tit}</div><ul class="list">${FT_OPC.filter(x=>x.g===g).map(linha).join("")}</ul>${extra||""}`;
@@ -1163,6 +1173,77 @@ function vFiltros(){
      <div style="display:flex;gap:8px;margin-top:8px"><button class="btn" data-ftcopiar="1">Copiar código</button></div><p class="msg" id="ftMsg" role="status" style="margin:6px 0 0"></p>
      <div class="sec" style="margin-top:12px">${C.n} regra(s) · máximo do jogo: 25</div><ol class="ftlista">${lista}</ol>`:`<p class="msg">Faltam os dados do filtro. Clique em <b>Procurar atualização</b>.</p>`}</aside></div>
    ${guia}`;
+}
+
+/* ================= Glossário: ⓘ com a explicação ao passar o mouse ================= */
+const GLOS={
+ "afixo maior":"Afixo com valor bem acima do normal. No jogo aparece com uma estrela. Também vem da Têmpera Maior (Cubo) ou do reforço final do Masterwork.",
+ "ancestral":"Item do nível mais alto que cai no Suplício. Tem mais chance de afixo maior e é o que vale a pena no fim do jogo.",
+ "suplicio":"Suplício (Torment) é a dificuldade do endgame, de I a XII. Quanto maior, melhor o loot e mais fortes os monstros.",
+ "tempera":"Têmpera: no Ferreiro, adiciona 1 afixo escolhido de um manual de têmpera aprendido. Cada item tem só 1 afixo temperado.",
+ "masterwork":"Masterwork (Obra-prima): no Ferreiro, sobe a Qualidade do item até 25 (+1% em tudo por ponto). No 25, mais um dá +50% a um afixo.",
+ "marcos":"Marcos: a ordem em que o autor do guia pega os nós raros, lendários e os engastes de glifo no Paragon. Siga do menor para o maior.",
+ "versao mitica":"O guia usa a versão mítica deste único (feita no Cubo Horádrico). Primeiro pegue o único normal.",
+ "talisma de conjunto":"Talismã que faz parte de um conjunto: junte várias peças para ganhar o bônus do conjunto.",
+ "codex":"Codex de Poder: guarda os aspectos lendários que você já liberou, para colocar em qualquer item no Ocultista."};
+const gl=k=>GLOS[k]?`<span class="gl" tabindex="0" role="note" title="${esc(GLOS[k])}" aria-label="${esc(GLOS[k])}">ⓘ</span>`:"";
+/* ================= Copiar: um jeito só, com aviso que some sozinho ================= */
+function toast(msg,erro){let t=$("#toast");if(!t){t=document.createElement("div");t.id="toast";t.setAttribute("role","status");document.body.appendChild(t)}t.className=erro?"erro":"";t.textContent=msg;t.classList.add("vis");clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove("vis"),erro?6000:2600)}
+async function copiar(txt,ok){try{await navigator.clipboard.writeText(txt);toast("✔ "+(ok||"Copiado"))}catch(e){const ta=document.createElement("textarea");ta.value=txt;ta.style.cssText="position:fixed;left:-9999px";document.body.appendChild(ta);ta.select();let deu=false;try{deu=document.execCommand("copy")}catch(_){}ta.remove();if(deu)toast("✔ "+(ok||"Copiado"));else toast("Não consegui copiar sozinho. Selecione o texto e use Ctrl+C.",1)}}
+
+/* ================= Craft: passo a passo de cada item da build =================
+   Têmpera: o manual de cada afixo vem dos dados do jogo (tools/gerar_craft.py, chave craft.t de arvores.json).
+   Regras conferidas em 23/12/2026 (Temporada 16, patch 3.3.x). */
+const CF_PRISMA=[[/dano cr[ií]tico|chance de acerto cr[ií]tico|velocidade de ataque|dano de arma|dano vulner|dano ao longo|dano (de|com) (fogo|gelo|frio|raio|eletricidade|veneno|sombra|f[ií]sico)|^\+?[\d.,]+%? ?(de )?dano|intelig[eê]ncia|for[cç]a|destreza|vontade|espinhos/i,"Agressivo"],
+ [/armadura|vida m[aá]xima|resist[eê]ncia|redu[cç][aã]o de dano|esquiva|vida (por|ao) (acerto|abate)|regenera[cç][aã]o de vida/i,"Protetor"],
+ [/redu[cç][aã]o de recarga|velocidade de movimento|chance de golpe de sorte|barreira|fortifica|cura recebida|redu[cç][aã]o de impedimento|po[cç][aã]o|evas/i,"Pragmático"],
+ [/m[aá]ximo de|custo de recurso|recurso|mana|f[uú]ria|energia|esp[ií]rito|ess[eê]ncia|vigor/i,"Engenhoso"],
+ [/^\+?\d+ (a|em|para|nível|níveis)|níve(l|is) (de|em|a)/i,"Adepto"]];
+const cfPrisma=t=>{for(const [rx,n] of CF_PRISMA)if(rx.test(t))return n;return""};
+function cfS(){if(!S.cf)S.cf=Object.assign({aba:"itens",it:0},LS.get("rd4Craft",{}));return S.cf}
+const cfSave=()=>LS.set("rd4Craft",S.cf);
+const cfMan=nid=>{const C=(ARV()||{}).craft;const m=C&&C.t[String(nid)];return m?m[0]:""};
+function cfItens(e){return (e.p.items||[]).filter(it=>+it.slot<20)}
+function cfPassos(it){
+  const P=[];const uni=/_Unique_/.test(it.id);
+  const ex=(it.explicits||[]).map(a=>({t:affixTxt(a),g:!!a.greater,mw:!!a.mw})).filter(a=>a.t);
+  const tp=(it.tempered||[]).map(a=>({t:affixTxt(a),g:!!a.greater,man:cfMan(a.nid)})).filter(a=>a.t);
+  const maiores=ex.filter(a=>a.g);
+  if(ex.length)P.push({k:"afx",t:"Afixos",l:ex.map(a=>`${esc(a.t)}${a.g?` <span class="tag">★ maior</span>`:""}`),
+    dica:uni?"Os afixos do único já vêm prontos: confira se os valores estão bons. Os marcados ★ precisam cair como afixo maior (ou virar maior no Masterwork).":
+     `Se faltar um afixo ou vier um errado: Cubo Horádrico › Rerrolagem Focada (troca por outro do mesmo grupo) ou Adicionar Afixo (se tiver espaço), com o Prisma de Afinação do grupo.${ex.map(a=>cfPrisma(a.t)).filter(Boolean).length?" Prismas prováveis: "+[...new Set(ex.map(a=>a.t+": "+(cfPrisma(a.t)||"?")))].slice(0,6).join(" · ")+".":""}`});
+  if(tp.length)P.push({k:"temp",t:"Têmpera (Ferreiro)",l:tp.map(a=>`${esc(a.t)}${a.man?` <span class="mut">· manual: ${esc(a.man)}</span>`:""}${a.g?` <span class="tag">★ maior</span>`:""}`),
+    dica:`Ferreiro › Têmpera: escolha o manual, depois o afixo exato; só o valor é sorteado. Cada reroll gasta 1 carga; o Pergaminho de Restauração devolve 1.${tp.some(a=>a.g)?" Para virar ★ maior: receita Têmpera Maior no Cubo (bênção Magia no Metal, nas Bênçãos de Tyrael).":""}${it.myth?" Em mítico, a têmpera sai sempre no valor máximo.":""}`});
+  if(it.myth)P.push({k:"mit",t:"Versão mítica (Cubo Horádrico)",l:["O guia usa a versão mítica deste único"],dica:"Faça a versão mítica no Cubo depois de ter o único. A têmpera e o Masterwork continuam no item; mesmo assim, faça antes do Masterwork para não gastar Obducita à toa."});
+  const alvo=ex.find(a=>a.mw);
+  P.push({k:"mw",t:"Masterwork (Ferreiro)",l:[`Suba a Qualidade até 25${alvo?` · reforço final (+50%) em: <b>${esc(alvo.t)}</b>`:""}`],
+    dica:"Cada Masterwork soma 2 a 5 de Qualidade e não falha. No 25, mais um dá +50% a um afixo aleatório; se não cair no certo, troque (não perde a Qualidade). Custa Obducita (Masmorras do Pesadelo, Hordas Infernais, Cidade Subterrânea)."});
+  if(it.sockets&&it.sockets.length)P.push({k:"eng",t:"Engastes (Joalheiro)",l:[esc(it.sockets.map(x=>runeName(x)).join(" + "))],dica:"Joalheiro: adicione os engastes que faltam e coloque as gemas ou runas do guia."});
+  return P;
+}
+function cfComo(){
+  const sec=(t,itens)=>`<div class="sec" style="margin-top:12px">${t}</div><ul class="gful">${itens.map(([x,c])=>gfLi(x,c)).join("")}</ul>`;
+  return `<section class="card gfdoc"><h2>Como craftar · Temporada 16</h2><p class="msg">A ordem que os guias recomendam: 1) corrigir os afixos no Cubo, 2) temperar, 3) fazer o mítico (se for o caso), 4) Masterwork até 25. ${cf("2")}</p>
+   ${sec("Ferreiro · Têmpera",[["Cada item tem só <b>1 afixo temperado</b>. Você escolhe o afixo exato de um manual de têmpera já aprendido; só o valor é sorteado.","2"],["Cargas: raro tem 1; lendário para cima tem 3, mais 1 por afixo maior. Cada reroll gasta 1 carga.","2"],["O <b>Pergaminho de Restauração</b> devolve 1 carga, sem limite por item.","b"],["Em <b>mítico</b>, a têmpera (e o encantamento) sai sempre no valor máximo (desde o patch 3.1.0).","2"],["Os manuais caem pelo mundo; quando aprendidos, ficam para sempre no Ferreiro.","2"]])}
+   ${sec("Ferreiro · Masterwork (Obra-prima)",[["A Qualidade vai de 0 a 25: cada Masterwork soma 2 a 5 e <b>não falha</b>. Cada ponto dá +1% nos atributos e em todos os afixos.","2"],["No 25, mais um Masterwork dá <b>+50% a um afixo aleatório</b> (pode cair no temperado). Dá para trocar o alvo sem perder a Qualidade.","2"],["Custa principalmente <b>Obducita</b>: Masmorras do Pesadelo, Hordas Infernais e Cidade Subterrânea (com Tributo de Refinamento). Não cai mais no Fosso.","2"]])}
+   ${sec("Cubo Horádrico",[["<b>Adicionar Afixo</b>: coloca um afixo num espaço vazio. <b>Rerrolagem Caótica</b>: troca um afixo por outro aleatório. <b>Rerrolagem Focada</b>: troca por outro do mesmo grupo. <b>Remover Afixo</b>: tira um afixo (baixa a raridade).","1"],["Os <b>Prismas de Afinação</b> escolhem o grupo do afixo: Agressivo (dano, crítico, velocidade de ataque, atributo principal), Protetor (armadura, vida, resistências, redução de dano), Pragmático (recarga, velocidade de movimento, golpe de sorte), Engenhoso (recurso), Adepto (atributo principal e níveis de habilidade), Cromático (resistências).","1"],["<b>Têmpera Maior</b> (só nesta temporada): transforma o afixo temperado em afixo maior. Libera no fim do caminho Lixo por Tesouro das Bênçãos de Tyrael (nó Magia no Metal).","2"],["<b>Transfigurar</b> pode deixar o item sem poder ser modificado: faça só no fim.","2"],["Também no Cubo: Melhorar para Lendário/Único, 3 por 1, reciclar únicos, trocar talismã do conjunto e criar talismã único.","1"]])}
+   ${sec("Joalheiro",[["Adiciona engastes e coloca ou tira gemas e runas.","2"]])}
+   <details class="gffon"><summary class="mut">Fontes (conferido em 23/12/2026)</summary><p class="msg">Manuais de têmpera de cada afixo: dados do jogo 3.3.1 (d4data) · Blizzard (patch 2.5.0, Temporada 16) · gamertagmythras (Têmpera e Masterwork na Temporada 16, 06/12) · Mobalytics (Cubo Horádrico) · Icy Veins e Boostroom (Têmpera Maior).</p></details></section>`;
+}
+function vCraft(){
+  const b=B();const c=cfS();
+  const abas=`<section class="card" style="padding:12px 14px"><h2 style="margin:0 0 8px">Craft</h2><div class="tabs" role="tablist" aria-label="Craft"><button class="btn${c.aba==="itens"?"":" ghost"}" role="tab" aria-selected="${c.aba==="itens"}" data-cfaba="itens">Itens da build</button><button class="btn${c.aba==="como"?"":" ghost"}" role="tab" aria-selected="${c.aba==="como"}" data-cfaba="como">Como craftar</button></div></section>`;
+  if(c.aba==="como")return `${header(b?endSel(b).sel:"")}${abas}${cfComo()}`;
+  if(!b)return `${header()}${abas}<div class="card empty-state"><h2>Nenhuma build escolhida</h2><p class="msg">Importe uma build para ver o passo a passo de cada item, ou abra <b>Como craftar</b>.</p></div>`;
+  const e=endSel(b);const sk="E"+e.i;const its=cfItens(e);if(!its.length)return `${header(e.sel)}${abas}<div class="card empty-state"><p class="msg">Esta versão não tem itens.</p></div>`;
+  const ix=Math.min(c.it||0,its.length-1);
+  const feito=(it,k)=>isDone(dk(sk,"craft",it.slot,it.id,k));
+  const lista=its.map((it,i)=>{const ps=cfPassos(it);const f=ps.filter(p=>feito(it,p.k)).length;return `<li><button class="cfit${i===ix?" sel":""}" data-cfit="${i}"><span style="flex:1"><b>${esc(itemName(it))}</b><span class="mut" style="display:block;font-size:12px">${esc(SLOTS[it.slot]||"")}</span></span><span class="tag${f===ps.length?" ok":""}">${f}/${ps.length}</span></button></li>`}).join("");
+  const it=its[ix];const ps=cfPassos(it);
+  const passos=ps.map((p,n)=>{const k=dk(sk,"craft",it.slot,it.id,p.k);return `<li class="cfpasso"><label style="display:flex;gap:10px;align-items:flex-start;cursor:pointer"><input type="checkbox" data-done="${esc(k)}"${isDone(k)?" checked":""} aria-label="Feito: ${esc(p.t)}"><span><b>${n+1}. ${esc(p.t)}</b>${p.k==="temp"?gl("tempera"):p.k==="mw"?gl("masterwork"):p.k==="afx"?gl("afixo maior"):p.k==="mit"?gl("versao mitica"):""}</span></label><ul class="cful">${p.l.map(x=>`<li>${x}</li>`).join("")}</ul><p class="msg" style="margin:4px 0 0">${esc(p.dica)}</p></li>`}).join("");
+  return `${header(e.sel)}${abas}<div class="cfgrid"><aside class="card"><div class="sec">Itens · ${esc(e.p.name.trim())}</div><ul class="cflista">${lista}</ul></aside>
+   <section class="card"><h2 style="margin-bottom:2px">${esc(itemName(it))}</h2><p class="mut" style="margin:0 0 8px">${esc(SLOTS[it.slot]||"")} · ${esc(it.kind)}${it.myth?" · versão mítica":""}</p><ol class="cfpassos">${passos}</ol>
+   <p class="msg" style="margin-top:10px">Marque cada passo quando fizer no jogo. Afixos e valores vêm do guia da build; o manual de cada têmpera vem dos dados do jogo (o nome do manual fica em inglês).</p></section></div>`;
 }
 
 function vCfg(){
@@ -1465,7 +1546,7 @@ function bossLine(it){
 }
 
 /* ================= Render ================= */
-const VIEWS={builds:vBuilds,lev:vLev,hab:vHab,par:vPar,itens:vItens,filtros:vFiltros,chefes:vChefes,farm:vGuiaFarm,guiafarm:vGuiaFarm,planos:vGuiaFarm,cfg:vCfg};
+const VIEWS={builds:vBuilds,lev:vLev,hab:vHab,par:vPar,itens:vItens,filtros:vFiltros,craft:vCraft,chefes:vChefes,farm:vGuiaFarm,guiafarm:vGuiaFarm,planos:vGuiaFarm,cfg:vCfg};
 const AFTER={hab:treeAfter,lev:treeAfter,par:parAfter};
 async function render(){
   try{await Promise.all([loadLang(S.lang),loadLang("enUS"),loadExtra("arvores"),loadExtra("chefes")])}catch(e){}
@@ -1540,10 +1621,13 @@ document.addEventListener("click",async ev=>{
     return}
   if(t.dataset.trretry){ev.preventDefault();TR.erro="";render();return}
   if(t.dataset.trmodo!=null){ev.preventDefault();S.notaOrig=t.dataset.trmodo==="1";if(!S.notaOrig)TR.erro="";save();render();return}
+  if(t.dataset.cfaba){const c=cfS();c.aba=t.dataset.cfaba;cfSave();render();return}
+  if(t.dataset.cfit!=null){const c=cfS();c.it=+t.dataset.cfit;cfSave();render();return}
+  if(t.dataset.novok){LS.set("rd4NovasVistas",PAGE_VER);banner("");return}
   if(t.dataset.ftnivel){const f=ftS();f.nivel=t.dataset.ftnivel;f.on=Object.assign({},FT_NIVEL[f.nivel]);ftSave();render();return}
-  if(t.dataset.ftcopiar){const c=ftCodigo().code;const m=$("#ftMsg");try{await navigator.clipboard.writeText(c);if(m)m.textContent="Código copiado. No jogo: Opções › Jogabilidade › Filtro de Saque › Importar."}catch(e){const ta=$("#ftCod");if(ta){ta.focus();ta.select()}if(m)m.textContent="Não consegui copiar sozinho: o código está selecionado, use Ctrl+C."}return}
-  if(t.dataset.filtro!=null){const b=B();const f=(b.filtros||[])[+t.dataset.filtro];if(f){const cod=filtroCodigo(f);try{await navigator.clipboard.writeText(cod);t.textContent="Copiado"}catch(e){prompt("Copie o código do filtro:",cod)}}return}
-  if(t.id==="copyNames"){const txt=namesOfCurrent();try{await navigator.clipboard.writeText(txt);t.textContent="Nomes copiados"}catch(e){prompt("Copie os nomes:",txt)}return}
+  if(t.dataset.ftcopiar){await copiar(ftCodigo().code,"Código copiado. No jogo: Opções › Jogabilidade › Filtro de Saque › Importar.");return}
+  if(t.dataset.filtro!=null){const b=B();const f=(b.filtros||[])[+t.dataset.filtro];if(f)await copiar(filtroCodigo(f),"Filtro copiado. No jogo: Opções › Jogabilidade › Filtro de Saque › Importar.");return}
+  if(t.id==="copyNames"){await copiar(namesOfCurrent(),"Nomes copiados");return}
   if(t.id==="wipe"){if(confirm("Apagar todas as marcações de progresso?")){S.done={};save();render()}return}
 });
 document.addEventListener("toggle",ev=>{const d=ev.target;if(d&&d.dataset&&d.dataset.nota){S.notaAberta[d.dataset.nota]=d.open;save()}},true);
@@ -1571,6 +1655,7 @@ function showVer(){const exe=window.d4App&&window.d4App.appVersion?window.d4App.
 function banner(html,cls){$("#banner").innerHTML=html?`<div class="banner ${cls||""}">${html}</div>`:""}
 function onUpdate(r){
   if(!r)return;
+  if(r.nova&&r.version)LS.set("rd4Novas",{v:r.version,n:r.notas||[]});
   if(r.ok===false){banner(`Não consegui procurar atualização: ${esc(r.erro)}. Confira a internet e tente de novo.`,"err");return}
   const parts=[];
   if(r.nova){parts.push(`<b>Versão ${esc(r.version)} baixada.</b> ${r.pagina?"":"Dados do jogo atualizados."}`);if(r.notas&&r.notas.length)parts.push(`<span>${r.notas.map(esc).join(" · ")}</span>`);parts.push(`<button class="btn" id="updReload" style="margin-left:auto">Recarregar agora</button>`)}
@@ -1598,8 +1683,9 @@ document.addEventListener("click",async ev=>{
   if(t.id==="updRel"){window.d4App.openReleases();return}
 });
 showVer();
+(()=>{const nv=LS.get("rd4Novas",null);if(nv&&nv.v===PAGE_VER&&LS.get("rd4NovasVistas","")!==PAGE_VER&&nv.n&&nv.n.length)banner(`<b>Novidades da versão ${esc(PAGE_VER)}</b><ul style="margin:4px 0 0;padding-left:18px">${nv.n.map(x=>`<li>${esc(x)}</li>`).join("")}</ul><button class="btn" data-novok="1" style="margin-left:auto">OK</button>`,"")})();
 render();
-(async()=>{for(const b of S.builds.filter(x=>x.src==="maxroll"&&(x.pv||1)<9)){try{const nb=normaliseMaxroll(await fetchMaxroll(b.id),b.url);nb.id=b.id;S.builds=S.builds.map(x=>x.id===b.id?nb:x);save();render()}catch(e){}}})();
+(async()=>{for(const b of S.builds.filter(x=>x.src==="maxroll"&&(x.pv||1)<10)){try{const nb=normaliseMaxroll(await fetchMaxroll(b.id),b.url);nb.id=b.id;S.builds=S.builds.map(x=>x.id===b.id?nb:x);save();render()}catch(e){}}})();
 </script>
 </body>
 </html>
