@@ -97,7 +97,7 @@ for kit, cls in KITS.items():
                 e['t'] = 'm'
                 if mid is not None: e['mi'] = mid
                 e['n'] = (S.get(f'Mod{mid}_Name') if mid is not None else '') or g
-                e['d'] = limpar_ctx(S.get(f'Mod{mid}_Description', ''), CX) if mid is not None else ''
+                e['d'] = limpar_ctx(S.get(f'Mod{mid}_Description', ''), CX, base=False) if mid is not None else ''
         else:
             e['t'] = 'g'
         nodes.append(e)

@@ -1,13 +1,13 @@
 {
-  "version": "0.21.1",
+  "version": "0.22.0",
   "data": "2026-12-23",
   "dados": "2026-12-23-3.3.1.74542+craft1",
   "notas": [
-    "Filtros: corrigido o \"código inválido\" no jogo (nome do filtro até 30 letras e nomes de regra mais curtos)",
-    "Nova tela Agora: progresso da build e próximos passos com atalho",
-    "Busca no topo (Ctrl+K) para itens, chefes, aspectos, tabuleiros e nós",
-    "Itens e Craft ligados: marcar Já tenho aparece nos dois",
-    "Menu vira ícones em janela estreita e pode ser recolhido no ☰"
+    "Habilidades: muitos números que apareciam como \"X\" agora mostram o valor do jogo (duração, recarga, quantidade) e os % que faltavam",
+    "Dica de níveis: a categoria do item aparece em português (ex.: habilidades de Piromancia)",
+    "Builds do Infinity Builds: afixos dos itens em português",
+    "Farm: a aba Minha build entrou em Minha situação (menos abas)",
+    "Filtros: a importação de códigos está com defeito no próprio jogo desde o início da Temporada 16 (nem códigos exportados do jogo funcionam); aguardando correção da Blizzard"
   ],
   "exe_minimo": "0.4.0"
 }

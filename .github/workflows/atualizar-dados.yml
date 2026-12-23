@@ -17,7 +17,7 @@ on:
   # quando o gerador do Paragon muda, refaz os dados na hora (inglês, português e chinês)
   push:
     branches: [main]
-    paths: ['tools/gerar_paragon.py', 'tools/gerar_arvores.py', 'tools/gerar_codex.py']
+    paths: ['tools/gerar_paragon.py', 'tools/gerar_arvores.py', 'tools/gerar_codex.py', 'tools/d4texto.py', 'tools/gerar_textos.py']
 
 permissions:
   contents: write

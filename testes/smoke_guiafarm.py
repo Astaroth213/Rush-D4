@@ -43,7 +43,7 @@ async def main():
     print("GUIA DA BUILD cards:",await pg.eval_on_selector_all(".plcard","e=>e.length"))
     await pg.click("[data-gfaba=ativ]");await pg.wait_for_timeout(200)
     print("ATIV:",(await pg.inner_text("#main")).replace("\n"," | ")[-300:])
-    for aba in ["crux","selo","build"]:
+    for aba in ["crux","selo"]:
       await pg.click(f"[data-gfaba={aba}]");await pg.wait_for_timeout(250)
       t=await pg.inner_text("#main");print(aba.upper()+":",t.replace("\n"," | ")[:300])
       await pg.screenshot(path=f"/tmp/gf_{aba}.png",full_page=True)

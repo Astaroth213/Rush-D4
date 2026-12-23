@@ -49,7 +49,7 @@ for L in LANGS:
         m = {}
         for mi in sorted(mods.get(p, [])):
             nm = S.get(f'Mod{mi}_Name'); ds = S.get(f'Mod{mi}_Description')
-            if nm or ds: m[str(mi)] = [nm or '', limpar(ds or '', cx)]
+            if nm or ds: m[str(mi)] = [nm or '', limpar(ds or '', cx, base=False)]
         if m: o['m'] = m
         if o: kt[p] = o
     f = os.path.join(REPO, 'data', f'{L}.json')

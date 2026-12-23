@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="rush-d4-version" content="0.21.1">
+<meta name="rush-d4-version" content="0.22.0">
 <title>Rush D4</title>
 <style>
 :root{--bg:#110d0d;--side:#170f0f;--card:#181111;--card2:#221818;--line:#2c1d1d;--txt:#ede4da;--mut:#b9ada1;--acc:#e8735f;--acc2:#f39a88;--sel:#2a1515;--on:#3a1a16}
@@ -144,6 +144,7 @@ li.boss.hit{outline:2px solid #6b3a30}
 .gful,.gfol{margin:6px 0 12px;padding-left:20px;display:flex;flex-direction:column;gap:6px;font-size:14px}.gfli{line-height:1.45}.gfli>span:first-child{margin-right:8px}
 .gfdoc .sec{margin-top:10px}.gfform{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px;margin-top:10px}.gfform label,.gfnum{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mut)}
 .gfkeys{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:6px}.gfnum input{padding:9px 10px;border-radius:8px;border:1px solid #3a2828;background:#1b1313;color:var(--txt);min-height:40px;width:100%;box-sizing:border-box}
+.gfbd{margin-top:12px}.gfbd>summary{cursor:pointer;padding:2px 0}.gfbd>section.card,.gfbd>div.card{border:0;padding:0;background:none;box-shadow:none;margin:8px 0 0}
 .gfgrid{grid-template-columns:minmax(0,1fr) 360px}@media(max-width:1000px){.gfgrid{grid-template-columns:1fr}}
 .gfpasso{display:flex;flex-direction:column;gap:4px;padding:10px;border-radius:10px;background:var(--card2);margin-top:6px}.gfpasso.agora{border:1px solid var(--acc);background:#2a1a16}.gfonde{color:#e9cfc0}
 .gftab td,.gftab th{font-size:13px}.gffon{margin-top:12px}.gffon summary{cursor:pointer}
@@ -318,8 +319,21 @@ const IB_SLOT={helm:"4",chest:"5",offhand:"6",weapon:"7",mainhand:"7",bludgeonin
 const ibKey=(raw,dict)=>{const s=String(raw||"").replace(/^[a-z-]+::/,"").replace(/^item-/,"").replace(/-itm$/,"").replace(/-/g,"_").toLowerCase();if(!dict)return s;if(!ibKey._c)ibKey._c=new Map();let m=ibKey._c.get(dict);if(!m){m={};for(const k in dict)m[k.toLowerCase()]=k;ibKey._c.set(dict,m)}return m[s]||m["item_"+s]||null};
 const ibAspNome=n=>String(n||"").toLowerCase().replace(/\baspect\b/g,"").replace(/\s+/g," ").trim();
 function ibAspId(a,nome){const E0=EN();const alvo=ibAspNome(nome);if(alvo)for(const k in E0.a){if(ibAspNome(E0.a[k][0])===alvo)return k}return null}
-const IB_AFX=[[/veryfast-weapon-damage|weapon-damage/,"Weapon Damage (implicit)"],[/skillrankbonus-\w+-category-(\w+)/,m=>"to "+m[1][0].toUpperCase()+m[1].slice(1)+" Skills"],[/skillrankbonus-[a-z]+-[a-z]+-(\w+)$/,m=>"to "+ibSkill(m[1])+" (rank)"],[/cdr-tag-generic-(\w+)/,m=>m[1][0].toUpperCase()+m[1].slice(1)+" Cooldown Reduction"],[/damagetype-(\w+)/,m=>"Damage type: "+m[1][0].toUpperCase()+m[1].slice(1)],[/evade-attack-reset/,"Evade resets Attack"],[/corestat-(\w+)/,(m)=>m[1][0].toUpperCase()+m[1].slice(1)],[/lifemax|(^|-)life$/,"Maximum Life"],[/cooldownreduction/,"Cooldown Reduction"],[/critchance/,"Critical Strike Chance"],[/critdamage/,"Critical Strike Damage"],[/damage-to-vulnerable/,"Vulnerable Damage"],[/luck/,"Lucky Hit Chance"],[/(^|-)armor$/,"Armor"],[/resistance-single-(\w+)/,m=>m[1][0].toUpperCase()+m[1].slice(1)+" Resistance"],[/resistance-all/,"Resistance to All Elements"],[/attackspeed/,"Attack Speed"],[/movementspeed|movespeed/,"Movement Speed"],[/damagereduction/,"Damage Reduction"],[/overpower/,"Overpower Damage"]];
+const IB_AFX=[[/veryfast-weapon-damage|weapon-damage/,"Weapon Damage (implicit)"],[/skillrankbonus-\w+-category-(\w+)/,m=>"to "+m[1][0].toUpperCase()+m[1].slice(1)+" Skills"],[/skillrankbonus-[a-z]+-[a-z]+-(\w+)$/,m=>"to "+ibSkill(m[1])+" (rank)"],[/cdr-tag-generic-(\w+)/,m=>m[1][0].toUpperCase()+m[1].slice(1)+" Cooldown Reduction"],[/damagetype-(\w+)/,m=>m[1][0].toUpperCase()+m[1].slice(1)+" Damage"],[/evade-attack-reset/,"Evade resets Attack"],[/corestat-(\w+)/,(m)=>m[1][0].toUpperCase()+m[1].slice(1)],[/lifemax|(^|-)life$/,"Maximum Life"],[/cooldownreduction|(^|-)cdr(-|$)/,"Cooldown Reduction"],[/critchance/,"Critical Strike Chance"],[/critdamage/,"Critical Strike Damage"],[/damage-to-vulnerable/,"Vulnerable Damage"],[/luck/,"Lucky Hit Chance"],[/(^|-)armor$/,"Armor"],[/resistance-single-(\w+)/,m=>m[1][0].toUpperCase()+m[1].slice(1)+" Resistance"],[/resistance-all/,"Resistance to All Elements"],[/attackspeed/,"Attack Speed"],[/movementspeed|movespeed|movement-speed/,"Movement Speed"],[/damagereduction/,"Damage Reduction"],[/overpower/,"Overpower Damage"]];
 function ibSkill(t){const k=L().k||{},E0=EN().k||{};const a=String(t).toLowerCase();for(const n in E0){if(n.toLowerCase().replace(/[^a-z]/g,"")===a)return (k[n]||E0[n]||n)}return humanize(t)}
+/* afixo do Infinity Builds (nome em inglês montado do id) -> texto do jogo no idioma escolhido */
+const IB_TRX={};const IB_TR_FIXO={"Weapon Damage (implicit)":"Dano da arma (implícito)","Evade resets Attack":"Evadir reinicia o ataque","Resistance to All Elements":"Resistência a todos os elementos","Overpower Damage":"Dano de Sobrepujar"};
+function ibTrNome(n){if(S.lang==="enUS")return n;if(n in IB_TRX)return IB_TRX[n];let r=null;
+  let m=/^to (.+) Skills$/.exec(n);if(m)r="para "+rkTagTxt(m[1]);
+  else if((m=/^to (.+) \(rank\)$/.exec(n)))r="para "+m[1];
+  else if((m=/^Damage type: (.+)$/.exec(n))){const t=ibTrNome(m[1]+" Resistance");r="Tipo de dano: "+(t!==m[1]+" Resistance"?t.replace(/^.*?a dano\s*/i,"").replace(/^resistência a\s*/i,""):m[1])}
+  else if(IB_TR_FIXO[n]&&S.lang==="ptBR")r=IB_TR_FIXO[n];
+  else{const F=EN().f||{},T=L().f||{};const rx=new RegExp("^\\+?#%?\\s+"+n.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"$","i");
+    /* o jogo tem mais de um texto para o mesmo afixo; prefere o que começa com "de ..." (alguns têm erro de tradução) */
+    let alt=null;for(const id in F){if(!rx.test(F[id]||"")||!T[id])continue;const t=T[id].replace(/^\+?#%?\s*/,"");if(/^de\s/i.test(t)){r=t.replace(/^de\s+/i,"");break}if(!alt)alt=t}
+    r=r||alt;if(r)r=r[0].toUpperCase()+r.slice(1)}
+  IB_TRX[n]=r||n;return IB_TRX[n]}
+function ibTr(txt){if(S.lang==="enUS")return txt;const m=/^(\+[\d.,]+%?\s)(.*?)( \(maior\))?$/.exec(txt||"");if(!m)return txt;return m[1]+ibTrNome(m[2])+(m[3]||"")}
 const IB_PCT=/chance|damage|reduction|speed|cooldown|luck|vulnerable/i;const IB_NOPCT=/^to |Damage type|Evade/;
 function ibAfxTxt(a){const id=String(a.affixId||"").replace(/^affix-/,"");let nome=null;for(const [rx,f] of IB_AFX){const m=rx.exec(id);if(m){nome=typeof f==="function"?f(m):f;break}}
   if(!nome)nome=humanize(id.replace(/^(s\d+|x\d+|tempered|generic|talisman)-/g,"").replace(/-tier\d+$/,"").replace(/-/g,"_"));
@@ -421,7 +435,7 @@ const GEMS={amethyst:"Ametista",sapphire:"Safira",ruby:"Rubi",emerald:"Esmeralda
 const runeName=(id,l)=>{const T=l||L();const k=String(id).replace(/^Item_/,"");if(T.r[k])return T.r[k][0];const g=/^gem_([a-z]+)/i.exec(k);if(g)return (l?g[1][0].toUpperCase()+g[1].slice(1).toLowerCase():(GEMS[g[1].toLowerCase()]||humanize(g[1])));return humanize(id)};
 const boardName=(id,l)=>{const T=l||L();return T.b[id]||humanize(id)};
 const glyphName=(id,l)=>{const T=l||L();return T.g[id]||(id?humanize(id):"")};
-const affixTxt=(a,l)=>{if(a.txt)return a.txt;const T=l||L();let t=T.f[a.nid]||"";if(!t)return"";let i=0;t=t.replace(/#(%?)/g,(m,pc)=>{let v=a.values[i++];if(v==null)return m;v=+v;if(pc&&Math.abs(v)<1.5&&!Number.isInteger(v))v*=100;return String(+v.toFixed(1))+pc});return t};
+const affixTxt=(a,l)=>{if(a.txt)return a.aid?ibTr(a.txt):a.txt;const T=l||L();let t=T.f[a.nid]||"";if(!t)return"";let i=0;t=t.replace(/#(%?)/g,(m,pc)=>{let v=a.values[i++];if(v==null)return m;v=+v;if(pc&&Math.abs(v)<1.5&&!Number.isInteger(v))v*=100;return String(+v.toFixed(1))+pc});return t};
 const dual=(pt,en)=>`<b>${esc(pt)}</b>${S.lang!=="enUS"&&en&&en!==pt?`<span class="en">${esc(en)}</span>`:""}`;
 
 /* ================= Onde cai ================= */
@@ -908,9 +922,10 @@ function gfSituacao(g,an){
    <div class="gfkeys">${num("covil","Chave de Covil")}${num("maior","Chave de Covil Maior")}${num("sup","Chave de Covil Superior")}${num("crux","Crux do Falso Profeta")}</div>
    <label class="mut" style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" data-gf="lh"${g.lh?" checked":""}> Tenho a expansão Lord of Hatred</label></section>`;
   const passo=(p,grande)=>`<div class="gfpasso${grande?" agora":""}"><div style="display:flex;gap:8px;align-items:flex-start"><b style="flex:1">${esc(p.t)}</b>${cf(p.c)}</div><span class="mut">${esc(p.por)}</span>${p.onde?`<span class="mut gfonde">${esc(p.onde)}</span>`:""}${p.pl?gfResumo(p.pl):""}</div>`;
-  const mod=an&&an.tipo?`<p class="msg" style="margin-top:8px">Sua build (${esc(an.nome.trim())}): <b>${esc(GF_TIPO[an.tipo][0])}</b>. Veja a aba Minha build.</p>`:"";
+  const mod=an&&an.tipo?`<p class="msg" style="margin-top:8px">Sua build (${esc(an.nome.trim())}): <b>${esc(GF_TIPO[an.tipo][0])}</b>. Detalhes em Minha build, logo abaixo.</p>`:"";
   const res=`<aside class="card"><div class="sec">Faça agora</div>${passo(ag,true)}${dep.length?`<div class="sec" style="margin-top:10px">Depois</div>${dep.map(p=>passo(p)).join("")}`:""}${mod}</aside>`;
-  return `<div class="grid2 gfgrid">${form}${res}</div>`;
+  const bd=an?`<div class="gfbd">${gfBuild(an,g)}</div>`:"";
+  return `<div class="grid2 gfgrid">${form}${res}</div>${bd}`;
 }
 
 function gfCrux(){
@@ -979,7 +994,7 @@ function gfBuild(an,g){
   if(!an)return `<div class="card empty-state"><h2>Nenhuma build escolhida</h2><p class="msg">Importe uma build em "Minhas builds" para o Rush D4 analisar qual farm combina com ela.</p><div><button class="btn" data-go="builds">Ir para Minhas builds</button></div></div>`;
   const L1=[];
   if(an.tipo)L1.push(`<li class="row" style="flex-direction:column;gap:4px"><b>Modelo da versão: ${esc(GF_TIPO[an.tipo][0])}</b><span class="mut">${esc(GF_TIPO[an.tipo][1])}</span><span class="mut">Pelo nome da versão no guia: "${esc(an.nome.trim())}".</span></li>`);
-  else L1.push(`<li class="row" style="flex-direction:column;gap:4px"><b>Modelo da versão: não dá para saber pelo nome</b><span class="mut">O nome "${esc(an.nome.trim())}" não diz se é para chefes, Fosso ou farm rápido. A recomendação usa suas respostas em Minha situação.</span></li>`);
+  else L1.push(`<li class="row" style="flex-direction:column;gap:4px"><b>Modelo da versão: não dá para saber pelo nome</b><span class="mut">O nome "${esc(an.nome.trim())}" não diz se é para chefes, Fosso ou farm rápido. A recomendação usa suas respostas acima.</span></li>`);
   if(an.selo){const nm=itemName(an.selo);const mit=/Mythic/i.test(an.selo.id);
     L1.push(`<li class="row" style="flex-direction:column;gap:4px"><b>Selo da build: ${esc(nm)}${an.seloTem?" (você já tem)":""}</b><span class="mut">${mit?(an.seloTem?"Pronto. Agora o Crux serve para os outros míticos.":"Esta build depende de um selo mítico: o farm principal é o Baú de Mefisto (junte Crux nos Chefes Maiores no Suplício X+). Enquanto não cai, use um Selo Horádrico Ancestral."):"A build não pede selo mítico: o Crux não é prioridade; foque nos únicos e nos talismãs de conjunto."}</span></li>`)}
   else L1.push(`<li class="row"><span class="mut">Esta versão não marca selo.</span></li>`);
@@ -987,13 +1002,13 @@ function gfBuild(an,g){
   if(an.chefes.length)L1.push(`<li class="row" style="flex-direction:column;gap:4px"><b>Chefes com únicos que faltam</b><span class="mut">${an.chefes.map(x=>esc(x.c.pt)+" ("+x.falta.length+")").join(" · ")}</span></li>`);
   const meta=[];
   const tor=+g.tor||0;
-  if(!g.tMaior||!g.meph)meta.push("Responda os tempos dos chefes e o Mefisto em Minha situação para eu indicar o farm certo.");
+  if(!g.tMaior||!g.meph)meta.push("Responda acima os tempos dos chefes e o Mefisto para eu indicar o farm certo.");
   else if(tor<10)meta.push("A build ainda não está no Suplício X: o modelo certo agora é subir (Fosso, Maré Infernal e chefes de covil no seu tormento).");
   else if(rapido(g.tMaior)&&g.meph==="facil")meta.push("Mata chefe rápido e aguenta o Mefisto: <b>modelo Chefes</b>. Loop: Maré Infernal → Iniciantes → Maiores → Mefisto.");
   else if(rapido(g.tMaior))meta.push("Mata chefe rápido, mas o Mefisto ainda é difícil: <b>modelo Chefes Maiores</b> para juntar Crux enquanto melhora a defesa.");
   else meta.push("Chefe demora: <b>modelo Farm rápido</b>. Maré Infernal (Prêmio Infernal) e Cidade Subterrânea, e chefes num tormento mais baixo até a build melhorar.");
   return `<div class="grid2 gfgrid"><section class="card"><h2>Minha build · ${esc(an.b.name||"")}</h2><ul class="list">${L1.join("")}</ul></section>
-   <aside class="card"><div class="sec">Qual farm combina</div>${meta.map(t=>`<p class="msg" style="font-size:14px;color:var(--txt)">${t}</p>`).join("")}<div style="margin-top:8px"><button class="btn ghost sm" data-gfaba="sit">Abrir Minha situação</button></div></aside></div>`;
+   <aside class="card"><div class="sec">Qual farm combina</div>${meta.map(t=>`<p class="msg" style="font-size:14px;color:var(--txt)">${t}</p>`).join("")}<div style="margin-top:8px"></div></aside></div>`;
 }
 
 function gfFontes(){return `<details class="gffon"><summary class="mut">Fontes (conferido em 22/12/2026)</summary><p class="msg">Textos do jogo 3.3.1 (projeto d4data): descrição do Crux, das chaves e do baú Prêmio Infernal · Blizzard: artigo da Temporada de Tyrael's Gambit (3.3.0) · Icy Veins: guia da luta do Eco de Mefisto · Mobalytics: farm de selos míticos (10/12) · u4n, u4gm, timesaver.gg, dving.net (guias da Temporada 16). Onde as fontes discordam, aparece o selo ⚠.</p></details>`}
@@ -1089,9 +1104,9 @@ function gfPlanos(g){
 
 function vGuiaFarm(){
   const g=gfS();const an=gfAnalise();
-  const abas=[["sit","Minha situação"],["crux","Crux do Mefisto"],["selo","Selo Mítico"],["planos","Planos de Guerra"],["ativ","Atividades"],["build","Minha build"]];
+  const abas=[["sit","Minha situação"],["crux","Crux do Mefisto"],["selo","Selo Mítico"],["planos","Planos de Guerra"],["ativ","Atividades"]];if(g.aba==="build")g.aba="sit";
   const tabs=`<div class="tabs" role="tablist" aria-label="Farm">${abas.map(([k,t])=>`<button class="btn${g.aba===k?"":" ghost"}" role="tab" aria-selected="${g.aba===k}" data-gfaba="${k}">${t}</button>`).join("")}</div>`;
-  const corpo=g.aba==="crux"?gfCrux():g.aba==="selo"?gfSelo():g.aba==="build"?gfBuild(an,g):g.aba==="planos"?gfPlanosAba(g):g.aba==="ativ"?farmAtiv():gfSituacao(g,an);
+  const corpo=g.aba==="crux"?gfCrux():g.aba==="selo"?gfSelo():g.aba==="planos"?gfPlanosAba(g):g.aba==="ativ"?farmAtiv():gfSituacao(g,an);
   return `${header(an?an.e.sel:"")}<section class="card" style="padding:12px 14px"><h2 style="margin:0 0 8px">Farm · Temporada 16</h2><p class="msg" style="margin:-4px 0 8px">Suplício = Torment no jogo em inglês. ${gl("suplicio")}</p>${tabs}</section>${corpo}`;
 }
 
@@ -1379,6 +1394,12 @@ function rankBonus(p){
 }
 /* nome que o item mostra ("Shock Skills") -> marcador da habilidade nos dados do jogo */
 const RK_ALIAS={shock:["lightning"],pyromancy:["fire"],frost:["cold"],werebear:["bear"],werewolf:["wolf"],imbuement:["imbuements"],darkness:["shadow"],earth:["naturemagicearth"],storm:["naturemagicstorm"],jaguar:["spiritplains"],eagle:["spiritsky"],gorilla:["spiritforest"],centipede:["spiritsoil"],marksmanandcutthroat:["marksman","cutthroat"]};
+/* "Shock" -> "Habilidades de Choque" (texto do próprio jogo no idioma escolhido) */
+const RK_TX={};
+function rkTagTxt(v){const k=nrm(v);if(k in RK_TX)return RK_TX[k]||v;let out="";
+  const F=EN().f||{};for(const id of Object.keys(F)){const m=/^\+#\s+to\s+(.+?)\s+skills\s*$/i.exec(F[id]||"");if(!m||nrm(m[1])!==k)continue;
+    const t=(L().f||{})[id];if(t){out=t.replace(/^\+?#\s*/,"").replace(/^(para|em|a|ao|às|à|de)\s+/i,"").trim();break}}
+  RK_TX[k]=out;return out||v}
 const rkAlvos=v=>{const k=nrm(v);return [k,...(RK_ALIAS[k]||[])]};
 function rankExtras(T,pts,p){
   const B0=rankBonus(p);const res={};if(!B0.length)return res;
@@ -1436,7 +1457,7 @@ function treeAfter(){
       const n=N[+id];if(!n||n.t==="g"){tip.hidden=true;return}
       const v=cur[n.i]||0,pv=prev?(prev[n.i]||0):v;const owner=n.t==="m"?ownerOf(T,n):null;
       const est=prev&&v>pv?`<span style="color:#f39a88">+${v-pv} agora (fica ${v} de ${n.m})</span>`:prev&&v<pv?`<span style="color:#ff9a9a">tirar ${pv-v} (fica ${v})</span>`:v?`<span style="color:#f39a88">${v} de ${n.m} na build</span>`:"fora da build";
-      tip.innerHTML=`<b>${esc(nodeLabel(n))}</b>${S.lang!=="enUS"&&nodeLabel(n)!==n.n?`<span class="en">${esc(n.n)}</span>`:""}<div class="mut" style="font-size:12px;margin:2px 0 6px">${n.t==="s"?"Habilidade":"Modificador de "+esc(owner?nodeLabel(owner):"")} · ${est}</div>${nodeDesc(n)?`<div style="white-space:pre-line">${esc(nodeDesc(n))}</div>`:""}${extra&&extra[n.i]?`<div class="rkx"><b>Nível ${(cur[n.i]||0)+extra[n.i].tot}</b><div>${cur[n.i]||0} ${(cur[n.i]||0)===1?"ponto":"pontos"} na árvore</div>${extra[n.i].src.map(x=>`<div>+${x.n} ${esc(x.src)}${x.alvo.k==="all"?" (todas as habilidades)":x.alvo.k==="tag"?" ("+esc(x.alvo.v)+")":""}</div>`).join("")}</div>`:""}`;
+      tip.innerHTML=`<b>${esc(nodeLabel(n))}</b>${S.lang!=="enUS"&&nodeLabel(n)!==n.n?`<span class="en">${esc(n.n)}</span>`:""}<div class="mut" style="font-size:12px;margin:2px 0 6px">${n.t==="s"?"Habilidade":"Modificador de "+esc(owner?nodeLabel(owner):"")} · ${est}</div>${nodeDesc(n)?`<div style="white-space:pre-line">${esc(nodeDesc(n))}</div>`:""}${extra&&extra[n.i]?`<div class="rkx"><b>Nível ${(cur[n.i]||0)+extra[n.i].tot}</b><div>${cur[n.i]||0} ${(cur[n.i]||0)===1?"ponto":"pontos"} na árvore</div>${extra[n.i].src.map(x=>`<div>+${x.n} ${esc(x.src)}${x.alvo.k==="all"?" (todas as habilidades)":x.alvo.k==="tag"?" ("+esc(rkTagTxt(x.alvo.v))+")":""}</div>`).join("")}</div>`:""}`;
       tip.hidden=false;const r=wrap.getBoundingClientRect();let x=ev.clientX-r.left+16,y=ev.clientY-r.top+16;
       if(x+tip.offsetWidth>r.width-8)x=ev.clientX-r.left-tip.offsetWidth-16;if(y+tip.offsetHeight>r.height-8)y=Math.max(8,ev.clientY-r.top-tip.offsetHeight-16);
       tip.style.left=x+"px";tip.style.top=y+"px";
