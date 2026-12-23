@@ -1,7 +1,7 @@
 {
   "version": "0.22.0",
   "data": "2026-12-23",
-  "dados": "2026-12-23-3.3.1.74542+craft1",
+  "dados": "2026-12-23-3.3.1.74542",
   "notas": [
     "Habilidades: muitos números que apareciam como \"X\" agora mostram o valor do jogo (duração, recarga, quantidade) e os % que faltavam",
     "Dica de níveis: a categoria do item aparece em português (ex.: habilidades de Piromancia)",
