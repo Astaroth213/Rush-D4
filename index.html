@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="rush-d4-version" content="0.22.0">
+<meta name="rush-d4-version" content="0.23.0">
 <title>Rush D4</title>
 <style>
 :root{--bg:#110d0d;--side:#170f0f;--card:#181111;--card2:#221818;--line:#2c1d1d;--txt:#ede4da;--mut:#b9ada1;--acc:#e8735f;--acc2:#f39a88;--sel:#2a1515;--on:#3a1a16}
@@ -144,6 +144,7 @@ li.boss.hit{outline:2px solid #6b3a30}
 .gful,.gfol{margin:6px 0 12px;padding-left:20px;display:flex;flex-direction:column;gap:6px;font-size:14px}.gfli{line-height:1.45}.gfli>span:first-child{margin-right:8px}
 .gfdoc .sec{margin-top:10px}.gfform{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px;margin-top:10px}.gfform label,.gfnum{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mut)}
 .gfkeys{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:6px}.gfnum input{padding:9px 10px;border-radius:8px;border:1px solid #3a2828;background:#1b1313;color:var(--txt);min-height:40px;width:100%;box-sizing:border-box}
+.pmdrop{border:2px dashed var(--line,#5a3a33);border-radius:12px;padding:22px;text-align:center;margin:8px 0;cursor:pointer}.pmdrop.on,.pmdrop:focus{border-color:var(--acc,#e8735a);outline:none}.pmimg{max-width:260px;max-height:420px;border-radius:8px;border:1px solid var(--line,#3a2a26)}.pmafx{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.pmacoes li{margin:4px 0}.pmrow summary{cursor:pointer;padding:4px 0}.pmdet{padding:6px 0 4px 22px}.pmcols{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:8px 0}@media(max-width:900px){.pmcols{grid-template-columns:1fr}}.btn.sm{padding:3px 8px;font-size:12px;min-height:30px}.pmconf input[type=number],.pmconf select,.pmdet select{background:var(--card2);color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:6px 8px}
 .gfbd{margin-top:12px}.gfbd>summary{cursor:pointer;padding:2px 0}.gfbd>section.card,.gfbd>div.card{border:0;padding:0;background:none;box-shadow:none;margin:8px 0 0}
 .gfgrid{grid-template-columns:minmax(0,1fr) 360px}@media(max-width:1000px){.gfgrid{grid-template-columns:1fr}}
 .gfpasso{display:flex;flex-direction:column;gap:4px;padding:10px;border-radius:10px;background:var(--card2);margin-top:6px}.gfpasso.agora{border:1px solid var(--acc);background:#2a1a16}.gfonde{color:#e9cfc0}
@@ -182,6 +183,7 @@ header.top{flex-wrap:wrap}.busca{position:relative;flex:1 1 100%;order:-1;margin
     <button class="sub" data-v="itens" title="Itens e drops"><span class="ic" aria-hidden="true">🛡</span><span class="lb">Itens e drops</span></button>
     <button class="sub" data-v="filtros" title="Filtros"><span class="ic" aria-hidden="true">🔍</span><span class="lb">Filtros</span></button>
     <button class="sub" data-v="craft" title="Craft"><span class="ic" aria-hidden="true">⚒</span><span class="lb">Craft</span></button>
+    <button class="sub" data-v="meu" title="Meu personagem"><span class="ic" aria-hidden="true">🧍</span><span class="lb">Meu personagem</span></button>
     <button class="sub" data-v="chefes" title="Chefes"><span class="ic" aria-hidden="true">💀</span><span class="lb">Chefes</span></button>
     <button class="sub" data-v="farm" title="Farm"><span class="ic" aria-hidden="true">🗺</span><span class="lb">Farm</span></button>
     <div style="flex:1"></div>
@@ -1279,6 +1281,163 @@ function vCraft(){
    <p class="msg" style="margin-top:10px">Marque cada passo quando fizer no jogo. Afixos e valores vêm do guia da build; o manual de cada têmpera vem dos dados do jogo (o nome do manual fica em inglês).</p></section></div>`;
 }
 
+/* ================= Meu personagem: lê os prints das dicas dos itens e compara com a build =================
+   Seguro: o app só lê as imagens que você cola ou arrasta (como uma foto). Não lê a memória do jogo,
+   não mexe no jogo e não fica rodando junto com ele. O leitor de texto (Tesseract, código aberto)
+   roda dentro do próprio app; na primeira vez ele baixa o leitor e o idioma (cdn.jsdelivr.net). */
+const OCR_CDN=()=>window.RD4_OCR_BASE||"https://cdn.jsdelivr.net/npm/";
+const OCR_LANG={ptBR:"por",enUS:"eng",zhCN:"chi_sim"};
+let OCR_W=null,OCR_WL=null,OCR_PROG=null;
+function ocrScript(){if(window.Tesseract)return Promise.resolve();return new Promise((ok,falha)=>{const s=document.createElement("script");s.src=OCR_CDN()+"tesseract.js@6.0.1/dist/tesseract.min.js";s.onload=()=>ok();s.onerror=()=>falha(new Error("não consegui baixar o leitor de texto. Na primeira vez ele precisa de internet."));document.head.appendChild(s)})}
+async function ocrWorker(){const lg=OCR_LANG[S.lang]||"eng";if(OCR_W&&OCR_WL===lg)return OCR_W;await ocrScript();if(OCR_W){try{await OCR_W.terminate()}catch(_){}OCR_W=null}
+  OCR_W=await Tesseract.createWorker(lg,1,{workerPath:OCR_CDN()+"tesseract.js@6.0.1/dist/worker.min.js",corePath:OCR_CDN()+"tesseract.js-core@6.1.2",langPath:OCR_CDN()+"@tesseract.js-data/"+lg+"@1.0.0/4.0.0_best_int",logger:m=>{if(OCR_PROG)OCR_PROG(m)}});
+  OCR_WL=lg;return OCR_W}
+/* prepara o print: aumenta, deixa o texto escuro em fundo claro (a dica do jogo é texto claro em fundo escuro) */
+async function pmPrep(blob){const url=URL.createObjectURL(blob);const img=await new Promise((ok,f)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>f(new Error("imagem inválida"));i.src=url});
+  const k=Math.max(1,Math.min(3,1500/img.width));const c=document.createElement("canvas");c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);const x=c.getContext("2d");x.imageSmoothingQuality="high";x.drawImage(img,0,0,c.width,c.height);
+  const d=x.getImageData(0,0,c.width,c.height),p=d.data;let soma=0;for(let i=0;i<p.length;i+=4){const v=Math.max(p[i],p[i+1],p[i+2]);p[i]=v;soma+=v}const escuro=soma/(p.length/4)<128;
+  for(let i=0;i<p.length;i+=4){let v=p[i];if(escuro)v=255-v;v=v<70?0:v>215?255:Math.round((v-70)*255/145);p[i]=p[i+1]=p[i+2]=v}x.putImageData(d,0,0);return {c,url}}
+
+/* ---- casar o texto lido com os textos do jogo ---- */
+const pmNorm=s=>String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/\d[\d.,]*|#/g," # ").replace(/%/g," % ").replace(/[^a-z#%\u3400-\u9fff]+/g," ").replace(/\s+/g," ").trim();
+const PM_STOP=new Set(["de","da","do","das","dos","a","o","as","os","e","em","para","to","of","the","and","com","by","ao","na","no","#"]);
+const pmTok=s=>{const n=pmNorm(s);if(/[\u3400-\u9fff]/.test(n))return [...n.replace(/[\s#]/g,"")];return n.split(" ").filter(w=>w&&!PM_STOP.has(w))};
+function pmSim(A,B){if(!A.length||!B.length)return 0;const R=B.slice();let c=0;for(const w of A){const i=R.indexOf(w);if(i>=0){c++;R.splice(i,1)}}return 2*c/(A.length+B.length)}
+let PM_IDX=null,PM_IDXL=null;
+function pmIndice(){if(PM_IDX&&PM_IDXL===S.lang)return PM_IDX;const F=L().f||{};const vis=new Set();PM_IDX=[];
+  for(const id in F){const t=F[id];if(!t||!/#/.test(t)||t.length>90)continue;const n=pmNorm(t);if(vis.has(n))continue;vis.add(n);const tk=pmTok(t);if(tk.length)PM_IDX.push({id,t,tk})}
+  PM_IDXL=S.lang;return PM_IDX}
+function pmNums(s){return (String(s).match(/\d+(?:[.,]\d+)*/g)||[]).map(x=>{if(/,/.test(x)&&S.lang!=="enUS")x=x.replace(/\./g,"").replace(",",".");else if(/^\d{1,3}(,\d{3})+$/.test(x))x=x.replace(/,/g,"");else if(/^\d{1,3}(\.\d{3})+$/.test(x)&&S.lang!=="enUS")x=x.replace(/\./g,"");return +x}).filter(v=>!isNaN(v))}
+const PM_RAR=/\b(lendari[oa]|unic[oa]|mitic[oa]|rar[oa]|magic[oa]|ancestral|legendary|unique|mythic|rare|magic|comum|common)\b/;
+const PM_SLOTW=[[/\belmo|\bhelm/,["4"]],[/peitoral|armadura de peito|\bchest/,["5"]],[/\bluvas|\bgloves/,["13"]],[/\bcalcas|\bpants|\blegs/,["14"]],[/\bbotas|\bboots/,["15"]],[/\bamuleto|\bamulet/,["18"]],[/\banel|\bring/,["16","17"]],[/\bselo|\bseal/,["20"]],[/\btalisma|\bcharm/,["21","22","23","24","25","26"]],
+  [/\bescudo|\bfoco|\btotem|\bshield|\bfocus|\bgrimorio|\bgrimoire/,["6"]],[/espada|machado|\bmaca|cajado|varinha|adaga|\barco|besta|lanca|mangual|glaive|foice|\bsword|\baxe|\bmace|\bstaff|\bwand|dagger|\bbow|crossbow|polearm|scythe|\bflail|quarterstaff|bordao/,["7","8","9","10","11","12"]]];
+function pmLerTexto(txt,e){
+  const linhas=String(txt||"").split(/\n+/).map(s=>s.replace(/[|•●◆♦*_~]+/g," ").replace(/\s+/g," ").trim()).filter(s=>s.length>=3);
+  const IX=pmIndice();const best=s=>{const tk=pmTok(s);let b=null,bs=0;if(!tk.length)return {s:0};for(const x of IX){const v=pmSim(tk,x.tk);if(v>bs||(v===bs&&b&&x.tk.length<b.tk.length)){bs=v;b=x}}if(tk.length===1&&bs<1)bs=0;return {s:bs,x:b}};
+  const afx=[];const usado=new Set();let poder=0,tipo="",nome=[];let achouTipo=false;
+  for(let i=0;i<linhas.length;i++){
+    const l=linhas[i],n=pmNorm(l);
+    const mp=/(\d{3,4})\s*(?:de\s*)?(?:poder|power|item power)/i.exec(l.normalize("NFD").replace(/[\u0300-\u036f]/g,""));if(mp&&!poder){poder=+mp[1];continue}
+    if(!achouTipo&&PM_RAR.test(n)&&n.split(" ").length<=6){tipo=l;achouTipo=true;continue}
+    if(!achouTipo&&!/\d/.test(l)&&afx.length===0){nome.push(l);continue}
+    if(!/\d/.test(l))continue;
+    let r=best(l),junto=null;if(i+1<linhas.length&&!/\d/.test(linhas[i+1])){const r2=best(l+" "+linhas[i+1]);if(r2.s>r.s+0.04){r=r2;junto=1}}
+    if(r.s>=0.78&&r.x){const nh=(r.x.t.match(/#/g)||[]).length;const v=nh?pmNums(junto?l+" "+linhas[i+1]:l).slice(-nh):[];afx.push({t:r.x.t,id:r.x.id,v,lido:l,s:+r.s.toFixed(2)});if(junto)i++}
+  }
+  nome=nome.filter(x=>x.length>=3).slice(-2).join(" ");
+  return {nome,tipo,poder,afx,linhas};
+}
+/* em qual espaço da build esse item entra */
+function pmSlot(r,e){const its=(e.p.items||[]).filter(it=>+it.slot<27);const nt=pmNorm(r.tipo+" "+r.nome);let grupo=null;for(const [rx,sl] of PM_SLOTW)if(rx.test(nt)){grupo=sl;break}
+  const nomeTk=pmTok(r.nome);let melhor=null,ms=-1;
+  for(const it of its){if(grupo&&!grupo.includes(String(it.slot)))continue;const a=pmAlvo(it);const cmp=pmCasar(a.todos,r.afx);let s=2*pmSim(nomeTk,pmTok(itemName(it)))+cmp.ok.length/Math.max(1,a.todos.length);
+    if(s>ms){ms=s;melhor=String(it.slot)}}
+  return melhor||(grupo?grupo[0]:"4")}
+/* afixos que o guia quer neste item */
+function pmAlvo(it){const ex=(it.explicits||[]).map(a=>({t:affixTxt(a),g:!!a.greater,mw:!!a.mw,temp:false})).filter(a=>a.t);const tp=(it.tempered||[]).map(a=>({t:affixTxt(a),g:!!a.greater,temp:true,man:a.nid?cfMan(a.nid):""})).filter(a=>a.t);
+  [...ex,...tp].forEach(a=>a.tk=pmTok(a.t));return {ex,tp,todos:[...ex,...tp]}}
+/* casa os afixos do guia com os lidos (um para um) */
+function pmCasar(alvo,meus){const livres=meus.map((m,i)=>({m,i,tk:m.tk||pmTok(m.t)}));const ok=[],falta=[];
+  const va=a=>{const n=pmNums(a.t);return n.length?n[0]:null};
+  for(const a of alvo){let b=-1,bs=0;const v0=va(a);livres.forEach((x,j)=>{if(x.usado)return;let v=pmSim(a.tk,x.tk);const v1=x.m.v&&x.m.v.length?+x.m.v[x.m.v.length-1]:null;
+      if(v>=0.72&&v0!=null&&v1!=null)v+=0.05*(1-Math.min(1,Math.abs(v0-v1)/Math.max(v0,v1,1)));if(v>bs){bs=v;b=j}});if(b>=0&&bs>=0.72){livres[b].usado=1;ok.push({a,m:livres[b].m})}else falta.push(a)}
+  return {ok,falta,sobra:livres.filter(x=>!x.usado).map(x=>x.m)}}
+
+/* ---- dados salvos: o que você tem em cada espaço (por build e versão) ---- */
+let PM=LS.get("rd4MeuPers",{});const pmSave=()=>LS.set("rd4MeuPers",PM);
+const pmKey=(b,e)=>b.id+"|"+e.i;
+const pmDe=(b,e)=>PM[pmKey(b,e)]||(PM[pmKey(b,e)]={});
+let PM_PEND=[];let PM_MSG="";
+async function pmLer(arquivos){
+  const fs=[...arquivos].filter(f=>/^image\//.test(f.type));if(!fs.length){PM_MSG="Cole ou arraste uma imagem (print).";render();return}
+  const b=B();if(!b)return;const e=endSel(b);
+  for(const f of fs){
+    PM_MSG=`Lendo o print ${fs.indexOf(f)+1} de ${fs.length}...`;render();
+    try{OCR_PROG=m=>{const el=$("#pmMsg");if(!el)return;if(m.status==="recognizing text")el.textContent=`Lendo o print ${fs.indexOf(f)+1} de ${fs.length}... ${Math.round((m.progress||0)*100)}%`;else if(/load|initializ/.test(m.status||""))el.textContent="Preparando o leitor de texto (só demora na primeira vez)..."};
+      const w=await ocrWorker();const {c,url}=await pmPrep(f);const res=await w.recognize(c);const r=pmLerTexto(res.data.text,e);r.url=url;r.slot=pmSlot(r,e);r.id=Date.now()+"_"+Math.random().toString(36).slice(2,6);r.mwq="";
+      const it=(e.p.items||[]).find(x=>String(x.slot)===r.slot);if(it){const al=pmAlvo(it);const cmp=pmCasar(al.todos,r.afx);cmp.ok.forEach(({a,m})=>{if(a.temp)m.temp=1})}
+      PM_PEND.push(r)}catch(err){PM_MSG="Não consegui ler: "+(err.message||err);render();return}
+  }
+  PM_MSG=`Pronto. Confira o que foi lido e clique em Salvar.`;render();
+}
+function pmMinhaLinha(m,j,pid){return `<li class="pmafx"><span style="flex:1">${esc(pmTxtVal(m))}${m.s&&m.s<0.86?` <span class="mut" title="Texto lido: ${esc(m.lido||"")}">· confira</span>`:""}</span>
+  <label class="mut"><input type="checkbox" data-pmg="${pid}|${j}"${m.g?" checked":""}> ★ maior</label><label class="mut"><input type="checkbox" data-pmt="${pid}|${j}"${m.temp?" checked":""}> têmpera</label><button class="btn ghost sm" data-pmdel="${pid}|${j}" title="Tirar este afixo" aria-label="Tirar este afixo">✕</button></li>`}
+function pmTxtVal(m){if(!m.v||!m.v.length)return m.t;let i=0;return m.t.replace(/#/g,()=>{const v=m.v[i++];return v==null?"#":(+v).toLocaleString(S.lang==="enUS"?"en-US":"pt-BR")})}
+function pmConferir(r,e){const its=(e.p.items||[]).filter(it=>+it.slot<27);const it=its.find(x=>String(x.slot)===r.slot);const al=it?pmAlvo(it):null;const cmp=al?pmCasar(al.todos,r.afx):null;
+  const opSlot=its.map(x=>`<option value="${x.slot}"${String(x.slot)===r.slot?" selected":""}>${esc(SLOTS[x.slot]||x.slot)} · ${esc(itemName(x))}</option>`).join("");
+  const add=cmp&&cmp.falta.length?`<label class="mut" style="display:block;margin-top:6px">O leitor deixou passar algum? <select data-pmadd="${r.id}"><option value="">adicionar afixo do guia...</option>${cmp.falta.map((a,k)=>`<option value="${k}">${esc(a.t)}${a.temp?" (têmpera)":""}</option>`).join("")}</select></label>`:"";
+  return `<section class="card pmconf"><div style="display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap"><img src="${r.url}" alt="Print lido" class="pmimg">
+   <div style="flex:1;min-width:260px"><div class="sec">Confira o que foi lido</div>
+   <p style="margin:4px 0"><b>${esc(r.nome||"(nome não lido)")}</b>${r.tipo?` <span class="mut">· ${esc(r.tipo)}</span>`:""}${r.poder?` <span class="mut">· ${r.poder} de poder</span>`:""}</p>
+   <label class="mut">Espaço: <select data-pmslot="${r.id}">${opSlot}</select></label>
+   <ul class="list" style="margin-top:8px">${r.afx.length?r.afx.map((m,j)=>pmMinhaLinha(m,j,r.id)).join(""):`<li class="mut">Nenhum afixo reconhecido. Tente um print só da dica do item, sem cortar as linhas.</li>`}</ul>${add}
+   <label class="mut" style="display:block;margin-top:6px">Qualidade do Masterwork (0 a 25): <input type="number" min="0" max="25" style="width:70px" data-pmmw="${r.id}" value="${r.mwq}"></label>
+   <p class="msg" style="margin-top:6px">O ★ de afixo maior e o ícone de têmpera são desenhos, o leitor não vê: marque você.</p>
+   <div style="display:flex;gap:8px;margin-top:8px"><button class="btn" data-pmok="${r.id}">Salvar neste espaço</button><button class="btn ghost" data-pmx="${r.id}">Descartar</button></div></div></div></section>`}
+/* compara um espaço e diz o que fazer */
+function pmAnalise(it,meu){
+  const al=pmAlvo(it);const nomeAlvo=itemName(it);const uni=!!(L().u||{})[it.id]||/_Unique_/.test(it.id);
+  if(!meu)return {st:"sem",acoes:[],al,ok:[],falta:al.todos,sobra:[]};
+  const cmp=pmCasar(al.todos,(meu.afx||[]).map(m=>({...m,tk:pmTok(m.t)})));const A=[];
+  const nomeOk=!uni||pmSim(pmTok(meu.nome),pmTok(nomeAlvo))>=0.6||pmSim(pmTok(meu.nome),pmTok(itemName(it,EN())))>=0.6;
+  if(uni&&!nomeOk)A.push({p:1,t:`Item diferente: o guia usa <b>${esc(nomeAlvo)}</b>${it.myth?" (versão mítica)":""}. Veja onde cai em Itens e drops.`});
+  const fEx=cmp.falta.filter(a=>!a.temp),fTp=cmp.falta.filter(a=>a.temp);
+  const sobraEx=cmp.sobra.filter(m=>!m.temp);
+  if(fEx.length&&(!uni||nomeOk)){
+    if(uni)A.push({p:2,t:`${fEx.length===1?"Falta o afixo":"Faltam os afixos"} ${fEx.map(a=>"<b>"+esc(a.t)+"</b>").join(", ")}. Em único os afixos vêm fixos: confira se o leitor pegou todas as linhas.`});
+    else if(fEx.length===1)A.push({p:2,t:`Falta <b>${esc(fEx[0].t)}</b>. Cubo Horádrico › Rerrolagem Focada${sobraEx.length?` trocando <b>${esc(pmTxtVal(sobraEx[sobraEx.length-1]))}</b> <span class="mut">(ou outro que o guia não pede; os afixos fixos da base, no topo da dica, não podem ser trocados)</span>`:""}.${cfPrisma(fEx[0].t)?" Prisma: "+esc(cfPrisma(fEx[0].t))+".":""}`});
+    else A.push({p:2,t:`Faltam ${fEx.length} afixos: ${fEx.map(a=>"<b>"+esc(a.t)+"</b>").join(", ")}. Com tantos faltando, costuma valer mais achar outra base do que gastar no Cubo.`});
+  }
+  cmp.ok.forEach(({a,m})=>{const va=pmNums(a.t),vm=m.v||[];if(!va.length||!vm.length)return;const x=+va[va.length-1],y=+vm[vm.length-1];if(x>0&&y>0&&y<x*0.75)A.push({p:4,t:`<b>${esc(pmTxtVal(m))}</b> está baixo: o guia mostra ${esc(a.t)}.${a.temp?" Dá para rerrolar o valor da têmpera no Ferreiro.":" O Masterwork sobe todos os valores."}`})});
+  fTp.forEach(a=>A.push({p:3,t:`Têmpera que falta: <b>${esc(a.t)}</b>${a.man?` <span class="mut">(manual: ${esc(a.man)})</span>`:""}. Ferreiro › Têmpera.`}));
+  cmp.ok.filter(({a,m})=>a.g&&!m.g).forEach(({a})=>A.push({p:4,t:`O guia quer <b>${esc(a.t)}</b> como ★ maior. Se o seu não for (marque ★ ao salvar), vale trocar quando cair um item com ele maior.`}));
+  const mw=meu.mwq===""||meu.mwq==null?null:+meu.mwq;if(mw!=null&&mw<25)A.push({p:5,t:`Masterwork: Qualidade ${mw} de 25.${(al.ex.find(a=>a.mw)||{}).t?" No 25, mire o reforço em <b>"+esc(al.ex.find(a=>a.mw).t)+"</b>.":""}`});
+  if(!meu.poder&&false){}
+  if(meu.poder&&meu.poder<800)A.push({p:4,t:`Poder do item ${meu.poder}: os itens finais da Temporada 16 têm 800.`});
+  A.sort((x,y)=>x.p-y.p);
+  return {st:A.length?(A[0].p<=2?"mal":"quase"):"ok",acoes:A,al,ok:cmp.ok,falta:cmp.falta,sobra:cmp.sobra,nomeOk};
+}
+function vMeu(){
+  const b=B();if(!b)return `${header()}<div class="card empty-state"><h2>Nenhuma build escolhida</h2><p class="msg">Importe a build que você segue em Minhas builds.</p><div><button class="btn" data-go="builds">Ir para Minhas builds</button></div></div>`;
+  const e=endSel(b);const its=(e.p.items||[]).filter(it=>+it.slot<27);const D=pmDe(b,e);
+  const cola=`<section class="card"><h2>Meu personagem × ${esc(e.p.name.trim())}</h2>
+   <p class="msg">No jogo, passe o mouse no item equipado e tire um print só da dica do item: <b>Win + Shift + S</b> e recorte a dica. Depois volte aqui e aperte <b>Ctrl + V</b> (ou arraste as imagens). Um print por item.</p>
+   <div class="pmdrop" id="pmDrop" tabindex="0" role="button" aria-label="Colar ou arrastar prints">📋 Cole aqui (Ctrl + V) ou arraste os prints · <label class="btn ghost sm" style="display:inline-block">Escolher arquivos<input type="file" id="pmFile" accept="image/*" multiple hidden></label></div>
+   <p class="msg" id="pmMsg" role="status" aria-live="polite">${esc(PM_MSG)}</p>
+   <details class="gffon"><summary class="mut">É seguro?</summary><p class="msg">Sim. O Rush D4 só lê as imagens que você cola, como se fosse uma foto. Ele não lê a memória do jogo, não se conecta ao jogo e não precisa ficar aberto junto. O leitor de texto é o Tesseract (código aberto) e roda no seu PC; na primeira vez ele baixa o leitor e o idioma (cerca de 15 MB). As imagens não saem do seu computador.</p></details></section>`;
+  const conf=PM_PEND.map(r=>pmConferir(r,e)).join("");
+  const an=its.map(it=>({it,meu:D[it.slot],r:pmAnalise(it,D[it.slot])}));
+  const feitos=an.filter(x=>x.meu);const okN=an.filter(x=>x.r.st==="ok").length;
+  const todas=an.flatMap(x=>x.r.acoes.map(a=>({...a,slot:x.it.slot}))).sort((x,y)=>x.p-y.p);
+  const resumo=`<section class="card"><div class="sec">O que melhorar primeiro</div>${feitos.length?`<p class="msg">${feitos.length} de ${its.length} espaços conferidos · ${okN} iguais ao guia.</p>
+   <ol class="pmacoes">${todas.slice(0,6).map(a=>`<li><span class="mut">${esc(SLOTS[a.slot]||"")}:</span> ${a.t}</li>`).join("")||"<li>Tudo o que você conferiu está igual ao guia. 🎉</li>"}</ol>`:`<p class="msg">Cole o print do primeiro item para começar.</p>`}</section>`;
+  const ico={ok:"✔",quase:"◐",mal:"✖",sem:"·"};const cor={ok:"var(--ok,#4ade80)",quase:"#f0c050",mal:"#ff6b6b",sem:"var(--mut,#888)"};
+  const tab=`<section class="card"><div class="sec">Espaço por espaço</div><ul class="list">${an.map(({it,meu,r})=>`<li class="pmrow"><details${r.st!=="ok"&&meu?" open":""}><summary><span style="color:${cor[r.st]};font-weight:700;width:1.2em;display:inline-block">${ico[r.st]}</span> <b>${esc(SLOTS[it.slot]||"")}</b> <span class="mut">· guia: ${esc(itemName(it))}${meu?" · você: "+esc(meu.nome||"(sem nome)"):" · ainda sem print"}</span></summary>
+   <div class="pmdet">${meu?`${r.acoes.length?`<ul>${r.acoes.map(a=>`<li>${a.t}</li>`).join("")}</ul>`:`<p class="msg">Igual ao guia.</p>`}
+    <div class="pmcols"><div><div class="mut">Afixos do guia</div><ul>${r.al.todos.map(a=>{const o=r.ok.find(x=>x.a===a);return `<li>${o?"✔":"✖"} ${esc(a.t)}${a.temp?" <span class='mut'>(têmpera)</span>":""}${a.g?" <span class='tag'>★</span>":""}</li>`}).join("")}</ul></div>
+    <div><div class="mut">Afixos que você tem e o guia não pede</div><ul>${r.sobra.length?r.sobra.map(m=>`<li>${esc(pmTxtVal(m))}</li>`).join(""):"<li class='mut'>nenhum</li>"}</ul></div></div>
+    <button class="btn ghost sm" data-pmrm="${it.slot}">Apagar o que salvei deste espaço</button>`:`<p class="msg">Cole o print deste item para comparar.</p>`}</div></details></li>`).join("")}</ul></section>`;
+  return `${header(e.sel)}${cola}${conf}${resumo}${tab}`;
+}
+const pmPend=id=>PM_PEND.find(r=>r.id===id);
+document.addEventListener("paste",ev=>{if(S.view!=="meu")return;const fs=[...(ev.clipboardData&&ev.clipboardData.files||[])];if(fs.length){ev.preventDefault();pmLer(fs)}});
+document.addEventListener("dragover",ev=>{if(S.view==="meu"&&ev.target.closest&&ev.target.closest("#pmDrop")){ev.preventDefault();ev.target.closest("#pmDrop").classList.add("on")}});
+document.addEventListener("dragleave",ev=>{const d=ev.target.closest&&ev.target.closest("#pmDrop");if(d)d.classList.remove("on")});
+document.addEventListener("drop",ev=>{if(S.view!=="meu")return;const d=ev.target.closest&&ev.target.closest("#pmDrop");if(!d)return;ev.preventDefault();pmLer(ev.dataTransfer.files)});
+document.addEventListener("change",ev=>{const t=ev.target;
+  if(t.id==="pmFile"){pmLer(t.files);t.value="";return}
+  if(t.dataset.pmslot){const r=pmPend(t.dataset.pmslot);if(r){r.slot=t.value;render()}return}
+  if(t.dataset.pmmw){const r=pmPend(t.dataset.pmmw);if(r)r.mwq=t.value===""?"":Math.max(0,Math.min(25,+t.value||0));return}
+  if(t.dataset.pmg||t.dataset.pmt){const [id,j]=(t.dataset.pmg||t.dataset.pmt).split("|");const r=pmPend(id);if(r&&r.afx[+j]){if(t.dataset.pmg)r.afx[+j].g=t.checked;else r.afx[+j].temp=t.checked}return}
+  if(t.dataset.pmadd){const r=pmPend(t.dataset.pmadd);if(!r||t.value==="")return;const b=B(),e=endSel(b);const it=(e.p.items||[]).find(x=>String(x.slot)===r.slot);if(!it)return;const cmp=pmCasar(pmAlvo(it).todos,r.afx);const a=cmp.falta[+t.value];if(a)r.afx.push({t:a.t,v:[],temp:a.temp?1:0,g:false,manual:1});render();return}
+});
+document.addEventListener("click",ev=>{const t=ev.target.closest("button");if(!t)return;
+  if(t.dataset.pmdel){const [id,j]=t.dataset.pmdel.split("|");const r=pmPend(id);if(r){r.afx.splice(+j,1);render()}return}
+  if(t.dataset.pmx){PM_PEND=PM_PEND.filter(r=>r.id!==t.dataset.pmx);PM_MSG="";render();return}
+  if(t.dataset.pmok){const r=pmPend(t.dataset.pmok);if(!r)return;const b=B(),e=endSel(b);pmDe(b,e)[r.slot]={nome:r.nome,tipo:r.tipo,poder:r.poder,mwq:r.mwq,afx:r.afx.map(m=>({t:m.t,v:m.v||[],g:!!m.g,temp:!!m.temp})),data:new Date().toISOString().slice(0,10)};pmSave();PM_PEND=PM_PEND.filter(x=>x!==r);PM_MSG="✔ Salvo em "+(SLOTS[r.slot]||r.slot)+".";render();return}
+  if(t.dataset.pmrm){const b=B(),e=endSel(b);delete pmDe(b,e)[t.dataset.pmrm];pmSave();render();return}
+});
+
 /* ================= Agora: progresso geral e próximos passos ================= */
 function agProgresso(b,e){
   const sk="E"+e.i;const its=e.p.items||[];const P=[];
@@ -1638,13 +1797,13 @@ function bossLine(it){
 }
 
 /* ================= Render ================= */
-const VIEWS={agora:vAgora,builds:vBuilds,lev:vLev,hab:vHab,par:vPar,itens:vItens,filtros:vFiltros,craft:vCraft,chefes:vChefes,farm:vGuiaFarm,guiafarm:vGuiaFarm,planos:vGuiaFarm,cfg:vCfg};
+const VIEWS={agora:vAgora,builds:vBuilds,lev:vLev,hab:vHab,par:vPar,itens:vItens,filtros:vFiltros,craft:vCraft,meu:vMeu,chefes:vChefes,farm:vGuiaFarm,guiafarm:vGuiaFarm,planos:vGuiaFarm,cfg:vCfg};
 const AFTER={hab:treeAfter,lev:treeAfter,par:parAfter};
 async function render(){
   try{await Promise.all([loadLang(S.lang),loadLang("enUS"),loadExtra("arvores"),loadExtra("chefes")])}catch(e){}
   if(S.view==="guiafarm"||S.view==="planos"){const g=gfS();if(S.view==="planos"){g.aba="planos";g.plsub="guia"}gfSave();S.view="farm";save()}
   TR.avisoUsado=false;BUSCA=[];
-  const semB=!B();document.querySelectorAll("nav button[data-v]").forEach(x=>{const pede=["agora","lev","hab","par","itens","craft"].includes(x.dataset.v);x.classList.toggle("off",semB&&pede);x.title=(x.querySelector(".lb")||x).textContent+(semB&&pede?" · importe uma build para usar":"")});
+  const semB=!B();document.querySelectorAll("nav button[data-v]").forEach(x=>{const pede=["agora","lev","hab","par","itens","craft","meu"].includes(x.dataset.v);x.classList.toggle("off",semB&&pede);x.title=(x.querySelector(".lb")||x).textContent+(semB&&pede?" · importe uma build para usar":"")});
   const vAtual=S.view==="agora"&&!B()?"builds":S.view;document.querySelectorAll("nav button[data-v]").forEach(x=>{if(x.dataset.v===vAtual)x.setAttribute("aria-current","page");else x.removeAttribute("aria-current")});
   $("#main").innerHTML=(VIEWS[S.view]||vBuilds)();
   if(AFTER[S.view])try{AFTER[S.view]()}catch(e){console.error(e)}

@@ -1,13 +1,12 @@
 {
-  "version": "0.22.0",
+  "version": "0.23.0",
   "data": "2026-12-23",
   "dados": "2026-12-23-3.3.1.74542",
   "notas": [
-    "Habilidades: muitos números que apareciam como \"X\" agora mostram o valor do jogo (duração, recarga, quantidade) e os % que faltavam",
-    "Dica de níveis: a categoria do item aparece em português (ex.: habilidades de Piromancia)",
-    "Builds do Infinity Builds: afixos dos itens em português",
-    "Farm: a aba Minha build entrou em Minha situação (menos abas)",
-    "Filtros: a importação de códigos está com defeito no próprio jogo desde o início da Temporada 16 (nem códigos exportados do jogo funcionam); aguardando correção da Blizzard"
+    "Nova tela Meu personagem: cole o print da dica de cada item equipado (Win + Shift + S e Ctrl + V) e o app compara com a build que você segue",
+    "Mostra o que falta em cada item: afixos, têmpera, afixo maior, valor baixo e Masterwork, com o que fazer no Cubo e no Ferreiro",
+    "Seguro: o app só lê a imagem; não lê a memória do jogo nem se conecta a ele",
+    "Na primeira leitura o app baixa o leitor de texto e o idioma (cerca de 15 MB)"
   ],
   "exe_minimo": "0.4.0"
 }
