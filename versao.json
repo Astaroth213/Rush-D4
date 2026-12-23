@@ -1,12 +1,10 @@
 {
-  "version": "0.18.0",
+  "version": "0.19.0",
   "data": "2026-12-23",
-  "dados": "2026-12-16-3.3.1.74542+chefes2",
+  "dados": "2026-12-16-3.3.1.74542+filtro1",
   "notas": [
-    "Menu mais simples: Farm junta Guia, Planos de Guerra e Atividades em abas",
-    "Planos de Guerra por objetivo mostra a ordem dos pontos e os nós de caminho de cada árvore",
-    "Correções: fontes de Chave de Covil, Belial e Chave Superior, Capstones e nomes do jogo em português",
-    "Comece aqui para quem abre o app sem build; dicas do guia começam fechadas"
+    "Nova aba Filtros: escolha o que destacar e esconder e o Rush D4 gera o código do filtro de saque para importar no jogo",
+    "Os filtros prontos do guia agora ficam na aba Filtros"
   ],
   "exe_minimo": "0.4.0"
 }

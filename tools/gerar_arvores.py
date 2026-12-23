@@ -151,6 +151,7 @@ if os.path.exists(ANT):
     for k, v in (velho.get('planos') or {}).items():
         if k not in out['planos']: out['planos'][k] = v
     if 'paragon' in velho and 'paragon' not in out: out['paragon'] = velho['paragon']
+    if 'filtro' in velho and 'filtro' not in out: out['filtro'] = velho['filtro']
     for cls, t in list(out['classes'].items()):
         hab = sum(1 for n in t['nodes'] if n['t'] == 's'); mods_ = sum(1 for n in t['nodes'] if n['t'] == 'm')
         vt = velho.get('classes', {}).get(cls)

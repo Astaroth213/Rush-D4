@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="rush-d4-version" content="0.18.0">
+<meta name="rush-d4-version" content="0.19.0">
 <title>Rush D4</title>
 <style>
 :root{--bg:#110d0d;--side:#170f0f;--card:#181111;--card2:#221818;--line:#2c1d1d;--txt:#ede4da;--mut:#b9ada1;--acc:#e8735f;--acc2:#f39a88;--sel:#2a1515;--on:#3a1a16}
@@ -150,6 +150,7 @@ li.boss.hit{outline:2px solid #6b3a30}
 .gfpts{flex-shrink:0;width:26px;height:26px;border-radius:999px;background:var(--acc);color:#1a0e0c;font-weight:700;display:flex;align-items:center;justify-content:center}.gfpno{align-items:flex-start;gap:8px}.gfpor{display:block;color:#e9cfc0;font-size:13px;margin-top:2px}.gfpl{display:block;margin-top:4px;color:#d9b9ad}
 nav button.off{opacity:.45}.gford{flex-shrink:0;width:26px;color:var(--mut);font-size:12px;padding-top:5px}.gfcam{opacity:.85;border-left:3px solid #5a4440}
 .comece{border:1px solid var(--acc)}.cpassos{margin:6px 0 0;padding-left:20px;display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px 26px}.cpassos li b{display:block}.cpassos li .mut{font-size:13px}
+.ftrow{align-items:center;gap:10px}.ftrow input[type=color]{width:38px;height:30px;border:0;background:none;padding:0;cursor:pointer}.ftrow.off{opacity:.5}.ftesc{display:flex;gap:16px;flex-wrap:wrap;align-items:center;margin-top:8px;font-size:14px}.ftlista{margin:4px 0 0;padding-left:0;list-style:none;display:flex;flex-direction:column;gap:3px;font-size:13px}
 </style>
 </head>
 <body>
@@ -162,6 +163,7 @@ nav button.off{opacity:.45}.gford{flex-shrink:0;width:26px;color:var(--mut);font
     <button class="sub" data-v="hab">Habilidades</button>
     <button class="sub" data-v="par">Paragon</button>
     <button class="sub" data-v="itens">Itens e drops</button>
+    <button class="sub" data-v="filtros">Filtros</button>
     <button class="sub" data-v="chefes">Chefes</button>
     <button class="sub" data-v="farm">Farm</button>
     <div style="flex:1"></div>
@@ -598,7 +600,7 @@ function filtrosHtml(b){
     const chave=Object.keys(FILTRO_DICA).find(k=>new RegExp(k,"i").test(f.n));
     const regras=pt?r.map(filtroRegraPt):r;
     return `<li class="row" style="flex-direction:column;align-items:stretch;gap:4px"><div style="display:flex;align-items:center;gap:8px"><b style="flex:1">${esc(f.n)}</b>${chave?`<span class="mut" style="font-size:12px">${FILTRO_DICA[chave]}</span>`:""}<button class="btn ghost" data-filtro="${j}">Copiar</button></div>${regras.length?`<details><summary class="mut" style="font-size:12px;cursor:pointer">regras do filtro (${regras.length}${pt?"":", em inglês"})</summary><div class="mut" style="font-size:12px">${regras.map(esc).join(" · ")}</div></details>`:""}</li>`}).join("");
-  return `<section class="card"><h3 style="margin:0 0 6px">Filtros de saque do guia</h3><ul class="list">${linhas}</ul><p class="msg" style="margin:6px 0 0">Copie o filtro e, no jogo, abra o filtro de saque e use a opção de importar código.${pt?" O código copiado já vem com os nomes das regras em português; as regras em si são as mesmas do guia.":""}</p></section>`;
+  return `<section class="card"><h3 style="margin:0 0 6px">Filtros prontos do guia da build</h3><ul class="list">${linhas}</ul><p class="msg" style="margin:6px 0 0">Copie o filtro e, no jogo, abra o filtro de saque e use a opção de importar código.${pt?" O código copiado já vem com os nomes das regras em português; as regras em si são as mesmas do guia.":""}</p></section>`;
 }
 function noBuild(){return `${header()}<div class="card empty-state"><h2>Nenhuma build escolhida</h2><p class="msg">Importe uma build da Maxroll ou do Infinity Builds em "Minhas builds" para começar.</p><div><button class="btn" data-go="builds">Ir para Minhas builds</button></div></div>`}
 
@@ -757,7 +759,7 @@ function vItens(){
     const det=ex.length||tp.length?`<details><summary class="mut" style="cursor:pointer">Afixos (${ex.length+tp.length})</summary><ul class="msg" style="padding-left:18px;margin:4px 0">${ex.map(t=>`<li>${esc(t)}</li>`).join("")}${tp.map(t=>`<li>Têmpera: ${esc(t)}</li>`).join("")}</ul></details>`:"";
     return `<tr><td><input type="checkbox" aria-label="Já tenho" data-done="${esc(k)}"${isDone(k)?" checked":""}></td><td class="mut">${esc(SLOTS[it.slot]||"")}</td><td>${dual(itemName(it),itemName(it,EN()))}${asp}${soc}${det}</td><td><span class="tag">${esc(it.kind)}${it.myth?" · mítico":""}${it.hor?" · horádrico":""}</span></td><td class="mut">${esc(whereDrops(it))}</td></tr>`}).join("");
   const miss=its.filter(it=>!isDone(dk(sk,"item",it.slot,it.id)));
-  return `${header(e.sel)}${notaHtml(e.p.notas&&e.p.notas.itens,"Dicas do guia: equipamento","itens")}${filtrosHtml(b)}<div class="grid2"><section class="card"><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><h2>Itens e onde caem</h2><span class="mut">${have} de ${its.length} que você já tem</span><div style="flex:1"></div><label class="mut" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="hideHave"${S.hideHave?" checked":""}>Esconder o que já tenho</label></div>
+  return `${header(e.sel)}${notaHtml(e.p.notas&&e.p.notas.itens,"Dicas do guia: equipamento","itens")}<div class="grid2"><section class="card"><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><h2>Itens e onde caem</h2><span class="mut">${have} de ${its.length} que você já tem</span><div style="flex:1"></div><label class="mut" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="hideHave"${S.hideHave?" checked":""}>Esconder o que já tenho</label></div>
    <div style="overflow:auto"><table><thead><tr><th><span class="sr">Já tenho</span></th><th>Espaço</th><th>Item (no seu idioma)</th><th>Tipo</th><th>Onde cai</th></tr></thead><tbody>${rows}</tbody></table></div>
    <div><button class="btn ghost" id="copyNames">Copiar nomes para buscar no jogo</button></div></section>
    <aside class="card"><b>O que farmar primeiro</b>${rotaMini(b,e)}${farmSuggest(miss)}</aside></div>${conjuntosHtml(its,sk)}`;
@@ -1069,6 +1071,100 @@ function vGuiaFarm(){
   return `${header(an?an.e.sel:"")}<section class="card" style="padding:12px 14px"><h2 style="margin:0 0 8px">Farm · Temporada 16</h2><p class="msg" style="margin:-4px 0 8px">Suplício = Torment no jogo em inglês.</p>${tabs}</section>${corpo}`;
 }
 
+/* ================= Filtros: monta o código do filtro de saque do jogo =================
+   Formato (protobuf em base64), mapeado pela comunidade (projeto diablo4-loot-filter-viewer) e conferido
+   com os filtros da Maxroll: Filtro{1 regra*, 2 nome, 3, 4}; Regra{1 nome, 2 visibilidade, 3 cor ARGB, 4 condição*, 5 ligada};
+   Condição{1 tipo, 2 números*, 3 pares*, 4 valor1, 5 valor2, 6 valor3}.
+   Visibilidade: 0 mostrar, 1 esconder o nome, 2 recolorir, 3 esconder tudo. A cor vai sempre (como nos filtros da Maxroll; 0xFFFF0000 quando não recolore).
+   Tipos de condição: 0 poder do item, 1 raridade, 2 propriedade (1 nenhuma, 4 ancestral), 3 melhoria do Codex,
+   4 afixos maiores (valor3=1: "pelo menos"; sem valor3: "menos que"), 5 tipo de item, 6/7 afixos, 8 único específico, 9 conjunto de talismã. */
+const FT_RAR={comum:1,magico:2,raro:4,lendario:8,unico:16,mitico:32,talisma:64};
+const pbV=(fn,v)=>[...pbEncVar(fn*8),...pbEncVar(v)];
+const pbF32=(fn,v)=>[...pbEncVar(fn*8+5),v&255,(v>>>8)&255,(v>>>16)&255,(v>>>24)&255];
+const pbS=(fn,s)=>pbLen(fn,[...utf8.encode(s)]);
+const ftCond=(tipo,{ids=[],pares=[],v1,v2,v3}={})=>pbLen(4,[...pbV(1,tipo),...ids.flatMap(i=>pbF32(2,i)),...pares.flatMap(([a,b])=>pbLen(3,[...pbF32(1,a),...pbF32(2,b)])),...(v1!=null?pbV(4,v1):[]),...(v2!=null?pbV(5,v2):[]),...(v3!=null?pbV(6,v3):[])]);
+const ftRegra=(nome,vis,cor,conds)=>pbLen(1,[...pbS(1,nome),...pbV(2,vis),...pbF32(3,(vis===2?cor:0xFFFF0000)>>>0),...conds.flat(),...pbV(5,1)]);
+const ftCor=hex=>{const n=parseInt(String(hex).replace("#",""),16)||0;return (0xFF000000|n)>>>0};
+const FT_OPC=[
+ {k:"mitico",g:"d",t:"Míticos",d:"Todo item mítico.",cor:"#d7a6f8"},
+ {k:"unicosBuild",g:"d",t:"Únicos da sua build",d:"Só os únicos que a versão seguida usa.",cor:"#ff5050",build:1},
+ {k:"talBuild",g:"d",t:"Talismãs da sua build",d:"Peças dos conjuntos de talismã e os talismãs únicos da versão seguida.",cor:"#be82ff",build:1},
+ {k:"selo",g:"d",t:"Selos lendários, únicos e míticos",d:"Selos Horádricos acima de raro.",cor:"#ff64c8"},
+ {k:"codex",g:"d",t:"Melhoria do Codex",d:"Aspecto mais forte que o guardado no Codex de Poder.",cor:"#00c800"},
+ {k:"ga",g:"d",t:"Afixos maiores",d:"Itens com pelo menos este número de afixos maiores.",cor:"#00ffff",num:1},
+ {k:"unicoAnc",g:"m",t:"Mostrar únicos ancestrais",d:"Garante que únicos e míticos ancestrais não sejam escondidos pelas regras de baixo."},
+ {k:"talConj",g:"m",t:"Mostrar todos os talismãs de conjunto",d:"Para não esconder peças de conjunto que você ainda não usa."},
+ {k:"escCM",g:"e",t:"Comuns e mágicos",d:"Itens brancos e azuis."},
+ {k:"escRaro",g:"e",t:"Raros sem afixo maior",d:"Amarelos sem nenhum afixo maior."},
+ {k:"escLend",g:"e",t:"Lendários sem afixo maior",d:"Laranjas sem nenhum afixo maior."},
+ {k:"escNaoAnc",g:"e",t:"Itens não ancestrais (até lendário)",d:"Para o Suplício alto, onde só os ancestrais interessam."},
+ {k:"escUnicoNaoAnc",g:"e",t:"Únicos não ancestrais",d:"Únicos comuns (não ancestrais) que não são da sua build."}
+];
+const FT_NIVEL={
+ leve:{mitico:1,unicosBuild:1,talBuild:1,selo:1,codex:1,ga:1,unicoAnc:1,talConj:1,escCM:1,gaN:1},
+ medio:{mitico:1,unicosBuild:1,talBuild:1,selo:1,codex:1,ga:1,unicoAnc:1,talConj:1,escCM:1,escRaro:1,gaN:2},
+ rigido:{mitico:1,unicosBuild:1,talBuild:1,selo:1,codex:1,ga:1,unicoAnc:1,talConj:0,escCM:1,escRaro:1,escLend:1,escNaoAnc:1,escUnicoNaoAnc:1,gaN:3}};
+function ftS(){if(!S.ft){S.ft=Object.assign({nivel:"medio",on:Object.assign({},FT_NIVEL.medio),cor:{},esc:1,nome:""},LS.get("rd4Filtro",{}));if(!S.ft.on)S.ft.on=Object.assign({},FT_NIVEL.medio);if(!S.ft.cor)S.ft.cor={}}return S.ft}
+const ftSave=()=>LS.set("rd4Filtro",S.ft);
+/* itens da versão seguida: únicos (Is Specific Unique) e talismãs (conjuntos e únicos) */
+function ftDaBuild(){
+  const b=B();const F=(ARV()||{}).filtro;if(!b||!F)return{unicos:[],conj:[],talUnicos:[],nomes:[],falta:[]};
+  const e=endSel(b);const its=e.p.items||[];const unicos=[],conj=new Set(),talUnicos=[],nomes=[],falta=[];
+  for(const it of its){const id=String(it.id||"");const nm=itemName(it);
+    const ms=/^Talisman_Charm_Set_(\w+?)_(\d+)_\d+$/.exec(id);
+    if(ms){const c=F.c["Talisman_"+ms[1]+"_"+ms[2]];if(c)conj.add(c);else falta.push(nm);continue}
+    if(/Seal/i.test(id))continue;
+    const unico=/_Unique_|Charm_Unique/.test(id);if(!unico)continue;
+    const sno=F.i[id];if(!sno){falta.push(nm);continue}
+    (/Charm/.test(id)?talUnicos:unicos).push(sno);nomes.push(nm)}
+  return{unicos:[...new Set(unicos)],conj:[...conj],talUnicos:[...new Set(talUnicos)],nomes,falta,versao:e.p.name};
+}
+function ftRegras(){
+  const f=ftS(),o=f.on,F=(ARV()||{}).filtro||{t:{}},db=ftDaBuild();const cor=k=>ftCor(f.cor[k]||FT_OPC.find(x=>x.k===k).cor);
+  const R=[],esc=+f.esc===3?3:1,gaN=Math.min(4,Math.max(1,+o.gaN||2));
+  if(o.mitico)R.push(["Míticos",2,cor("mitico"),[ftCond(1,{v1:FT_RAR.mitico})]]);
+  if(o.unicosBuild&&db.unicos.length)R.push(["Únicos da build",2,cor("unicosBuild"),[ftCond(8,{ids:db.unicos})]]);
+  if(o.talBuild&&db.conj.length)R.push(["Talismãs da build",2,cor("talBuild"),[ftCond(9,{ids:db.conj})]]);
+  if(o.talBuild&&db.talUnicos.length)R.push(["Talismãs únicos da build",2,cor("talBuild"),[ftCond(8,{ids:db.talUnicos})]]);
+  if(o.selo&&F.t.HoradricSeal)R.push(["Selos",2,cor("selo"),[ftCond(1,{v1:FT_RAR.lendario|FT_RAR.unico|FT_RAR.mitico}),ftCond(5,{ids:[F.t.HoradricSeal]})]]);
+  if(o.codex)R.push(["Melhoria do Codex",2,cor("codex"),[ftCond(3,{v3:1})]]);
+  if(o.ga)R.push([gaN+"+ afixos maiores",2,cor("ga"),[ftCond(4,{v1:gaN,v3:1})]]);
+  if(o.unicoAnc)R.push(["Únicos ancestrais",0,0,[ftCond(1,{v1:FT_RAR.unico|FT_RAR.mitico}),ftCond(2,{v1:4})]]);
+  if(o.talConj)R.push(["Talismãs de conjunto",0,0,[ftCond(1,{v1:FT_RAR.talisma})]]);
+  if(o.escCM)R.push(["Esconder comuns e mágicos",esc,0,[ftCond(1,{v1:FT_RAR.comum|FT_RAR.magico})]]);
+  if(o.escRaro)R.push(["Esconder raros sem afixo maior",esc,0,[ftCond(1,{v1:FT_RAR.raro}),ftCond(4,{v1:1})]]);
+  if(o.escLend)R.push(["Esconder lendários sem afixo maior",esc,0,[ftCond(1,{v1:FT_RAR.lendario}),ftCond(4,{v1:1})]]);
+  if(o.escNaoAnc)R.push(["Esconder não ancestrais",esc,0,[ftCond(1,{v1:FT_RAR.comum|FT_RAR.magico|FT_RAR.raro|FT_RAR.lendario}),ftCond(2,{v1:1})]]);
+  if(o.escUnicoNaoAnc)R.push(["Esconder únicos não ancestrais",esc,0,[ftCond(1,{v1:FT_RAR.unico}),ftCond(2,{v1:1})]]);
+  return R.slice(0,25);
+}
+function ftCodigo(){const f=ftS();const b=B();const nome=(f.nome||"").trim()||("Rush D4"+(b?" · "+b.name:"")).slice(0,40);
+  const R=ftRegras();const bytes=[...R.flatMap(([n,v,c,cs])=>ftRegra(n,v,c,cs)),...pbS(2,nome),...pbV(3,3),...pbV(4,3)];
+  return{code:B64E(Uint8Array.from(bytes)),n:R.length,nome};}
+function vFiltros(){
+  const b=B();const f=ftS();const db=ftDaBuild();const temF=!!(ARV()||{}).filtro;
+  const nivel=`<div class="tabs" role="tablist" aria-label="Nível do filtro">${[["leve","Leve"],["medio","Médio"],["rigido","Rígido"]].map(([k,t])=>`<button class="btn${f.nivel===k?"":" ghost"}" role="tab" aria-selected="${f.nivel===k}" data-ftnivel="${k}">${t}</button>`).join("")}</div>
+   <p class="msg" style="margin:6px 0 0">${{leve:"Leve: destaca o que importa e só esconde comuns e mágicos. Bom para leveling e começo do endgame.",medio:"Médio: também esconde raros sem afixo maior.",rigido:"Rígido: para o Suplício alto. Esconde tudo que não é ancestral ou não tem afixo maior."}[f.nivel]||"Personalizado: você mudou as opções."}</p>`;
+  const linha=x=>{const on=!!f.on[x.k];const sem=x.build&&!b;const n=x.k==="unicosBuild"?db.unicos.length:x.k==="talBuild"?db.conj.length+db.talUnicos.length:null;
+    return `<li class="row ftrow${sem?" off":""}"><label style="display:flex;gap:10px;align-items:flex-start;flex:1;cursor:pointer"><input type="checkbox" data-fton="${x.k}"${on?" checked":""}${sem?" disabled":""}><span><b>${esc(x.t)}</b>${n!=null&&b?` <span class="tag">${n} na build</span>`:""}<span class="mut" style="display:block;font-size:13px">${esc(sem?"Importe uma build para usar.":x.d)}</span></span></label>
+    ${x.num?`<select data-ftga aria-label="Número de afixos maiores">${[1,2,3,4].map(i=>`<option value="${i}"${(+f.on.gaN||2)===i?" selected":""}>${i}+</option>`).join("")}</select>`:""}
+    ${x.cor?`<input type="color" data-ftcor="${x.k}" value="${esc(f.cor[x.k]||x.cor)}" aria-label="Cor de ${esc(x.t)}" title="Cor do nome no chão">`:""}</li>`};
+  const grupo=(g,tit,extra)=>`<div class="sec" style="margin-top:12px">${tit}</div><ul class="list">${FT_OPC.filter(x=>x.g===g).map(linha).join("")}</ul>${extra||""}`;
+  const escSel=`<div class="ftesc"><span class="mut">O que esconder:</span><label><input type="radio" name="ftesc" data-ftesc="1"${+f.esc!==3?" checked":""}> só o nome no chão</label><label><input type="radio" name="ftesc" data-ftesc="3"${+f.esc===3?" checked":""}> o item inteiro</label></div>`;
+  const C=temF?ftCodigo():null;
+  const lista=C?ftRegras().map(([n,v],i)=>`<li class="ftr"><span class="mut">${i+1}.</span> ${esc(n)} <span class="mut">· ${["mostrar","esconder o nome","recolorir","esconder tudo"][v]}</span></li>`).join(""):"";
+  const aviso=b&&db.falta.length?`<p class="msg" style="margin-top:8px">Não achei o número de jogo destes itens: ${esc(db.falta.join(", "))}. Eles ficam fora das regras da build.</p>`:"";
+  const guia=b?filtrosHtml(b):"";
+  return `${header(b?endSel(b).sel:"")}<div class="grid2 gfgrid"><section class="card"><h2>Filtros de saque</h2><p class="msg">Escolha o que destacar e o que esconder. O Rush D4 monta o código; no jogo, vá em Opções › Jogabilidade › Filtro de Saque › Importar e cole.</p>${nivel}
+   ${grupo("d","Destacar (muda a cor do nome)")}${grupo("m","Garantir que apareçam")}${grupo("e","Esconder",escSel)}
+   <p class="msg" style="margin-top:10px">As regras valem de cima para baixo: o que estiver destacado em cima não é escondido pelas regras de baixo.${b?` As regras da build usam a versão "${esc(String(db.versao||"").trim())}".`:""}</p>${aviso}</section>
+   <aside class="card"><div class="sec">Seu código</div>${C?`<label class="gfnum" style="margin-bottom:8px"><span>Nome do filtro no jogo</span><input type="text" id="ftNome" maxlength="40" value="${esc(f.nome||"")}" placeholder="${esc(C.nome)}"></label>
+     <textarea id="ftCod" readonly rows="5" aria-label="Código do filtro" style="width:100%;box-sizing:border-box;font-size:12px;resize:vertical;background:#1b1313;color:var(--txt);border:1px solid #3a2828;border-radius:8px;padding:8px;font-family:ui-monospace,monospace">${esc(C.code)}</textarea>
+     <div style="display:flex;gap:8px;margin-top:8px"><button class="btn" data-ftcopiar="1">Copiar código</button></div><p class="msg" id="ftMsg" role="status" style="margin:6px 0 0"></p>
+     <div class="sec" style="margin-top:12px">${C.n} regra(s) · máximo do jogo: 25</div><ol class="ftlista">${lista}</ol>`:`<p class="msg">Faltam os dados do filtro. Clique em <b>Procurar atualização</b>.</p>`}</aside></div>
+   ${guia}`;
+}
+
 function vCfg(){
   return `${header()}<section class="card" style="max-width:720px"><h2>Ajustes</h2>
   <p class="msg">Idioma do jogo: escolha no topo da tela. Os nomes de itens, aspectos, únicos, runas, tabuleiros e glifos aparecem no idioma escolhido, com o nome em inglês embaixo.</p>
@@ -1369,7 +1465,7 @@ function bossLine(it){
 }
 
 /* ================= Render ================= */
-const VIEWS={builds:vBuilds,lev:vLev,hab:vHab,par:vPar,itens:vItens,chefes:vChefes,farm:vGuiaFarm,guiafarm:vGuiaFarm,planos:vGuiaFarm,cfg:vCfg};
+const VIEWS={builds:vBuilds,lev:vLev,hab:vHab,par:vPar,itens:vItens,filtros:vFiltros,chefes:vChefes,farm:vGuiaFarm,guiafarm:vGuiaFarm,planos:vGuiaFarm,cfg:vCfg};
 const AFTER={hab:treeAfter,lev:treeAfter,par:parAfter};
 async function render(){
   try{await Promise.all([loadLang(S.lang),loadLang("enUS"),loadExtra("arvores"),loadExtra("chefes")])}catch(e){}
@@ -1444,6 +1540,8 @@ document.addEventListener("click",async ev=>{
     return}
   if(t.dataset.trretry){ev.preventDefault();TR.erro="";render();return}
   if(t.dataset.trmodo!=null){ev.preventDefault();S.notaOrig=t.dataset.trmodo==="1";if(!S.notaOrig)TR.erro="";save();render();return}
+  if(t.dataset.ftnivel){const f=ftS();f.nivel=t.dataset.ftnivel;f.on=Object.assign({},FT_NIVEL[f.nivel]);ftSave();render();return}
+  if(t.dataset.ftcopiar){const c=ftCodigo().code;const m=$("#ftMsg");try{await navigator.clipboard.writeText(c);if(m)m.textContent="Código copiado. No jogo: Opções › Jogabilidade › Filtro de Saque › Importar."}catch(e){const ta=$("#ftCod");if(ta){ta.focus();ta.select()}if(m)m.textContent="Não consegui copiar sozinho: o código está selecionado, use Ctrl+C."}return}
   if(t.dataset.filtro!=null){const b=B();const f=(b.filtros||[])[+t.dataset.filtro];if(f){const cod=filtroCodigo(f);try{await navigator.clipboard.writeText(cod);t.textContent="Copiado"}catch(e){prompt("Copie o código do filtro:",cod)}}return}
   if(t.id==="copyNames"){const txt=namesOfCurrent();try{await navigator.clipboard.writeText(txt);t.textContent="Nomes copiados"}catch(e){prompt("Copie os nomes:",txt)}return}
   if(t.id==="wipe"){if(confirm("Apagar todas as marcações de progresso?")){S.done={};save();render()}return}
@@ -1455,6 +1553,11 @@ document.addEventListener("change",ev=>{
   if(t.id==="langSel"){S.lang=t.value;save();render();return}
   if(t.id==="followSel"){const b=B();const i=+t.value;setFollow(b,i);const lv=isLev(b.profiles[i]);if(lv&&S.view!=="lev"&&S.view!=="builds"&&S.view!=="cfg")S.view="lev";else if(!lv&&S.view==="lev")S.view="hab";save();render();return}
   if(t.id==="hideHave"){S.hideHave=t.checked;save();render();return}
+  if(t.dataset&&t.dataset.fton){const f=ftS();f.on[t.dataset.fton]=t.checked?1:0;f.nivel="";ftSave();render();return}
+  if(t.dataset&&t.dataset.ftga!=null){const f=ftS();f.on.gaN=+t.value;f.nivel="";ftSave();render();return}
+  if(t.dataset&&t.dataset.ftcor){const f=ftS();f.cor[t.dataset.ftcor]=t.value;ftSave();render();return}
+  if(t.dataset&&t.dataset.ftesc){const f=ftS();f.esc=+t.dataset.ftesc;ftSave();render();return}
+  if(t.id==="ftNome"){const f=ftS();f.nome=t.value.slice(0,40);ftSave();render();return}
   if(t.dataset&&t.dataset.gf){const g=gfS();g[t.dataset.gf]=t.type==="checkbox"?t.checked:t.value;gfSave();render();return}
   if(t.dataset&&t.dataset.gfch){const g=gfS();g.ch[t.dataset.gfch]=Math.max(0,Math.min(999,parseInt(t.value,10)||0));gfSave();render();return}
   if(t.id==="chefOnly"){S.chefOnly=t.checked;render();return}

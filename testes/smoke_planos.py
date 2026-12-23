@@ -21,7 +21,7 @@ async def main():
     for c in cards: print("PLANO:",c[:220])
     await pg.click(".plcard input[type=checkbox]");await pg.wait_for_timeout(200);print("feito:",(await pg.inner_text(".plcard")).split("\n")[2])
     await pg.screenshot(path="/tmp/pl.png")
-    await pg.click("nav [data-v=itens]");await pg.wait_for_timeout(300)
+    await pg.click("nav [data-v=filtros]");await pg.wait_for_timeout(300)
     print("FILTROS:",(await pg.inner_text("section:has(> h3)")).replace("\n"," | ")[:300])
     await pg.click("[data-filtro='0']");await pg.wait_for_timeout(200)
     cb=await pg.evaluate("navigator.clipboard.readText()");print("copiado:",cb[:30],len(cb))
