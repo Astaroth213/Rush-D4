@@ -1,10 +1,12 @@
 {
-  "version": "0.17.1",
-  "data": "2026-12-22",
-  "dados": "2026-12-16-3.3.1.74542",
+  "version": "0.18.0",
+  "data": "2026-12-23",
+  "dados": "2026-12-16-3.3.1.74542+chefes2",
   "notas": [
-    "Guia de Farm: nova aba Planos de Guerra com os pontos a pegar para cada drop (Selo, Crux, Chaves, Gemas, Ouro, Runas, Glifos e outros)",
-    "Guia de Farm usa Suplício, o nome do jogo em português"
+    "Menu mais simples: Farm junta Guia, Planos de Guerra e Atividades em abas",
+    "Planos de Guerra por objetivo mostra a ordem dos pontos e os nós de caminho de cada árvore",
+    "Correções: fontes de Chave de Covil, Belial e Chave Superior, Capstones e nomes do jogo em português",
+    "Comece aqui para quem abre o app sem build; dicas do guia começam fechadas"
   ],
   "exe_minimo": "0.4.0"
 }

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="rush-d4-version" content="0.17.1">
+<meta name="rush-d4-version" content="0.18.0">
 <title>Rush D4</title>
 <style>
 :root{--bg:#110d0d;--side:#170f0f;--card:#181111;--card2:#221818;--line:#2c1d1d;--txt:#ede4da;--mut:#b9ada1;--acc:#e8735f;--acc2:#f39a88;--sel:#2a1515;--on:#3a1a16}
@@ -148,6 +148,8 @@ li.boss.hit{outline:2px solid #6b3a30}
 .gfpasso{display:flex;flex-direction:column;gap:4px;padding:10px;border-radius:10px;background:var(--card2);margin-top:6px}.gfpasso.agora{border:1px solid var(--acc);background:#2a1a16}.gfonde{color:#e9cfc0}
 .gftab td,.gftab th{font-size:13px}.gffon{margin-top:12px}.gffon summary{cursor:pointer}
 .gfpts{flex-shrink:0;width:26px;height:26px;border-radius:999px;background:var(--acc);color:#1a0e0c;font-weight:700;display:flex;align-items:center;justify-content:center}.gfpno{align-items:flex-start;gap:8px}.gfpor{display:block;color:#e9cfc0;font-size:13px;margin-top:2px}.gfpl{display:block;margin-top:4px;color:#d9b9ad}
+nav button.off{opacity:.45}.gford{flex-shrink:0;width:26px;color:var(--mut);font-size:12px;padding-top:5px}.gfcam{opacity:.85;border-left:3px solid #5a4440}
+.comece{border:1px solid var(--acc)}.cpassos{margin:6px 0 0;padding-left:20px;display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px 26px}.cpassos li b{display:block}.cpassos li .mut{font-size:13px}
 </style>
 </head>
 <body>
@@ -162,8 +164,6 @@ li.boss.hit{outline:2px solid #6b3a30}
     <button class="sub" data-v="itens">Itens e drops</button>
     <button class="sub" data-v="chefes">Chefes</button>
     <button class="sub" data-v="farm">Farm</button>
-    <button class="sub" data-v="guiafarm">Guia de Farm</button>
-    <button class="sub" data-v="planos">Planos de Guerra</button>
     <div style="flex:1"></div>
     <button id="updBtn" class="updb">Procurar atualização</button>
     <button data-v="cfg">Ajustes</button>
@@ -413,7 +413,7 @@ function whereDrops(it){
   const known=DROPS[it.id];if(known)return known;
   if(/Único|Mítico|único/.test(it.kind)){const bl=typeof bossLine==="function"?bossLine(it):"";if(bl)return bl}
   if(it.kind==="Mítico")return"Chefes de topo e Belial (sorteio de míticos); também pode ser criado no Cubo Horádrico.";
-  if(it.kind==="Único")return"Não achei este único na tabela de chefes da temporada. Pode cair de forma geral em Tormento; confira no Planner.";
+  if(it.kind==="Único")return"Não achei este único na tabela de chefes da temporada. Pode cair de forma geral no Suplício; confira no Planner.";
   if(it.kind==="Talismã de conjunto"){const s=setDe(it.id);return s?`Peça do conjunto ${s.nome}. Os bônus de ${s.bon.map(x=>x[0]).join(", ")} peças estão em "Conjuntos de talismãs da build", embaixo.`:"Talismã de conjunto: confira o nome e o bônus do conjunto no Planner."}
   if(it.kind==="Talismã")return"Qualquer talismã mágico serve nesta etapa; troque quando achar os de conjunto.";
   if(it.kind==="Selo mítico")return"Selos míticos: sorteio de míticos nos chefes de topo.";
@@ -447,7 +447,7 @@ function followIdx(b){let f=S.follow[b.id];if(f==null||!b.profiles[f])f=(b.pact!
 function setFollow(b,i){if(!b.profiles[i])return;S.follow[b.id]=i;const {lev}=profilesSplit(b);const li=lev.findIndex(o=>o.i===i);if(li>=0)S.stage[b.id]=li;else S.endv[b.id]=i;save()}
 function followSel(b){
   const f=followIdx(b),n=b.profiles.length,nx=b.profiles[f+1];
-  return `<label class="follow"><b>Seguindo</b><select id="followSel" aria-label="Versão da build que você está seguindo">${b.profiles.map((p,i)=>`<option value="${i}"${i===f?" selected":""}>${esc(p.name.trim())}${isLev(p)?" (leveling)":""}</option>`).join("")}</select><span class="mut" style="font-size:12px;padding-right:6px" title="${nx?"Próximo: "+esc(nx.name.trim()):"Última versão"}">${f+1}/${n}</span></label>`;
+  return `<label class="follow"><b>Versão da build</b><select id="followSel" aria-label="Versão da build que você está seguindo">${b.profiles.map((p,i)=>`<option value="${i}"${i===f?" selected":""}>${esc(p.name.trim())}${isLev(p)?" (leveling)":""}</option>`).join("")}</select><span class="mut" style="font-size:12px;padding-right:6px" title="${nx?"Próximo: "+esc(nx.name.trim()):"Última versão"}">${f+1} de ${n}</span></label>`;
 }
 /* Notas do guia (Maxroll, editor Lexical): guarda só o texto, os destaques e as referências (item, habilidade, glifo) */
 function mxNota(n){
@@ -499,7 +499,7 @@ async function trRodar(){
 }
 function notaHtml(bl,titulo,chave){
   if(!bl||!bl.length)return"";
-  const aberto=S.notaAberta[chave]!==false;
+  const aberto=S.notaAberta[chave]===true;
   const alvo=TR_ALVO[S.lang];const orig=!alvo||S.notaOrig;let falta=0;
   const corpo=bl.map(b=>{let t;
     if(!orig){const f=blocoFonte(b);const tr=f.txt&&/[a-z]{2}/i.test(f.txt.replace(/\{\d+\}/g,""))?(aberto?trPedir(f.txt,alvo):null):f.txt;
@@ -508,7 +508,8 @@ function notaHtml(bl,titulo,chave){
     return b.t==="li"?`<div class="nli" style="padding-left:${12+b.nv*16}px"><span class="mut">${b.n?b.n+".":"•"}</span> ${t}</div>`:`<p>${t}</p>`}).join("");
   const modo=alvo?`<span class="trmodo"><button class="btn${orig?" ghost":""} mini" data-trmodo="0">${S.lang==="zhCN"?"中文":"Português"}</button><button class="btn${orig?"":" ghost"} mini" data-trmodo="1">Original</button></span>`:"";
   const info=orig?" · do autor do guia, em inglês (nomes traduzidos)":" · do autor do guia, tradução automática";
-  const aviso=!orig&&(falta||TR.erro)?`<p class="msg" style="margin:0 0 6px">${TR.erro?esc(TR.erro):`Traduzindo… (${falta} trecho(s) ainda em inglês)`}</p>`:"";
+  let aviso="";if(!orig&&TR.erro){if(!TR.avisoUsado){TR.avisoUsado=true;aviso=`<p class="msg" style="margin:0 0 6px">${esc(TR.erro)} <button class="btn ghost mini" data-trretry="1">Tentar de novo</button></p>`}}
+  else if(!orig&&falta&&aberto)aviso=`<p class="msg" style="margin:0 0 6px">Traduzindo… (${falta} trecho(s) ainda em inglês)</p>`;
   return `<details class="card nota"${aberto?" open":""} data-nota="${esc(chave)}"><summary><b>${esc(titulo)}</b> <span class="mut" style="font-size:12px">${info}</span>${modo}</summary><div class="ntxt">${aviso}${corpo}</div></details>`;
 }
 /* Barra da build, encantamentos e mercenário */
@@ -530,20 +531,24 @@ function barraBuild(p,T){
 }
 /* ---------- Planos de Guerra (Bênçãos de Tyrael) ---------- */
 const PLANOS_KITS=["Warplans_General","Warplans_Whispers","Warplans_NightmareDungeons","Warplans_Helltide","Warplans_Undercity","Warplans_BossLair","Warplans_InfernalHordes","Warplans_Pit","Warplans_Seasonal_General"];
-const PLANOS_NOME={Warplans_General:"Geral",Warplans_Whispers:"Sussurros",Warplans_NightmareDungeons:"Masmorras Pesadelo",Warplans_Helltide:"Helltide (Maré Infernal)",Warplans_Undercity:"Undercity",Warplans_BossLair:"Chefes de Covil",Warplans_InfernalHordes:"Hordas Infernais",Warplans_Pit:"Fosso",Warplans_Seasonal_General:"Temporada"};
-function vPlanos(){
-  const b=B();if(!b)return noBuild();const e=endSel(b);const A=ARV();const sk="E"+e.i;
+const PLANOS_NOME={Warplans_General:"Geral",Warplans_Whispers:"Sussurros",Warplans_NightmareDungeons:"Masmorras do Pesadelo",Warplans_Helltide:"Maré Infernal",Warplans_Undercity:"Cidade Subterrânea",Warplans_BossLair:"Chefes de Covil",Warplans_InfernalHordes:"Hordas Infernais",Warplans_Pit:"Fosso",Warplans_Seasonal_General:"Bênçãos de Tyrael (temporada)"};
+function vPlanos(){const b=B();if(!b)return noBuild();return `${header(endSel(b).sel)}${planosGuia()}`}
+function planosGuia(){
+  const b=B();if(!b)return `<div class="card empty-state"><h2>Nenhuma build escolhida</h2><p class="msg">Importe uma build para ver os Planos de Guerra do guia, ou use "Por objetivo".</p></div>`;const e=endSel(b);const A=ARV();const sk="E"+e.i;
   const pl=e.p.planos||[];
-  if(!pl.some(l=>l.length))return `${header(e.sel)}<div class="card empty-state"><h2>Esta versão não tem Planos de Guerra</h2><p class="msg">${b.src==="maxroll"?"O guia não escolheu os Planos de Guerra nesta versão. Se a build foi importada antes, clique em <b>Atualizar</b> em Minhas builds.":"Só as builds da Maxroll trazem os Planos de Guerra."}</p></div>`;
-  if(!A||!A.planos)return `${header(e.sel)}<div class="card empty-state"><h2>Faltam os dados dos Planos de Guerra</h2><p class="msg">Clique em <b>Procurar atualização</b>.</p></div>`;
+  if(!pl.some(l=>l.length))return `<div class="card empty-state"><h2>Esta versão não tem Planos de Guerra</h2><p class="msg">${b.src==="maxroll"?"O guia não escolheu os Planos de Guerra nesta versão. Se a build foi importada antes, clique em <b>Atualizar</b> em Minhas builds.":"Só as builds da Maxroll trazem os Planos de Guerra."} Use <b>Por objetivo</b> para escolher o que farmar e ver os pontos.</p><div><button class="btn sm" data-gfplsub="obj">Ver por objetivo</button></div></div>`;
+  if(!A||!A.planos)return `<div class="card empty-state"><h2>Faltam os dados dos Planos de Guerra</h2><p class="msg">Clique em <b>Procurar atualização</b>.</p></div>`;
   const cards=PLANOS_KITS.map((kit,ix)=>{const l=pl[ix]||[];if(!l.length)return"";const T=A.planos[kit];if(!T)return"";
     const N={};T.nodes.forEach(n=>N[n.i]=n);const cnt={};const ordem=[];l.forEach(i=>{if(!N[i]||N[i].t!=="w")return;if(!(i in cnt))ordem.push(i);cnt[i]=(cnt[i]||0)+1});
     const tot=ordem.reduce((s,i)=>s+cnt[i],0);
-    const linhas=ordem.map(i=>{const n=N[i];const k=KT(n.p)||{};const nm=k.n||n.n;const d=k.d||n.d||"";const dk1=dk(sk,"plano",kit,i);
+    const linhas=ordem.map(i=>{const n=N[i];const k=KT(n.p)||{};const nm=k.n||n.n;const d=pctTxt(k.d||n.d||"",n.m);const dk1=dk(sk,"plano",kit,i);
       return `<li class="row plrow"><input type="checkbox" aria-label="Feito" data-done="${esc(dk1)}"${isDone(dk1)?" checked":""}><span style="flex:1" title="${esc(d)}"><b>${esc(nm)}</b>${S.lang!=="enUS"&&nm!==n.n?`<span class="en">${esc(n.n)}</span>`:""}${d?`<span class="pld">${esc(d)}</span>`:""}</span><span class="mut">${cnt[i]}/${n.m}</span></li>`}).join("");
     const feitos=ordem.filter(i=>isDone(dk(sk,"plano",kit,i))).length;
     return `<section class="card plcard"><div style="display:flex;align-items:center;gap:8px"><h3 style="margin:0;flex:1">${esc(PLANOS_NOME[kit]||kit)}</h3><span class="tag">${tot} pts</span><span class="mut" style="font-size:12px">${feitos}/${ordem.length} feitos</span></div><ul class="list">${linhas}</ul></section>`}).join("");
-  return `${header(e.sel)}<section class="card"><h2 style="margin-bottom:4px">Planos de Guerra · ${esc(e.p.name)}</h2><p class="msg" style="margin:0">As Bênçãos de Tyrael que o guia escolheu para cada atividade, na ordem em que os pontos foram colocados. Marque cada uma quando pegar no jogo.</p></section><div class="plgrid">${cards}</div>`;
+  return `<section class="card"><h2 style="margin-bottom:4px">Planos de Guerra do guia · ${esc(e.p.name)}</h2><p class="msg" style="margin:0">Os nós que o autor do guia escolheu em cada árvore dos Planos de Guerra (Geral, atividades e Bênçãos de Tyrael), na ordem em que os pontos foram colocados. Marque cada um quando pegar no jogo.</p></section><div class="plgrid">${cards}</div>`;
+}
+/* "#%" nas descrições do jogo: nos nós de 3 pontos é +200% / +400% / +600% (Blizzard, Temporada 16) */
+function pctTxt(d,m){d=String(d||"");if(/#%/.test(d)&&m===3)return d.replace(/ em #%/g," (+200% / +400% / +600% com 1, 2 ou 3 pontos)").replace(/ por #%/g," (+200% / +400% / +600% com 1, 2 ou 3 pontos)").replace(/#%/g,"X%");return d.replace(/ em #%/g,"").replace(/ por #%/g,"").replace(/#%/g,"X%").replace(/#/g,"X")
 }
 /* ---------- Filtros de saque do guia ----------
    O código é protobuf em base64. As regras são números (tipo, raridade, tier, cor); o texto é só o nome
@@ -608,7 +613,8 @@ function vBuilds(){
   const fIb=`<p class="mut" style="margin:0">Na página da build, clique em "Copiar código" em cada aba e cole aqui. Também aceita o link do planejador de habilidades.</p>
    <div class="ibform">${campo("ibSk","Habilidades","cole o código ou o link do planejador")}${campo("ibGe","Equipamento","cole o código de Equipamento (opcional)")}${campo("ibPa","Paragon","cole o código de Paragon (opcional)")}</div>
    <div style="display:flex;justify-content:flex-end"><button class="btn" id="ibGo">Importar</button></div>`;
-  return `${header()}<div class="grid2"><section class="card"><h2>Importar build</h2>${tabs}
+  const comece=S.builds.length?"":`<section class="card comece"><h2>Comece aqui</h2><ol class="cpassos"><li><b>Importe uma build</b><span class="mut">Cole o link da Maxroll ou os códigos do Infinity Builds logo abaixo.</span></li><li><b>Escolha a versão que vai seguir</b><span class="mut">No topo da tela, em "Versão da build" (leveling, começo do endgame, endgame…).</span></li><li><b>Siga as abas</b><span class="mut">Habilidades, Paragon e Itens mostram o que pegar; Farm diz onde farmar e quais pontos pôr nos Planos de Guerra.</span></li></ol></section>`;
+  return `${header()}${comece}<div class="grid2"><section class="card"><h2>Importar build</h2>${tabs}
    ${ib?fIb:fMx}
    <p class="msg" id="impMsg" role="status"></p>
    <h2 style="margin-top:8px">Minhas builds</h2>${rows?`<ul class="list">${rows}</ul>`:'<p class="msg">Nenhuma build ainda.</p>'}</section>
@@ -774,16 +780,17 @@ function farmSuggest(miss){
   return out.map(([t,tag,d])=>`<div class="row" style="flex-direction:column;gap:4px"><div style="display:flex;width:100%;align-items:center;gap:8px"><b>${esc(t)}</b><span class="tag" style="margin-left:auto">${esc(tag)}</span></div><span class="mut">${esc(d)}</span></div>`).join("");
 }
 const FARM=[
- ["Helltide (Maré Infernal)","Materiais, ouro e baús com lendários. Bom para começar o endgame e juntar recursos de crafting."],
+ ["Maré Infernal (Maré Infernal)","Materiais, ouro e baús com lendários. Bom para começar o endgame e juntar recursos de crafting."],
  ["Masmorras do Codex","Para liberar os aspectos da build. Cada masmorra só precisa ser feita uma vez."],
  ["Chefes do Ladder (covis)","Para os únicos da build. Cada chefe tem a sua lista de drops; use as chaves de covil."],
  ["Fosso (The Pit)","Para subir o nível dos glifos do Paragon e conseguir materiais de masterwork."],
  ["Hordas Infernais","Muitos itens e materiais de uma vez quando a build já aguenta ondas grandes."],
- ["Masmorras em Escalada (Astaroth)","Três masmorras seguidas e Astaroth no fim. Precisa de Sigilo de Escalada: transmute 5 Sigilos de Masmorra Pesadelo no Cubo Horádrico. O nó Escalation Dungeons dos Planos de Guerra (Geral) faz aparecer mais delas no mapa."]];
-function vFarm(){
+ ["Masmorras em Escalada (Astaroth)","Três masmorras seguidas e Astaroth no fim. Precisa de Sigilo de Escalada: transmute 5 Sigilos de Masmorra do Pesadelo no Cubo Horádrico. O nó Escalation Dungeons dos Planos de Guerra (Geral) faz aparecer mais delas no mapa."]];
+function vFarm(){return `${header(B()?endSel(B()).sel:"")}${farmAtiv()}`}
+function farmAtiv(){
   const b=B();
   const sug=b?(()=>{const e=endSel(b);const sk="E"+e.i;return farmSuggest(e.p.items.filter(it=>!isDone(dk(sk,"item",it.slot,it.id))))})():'<p class="msg">Importe uma build para ver o que falta para ela.</p>';
-  return `${header(b?endSel(b).sel:"")}<div class="grid2"><section class="card"><h2>Opções de farm</h2><ul class="list">${FARM.map(([t,d])=>`<li class="row" style="flex-direction:column;gap:4px"><b>${esc(t)}</b><span class="mut">${esc(d)}</span></li>`).join("")}</ul>
+  return `<div class="grid2"><section class="card"><h2>Atividades de farm</h2><ul class="list">${FARM.map(([t,d])=>`<li class="row" style="flex-direction:column;gap:4px"><b>${esc(t)}</b><span class="mut">${esc(d)}</span></li>`).join("")}</ul>
    <p class="msg">A lista de drops de cada chefe, com as chaves e como farmar cada uma, fica na aba <b>Chefes</b>. Ela é atualizada pelo botão Procurar atualização.</p><div><button class="btn ghost sm" data-go="chefes">Abrir Chefes</button></div></section>
    <aside class="card"><b>Para a sua build agora</b>${sug}</aside></div>`;
 }
@@ -811,9 +818,9 @@ function gfPlano(g,an){
   const torChefe=tor>=10?(rapido(g.tMaior)?"o mais alto em que o chefe morre em 15 a 30 s":"o mais alto em que você mata sem demorar; se passar de 1 min, desça um nível"):"";
   if(!g.lh)P.push({t:"Sem Lord of Hatred: foque em Chefes Maiores e Belial",por:"O Eco de Mefisto (Skovos), o Crux e os talismãs são da expansão Lord of Hatred.",onde:"Belial e os Chefes Maiores dão chance de mítico sem a expansão.",c:"2"});
   if(tor<10){
-    P.push({t:"Suba até o Suplício X",por:"Crux, Eco de Mefisto e a Masmorra Capstone só começam no Suplício X.",onde:"Fosso (The Pit) para subir os glifos. Referência de um guia: quem limpa o Fosso 80 costuma aguentar o Suplício X.",c:"j",pl:"glifos"});
+    P.push({t:"Suba até o Suplício X",por:"Crux, Eco de Mefisto e a Masmorra Capstone só começam no Suplício X.",onde:"Fosso para subir os glifos. Referência de um guia: quem limpa o Fosso 80 costuma aguentar o Suplício X.",c:"j",pl:"glifos"});
     if(ch.covil>0||ch.maior>0)P.push({t:`Use as chaves no Suplício ${ROM[tor]||"I"}`,por:"Os chefes de covil abrem a partir do Suplício I e dão os únicos da build.",onde:"Iniciantes com Chave de Covil; Maiores com Chave de Covil Maior.",c:"b"});
-    P.push({t:"Helltide para juntar Chaves de Covil e materiais",por:"É a fonte mais constante de Chaves de Covil (baús Presentes Torturados).",onde:"Uma Helltide fica sempre ativa nas regiões originais; outra em Nahantu ou Skovos.",c:"j",pl:"chaves"});
+    P.push({t:"Maré Infernal para juntar Chaves de Covil e materiais",por:"É a fonte mais constante de Chaves de Covil (Dádivas Torturadas).",onde:"Uma Maré Infernal fica sempre ativa nas regiões originais; outra em Nahantu ou Skovos.",c:"j",pl:"chaves"});
     return P;
   }
   const temCrux=ch.crux>0&&g.lh;
@@ -826,10 +833,10 @@ function gfPlano(g,an){
     return null;
   };
   const passoMaior=()=>ch.maior>0&&aguenta(g.tMaior)?{t:`Chefes Maiores no Suplício ${ROM[tor]}`,por:`Você tem ${ch.maior} Chave(s) de Covil Maior. No Suplício X ou mais, o baú deles é a fonte "rara" de Crux.`,onde:"Duriel, Andariel, Arauto do Ódio e o Carniceiro. Suplício: "+torChefe+".",c:"j",pl:"crux"}:null;
-  const passoSup=()=>ch.sup>0?{t:"Belial ou Conselho dos Ceifadores",por:`Você tem ${ch.sup} Chave(s) de Covil Superior. Os dois têm chance alta de item mítico.`,onde:"Belial: Palácio do Enganador (Kehjistan). Ceifadores: Limiar do Pandemônio (depois da missão da temporada).",c:"b",pl:"mitico"}:null;
+  const passoSup=()=>ch.sup>0?{t:"Belial ou Conselho dos Ceifadores",por:`Você tem ${ch.sup} Chave(s) de Covil Superior. Os dois têm chance alta de item mítico.`,onde:"Belial: Palácio do Enganador (Kehjistan). Ceifadores: Limiar do Pandemônio (depois da missão da temporada). Cada baú pede 1 Chave Superior por jogador. A Chave Superior cai do Belial quando ele embosca depois de você abrir o baú de um chefe de covil.",c:"j",pl:"mitico"}:null;
   const passoIni=()=>ch.covil>0&&g.tIni!=="x"?{t:"Chefes Iniciantes para juntar Chaves Maiores",por:`Você tem ${ch.covil} Chave(s) de Covil. Cada baú de Iniciante dá Chave de Covil Maior (e Crux muito raramente).`,onde:"Varshan, Grigoire, Fera no Gelo, Lorde Zir, Urivar.",c:"j",pl:"chaves"}:null;
-  const passoBaal=()=>g.baal==="facil"?{t:"Masmorra Capstone de Baal (sem chave)",por:"Não precisa de chave. Os monstros são sempre do Suplício XIII. Não tem mítico garantido, mas há relatos de selo mítico.",onde:"Cronometre a corrida inteira (entrar, limpar, matar, sair) para comparar com os chefes.",c:"1",pl:"selo"}:null;
-  const passoHell={t:"Helltide com o baú Prêmio do Inferno",por:"Repõe as chaves. As Cinzas Aberrantes agora ficam guardadas entre as Helltides (até 5.000).",onde:"Nos Planos de Guerra (Helltide), pegue o nó Hell's Prize: cada baú custa 666 Cinzas. Tactics: até 3 pontos em Recompensas de Chaves de Atividade.",c:"b",pl:"chaves"};
+  const passoBaal=()=>g.baal==="facil"?{t:"Capstone de Baal: Caminho dos Anciões (sem chave)",por:"Não precisa de chave. Os monstros são sempre do Suplício XIII. Não tem mítico garantido, mas há relatos de selo mítico.",onde:"Cronometre a corrida inteira (entrar, limpar, matar, sair) para comparar com os chefes.",c:"1",pl:"selo"}:null;
+  const passoHell={t:"Maré Infernal com o baú Prêmio Infernal",por:"Repõe as chaves. As Cinzas Aberrantes agora ficam guardadas entre as Marés Infernais (até 5.000).",onde:"Nos Planos de Guerra (Maré Infernal), pegue o nó Prêmio Infernal: cada baú custa 666 Cinzas. Chaves de Covil também saem de Espólios de Chaves dos Planos de Guerra, Chefes Mundiais e Legiões, Árvore dos Sussurros e Cidade Subterrânea.",c:"j",pl:"chaves"};
   const ordem={
     selo:[passoMeph,passoMaior,passoBaal,passoIni,passoSup],
     mitico:[passoMeph,passoSup,passoMaior,passoIni,passoBaal],
@@ -856,7 +863,7 @@ function gfAnalise(){
 }
 const GF_TIPO={push:["Fosso e tormento alto","O guia montou esta versão para subir no Fosso. Ela costuma matar chefe rápido também, mas é mais frágil para o Mefisto se o equipamento ainda não estiver pronto."],
   chefe:["Matar chefes","Versão feita para chefes: é a ideal para Chefes Maiores, Belial e Eco de Mefisto."],
-  rapida:["Farm rápido (Helltide, Undercity, Hordas)","Versão feita para limpar mapa rápido: ótima para juntar chaves na Helltide e para a Cidade Subterrânea. Para o Mefisto, troque para a versão de chefe se o guia tiver uma."],
+  rapida:["Farm rápido (Maré Infernal, Cidade Subterrânea, Hordas)","Versão feita para limpar mapa rápido: ótima para juntar chaves na Maré Infernal e para a Cidade Subterrânea. Para o Mefisto, troque para a versão de chefe se o guia tiver uma."],
   inicial:["Início do endgame","Versão de começo: use para subir até o Suplício X e juntar chaves. Troque de versão antes de gastar Crux."]};
 
 function gfSituacao(g,an){
@@ -868,7 +875,7 @@ function gfSituacao(g,an){
     <label><span>Tempo para matar um chefe Iniciante (Varshan, Grigoire…)</span>${gfSel("tIni",GF_TEMPO,g.tIni)}</label>
     <label><span>Tempo para matar um chefe Maior (Duriel, Andariel…)</span>${gfSel("tMaior",GF_TEMPO,g.tMaior)}</label>
     <label><span>Eco de Mefisto no Suplício X ou mais</span>${gfSel("meph",GF_MEPH,g.meph)}</label>
-    <label><span>Masmorra Capstone de Baal (monstros do Suplício XIII)</span>${gfSel("baal",GF_BAAL,g.baal)}</label>
+    <label><span>Capstone de Baal · Caminho dos Anciões (monstros do Suplício XIII)</span>${gfSel("baal",GF_BAAL,g.baal)}</label>
     <label><span>Objetivo agora</span>${gfSel("obj",GF_OBJ,g.obj)}</label>
    </div>
    <div class="sec" style="margin-top:12px">Chaves que você tem</div>
@@ -895,10 +902,11 @@ function gfCrux(){
    ${gfLi("Só cai no <b>Suplício X ou mais</b>.","j")}
    ${gfLi("<b>Raramente</b>: baú dos Chefes Maiores (Duriel, Andariel, Arauto do Ódio, Carniceiro).","j")}
    ${gfLi("<b>Muito raramente</b>: Espólios de Chaves (Key Spoils) dos Planos de Guerra, Chefes Iniciantes, Chefes Mundiais e monstros de elite.","j")}
-   ${gfLi("Baú <b>Prêmio do Inferno</b> (Hell's Prize) na Helltide: custa 666 Cinzas Aberrantes e precisa do nó Hell's Prize nos Planos de Guerra (Helltide). Há relatos de Crux nele, mas o jogo não lista essa fonte.","1")}
+   ${gfLi("Baú <b>Prêmio Infernal</b> (Hell's Prize) na Maré Infernal: custa 666 Cinzas Aberrantes e precisa do nó Prêmio Infernal nos Planos de Guerra (Maré Infernal). Há relatos de Crux nele, mas o jogo não lista essa fonte.","1")}
    ${gfLi("Rank VII da temporada dando 1 Crux garantido: aparece em guias de outras temporadas; a página da Blizzard da Temporada 16 não cita.","x")}</ul>
   <div class="sec">Rota para juntar Crux</div><ol class="gfol">
-   ${gfLi("Helltide: junte Chaves de Covil (baús Presentes Torturados) e abra o Prêmio do Inferno a cada 666 Cinzas. As Cinzas ficam guardadas até 5.000.","b")}
+   ${gfLi("Chaves de Covil: Dádivas Torturadas na Maré Infernal, Espólios de Chaves dos Planos de Guerra, Chefes Mundiais e eventos de Legião, Tesouros da Árvore dos Sussurros e Cidade Subterrânea de Kurast (só no Suplício). Com o nó Retorcer e Definhar, elas saem dos Reflexos de Duriel.","j")}
+   ${gfLi("Na Maré Infernal, abra o Prêmio Infernal a cada 666 Cinzas. As Cinzas ficam guardadas até 5.000.","b")}
    ${gfLi("Chefes Iniciantes: cada baú dá Chave de Covil Maior.","j")}
    ${gfLi("Chefes Maiores no Suplício X ou mais: é aqui que o Crux cai com mais frequência.","j")}
    ${gfLi("Com Crux na mão: Eco de Mefisto. Os guias apontam o Suplício XII como alvo quando a luta já é tranquila; a Blizzard não publicou diferença de chance entre X e XII.","x")}</ol>
@@ -924,16 +932,19 @@ function gfSelo(){
   <div class="sec">Onde cair</div><ol class="gfol">
    ${gfLi("<b>Baú de Mefisto</b> (Eco de Mefisto, Suplício X+, 1 Crux): a melhor fonte. Garante 1 mítico ou 1 selo mítico por baú, mas o selo não é garantido.","2")}
    ${gfLi("A Blizzard não publicou a chance de cada selo. Uma amostra de jogadores deu cerca de 3 Mentes de Diamante em 600 corridas no Suplício XII (perto de 0,5%). Use só como ideia de escala.","1")}
-   ${gfLi("<b>Masmorra Capstone de Baal</b>: não precisa de chave. Abre no Suplício X, mas os monstros são sempre do Suplício XIII. Não tem mítico garantido; há relatos de Mente de Diamante.","2")}
+   ${gfLi("<b>Masmorras Capstone</b>: são 3 (Hell: Level 16, Ancients' Way e Travincal; nomes em inglês no jogo). Não precisam de chave. Abrem no Suplício X, mas os monstros são sempre do Suplício XIII.","j")}
+   ${gfLi("Os relatos de Mente de Diamante são da Capstone de Baal (Caminho dos Anciões / Ancients' Way). Não tem mítico garantido.","2")}
    ${gfLi("<b>Cidade Subterrânea de Kurast</b> (Undercity, precisa de Vessel of Hatred): junto com um Tributo dos Horadrim e os nós Last Gasp, Initiative e Thief's Gambit (matar o chefe do distrito com cerca de 60 s sobrando). Sem garantia; relato de 1 Mente de Diamante em 210 corridas.","1")}
    ${gfLi("<b>Planos de Guerra · Talisman Rewards 3/3</b>: até +600% de chance de aparecer nó de recompensa de talismã. Não é multiplicador de loot dentro dos baús. Perto do Rank 10 dos Planos aparecem nós lendários e míticos.","2")}
-   ${gfLi("<b>Belial e Conselho dos Ceifadores</b> (Chave de Covil Superior): chance alta de item mítico. Nenhuma fonte confirma selo mítico neles.","1")}</ol>
+   ${gfLi("<b>Belial e Conselho dos Ceifadores</b>: o baú de cada um pede 1 Chave de Covil Superior. A chave cai do próprio Belial quando ele embosca depois de você abrir o baú de um chefe de covil.","j")}
+   ${gfLi("A Blizzard diz que os Ceifadores são uma ótima fonte de itens míticos no Suplício alto. Nenhuma fonte confirma selo mítico neles.","b")}
+   ${gfLi("Na luta dos Ceifadores, o jogo avisa: jogar em grupo aumenta a chance de tesouro extra nos baús.","j")}</ol>
   <div class="sec">Qual escolher</div>
   <table class="gftab"><thead><tr><th>Sua situação</th><th>Vá para</th></tr></thead><tbody>
    <tr><td>Tem Crux e a build mata o Mefisto</td><td>Eco de Mefisto</td></tr>
-   <tr><td>Sem Crux, e a build limpa a Capstone de Baal com folga</td><td>Masmorra Capstone de Baal</td></tr>
+   <tr><td>Sem Crux, e a build limpa a Capstone de Baal com folga</td><td>Capstone de Baal (Caminho dos Anciões)</td></tr>
    <tr><td>Muitas Chaves de Covil / Maiores</td><td>Chefes Maiores (ou Iniciantes, se só tiver Chaves de Covil)</td></tr>
-   <tr><td>Poucas chaves e Baal muito lento</td><td>Helltide com o Prêmio do Inferno ativo</td></tr></tbody></table>
+   <tr><td>Poucas chaves e Baal muito lento</td><td>Maré Infernal com o Prêmio Infernal ativo</td></tr></tbody></table>
   <p class="msg" style="margin-top:6px">Tabela dos guias da Temporada 16 (u4n, Mobalytics). ${cf("2")}</p>
   ${gfFontes()}</section>`;
 }
@@ -951,15 +962,15 @@ function gfBuild(an,g){
   const meta=[];
   const tor=+g.tor||0;
   if(!g.tMaior||!g.meph)meta.push("Responda os tempos dos chefes e o Mefisto em Minha situação para eu indicar o farm certo.");
-  else if(tor<10)meta.push("A build ainda não está no Suplício X: o modelo certo agora é subir (Fosso, Helltide e chefes de covil no seu tormento).");
-  else if(rapido(g.tMaior)&&g.meph==="facil")meta.push("Mata chefe rápido e aguenta o Mefisto: <b>modelo Chefes</b>. Loop: Helltide → Iniciantes → Maiores → Mefisto.");
+  else if(tor<10)meta.push("A build ainda não está no Suplício X: o modelo certo agora é subir (Fosso, Maré Infernal e chefes de covil no seu tormento).");
+  else if(rapido(g.tMaior)&&g.meph==="facil")meta.push("Mata chefe rápido e aguenta o Mefisto: <b>modelo Chefes</b>. Loop: Maré Infernal → Iniciantes → Maiores → Mefisto.");
   else if(rapido(g.tMaior))meta.push("Mata chefe rápido, mas o Mefisto ainda é difícil: <b>modelo Chefes Maiores</b> para juntar Crux enquanto melhora a defesa.");
-  else meta.push("Chefe demora: <b>modelo Farm rápido</b>. Helltide (Prêmio do Inferno) e Cidade Subterrânea, e chefes num tormento mais baixo até a build melhorar.");
+  else meta.push("Chefe demora: <b>modelo Farm rápido</b>. Maré Infernal (Prêmio Infernal) e Cidade Subterrânea, e chefes num tormento mais baixo até a build melhorar.");
   return `<div class="grid2 gfgrid"><section class="card"><h2>Minha build · ${esc(an.b.name||"")}</h2><ul class="list">${L1.join("")}</ul></section>
    <aside class="card"><div class="sec">Qual farm combina</div>${meta.map(t=>`<p class="msg" style="font-size:14px;color:var(--txt)">${t}</p>`).join("")}<div style="margin-top:8px"><button class="btn ghost sm" data-gfaba="sit">Abrir Minha situação</button></div></aside></div>`;
 }
 
-function gfFontes(){return `<details class="gffon"><summary class="mut">Fontes (conferido em 22/12/2026)</summary><p class="msg">Textos do jogo 3.3.1 (projeto d4data): descrição do Crux, das chaves e do baú Prêmio do Inferno · Blizzard: artigo da Temporada de Tyrael's Gambit (3.3.0) · Icy Veins: guia da luta do Eco de Mefisto · Mobalytics: farm de selos míticos (10/12) · u4n, u4gm, timesaver.gg, dving.net (guias da Temporada 16). Onde as fontes discordam, aparece o selo ⚠.</p></details>`}
+function gfFontes(){return `<details class="gffon"><summary class="mut">Fontes (conferido em 22/12/2026)</summary><p class="msg">Textos do jogo 3.3.1 (projeto d4data): descrição do Crux, das chaves e do baú Prêmio Infernal · Blizzard: artigo da Temporada de Tyrael's Gambit (3.3.0) · Icy Veins: guia da luta do Eco de Mefisto · Mobalytics: farm de selos míticos (10/12) · u4n, u4gm, timesaver.gg, dving.net (guias da Temporada 16). Onde as fontes discordam, aparece o selo ⚠.</p></details>`}
 
 /* ---------- Guia de Farm: Planos de Guerra por objetivo de drop ----------
    tac: nós do Geral (Tactics, 12 pontos, até 3 por nó). arv: nós das árvores de atividade.
@@ -967,9 +978,9 @@ function gfFontes(){return `<details class="gffon"><summary class="mut">Fontes (
 const GF_DROP=[
  {k:"selo",t:"Selo mítico",tac:[["Warplans_General_Rewards_Talisman",3,"2"],["Warplans_General_Activity_LairBoss",3,"2"],["Warplans_General_Rewards_Keys",3,"2"],["Warplans_General_Activity_Helltide",3,"2"]],
   arv:[["Warplans_BossLair","Warplans_BossLair_3A","2","Baú extra nos chefes Iniciantes e Maiores: mais chances de Crux para o Mefisto."],
-   ["Warplans_Helltide","Warplans_Helltide_3B","2","Baú de 666 Cinzas na Helltide; há relatos de Crux nele."],
+   ["Warplans_Helltide","Warplans_Helltide_3B","2","Baú de 666 Cinzas na Maré Infernal; há relatos de Crux nele."],
    ["Warplans_Helltide","Warplans_Helltide_2","2","Caminho até o Prêmio Infernal."],["Warplans_Helltide","Warplans_Helltide_3","2","Mais Cinzas Aberrantes por Arauto."],
-   ["Warplans_Helltide","Warplans_Helltide_2B","2","Não perde as Cinzas ao morrer (bom se você morre na Helltide)."],
+   ["Warplans_Helltide","Warplans_Helltide_2B","2","Não perde as Cinzas ao morrer (bom se você morre na Maré Infernal)."],
    ["Warplans_Undercity","Warplans_Undercity_4","2","Rota de selo na Cidade Subterrânea, com um Tributo dos Horadrim."],
    ["Warplans_Undercity","Warplans_Undercity_10","2","Junto com o Último arquejo."],["Warplans_Undercity","Warplans_Undercity_9","1","Mata o chefe do distrito com bastante tempo sobrando (cerca de 60 s)."],
    ["Warplans_InfernalHordes","Warplans_BSK_RuneChest","1","Um guia diz que o baú de talismãs pode dar selo mítico."]]},
@@ -982,7 +993,7 @@ const GF_DROP=[
  {k:"chaves",t:"Chaves de Covil",tac:[["Warplans_General_Rewards_Keys",3,"2"],["Warplans_General_Activity_Helltide",3,"2"],["Warplans_General_Activity_LairBoss",3,"2"],["Warplans_General_Activity_Undercity",3,"j"]],
   arv:[["Warplans_Helltide","Warplans_Helltide_8","2","Os guias apontam esta como a rota mais rápida de Chaves de Covil."],["Warplans_Helltide","Warplans_Helltide_1","2","Começo do caminho das Serpes Infernais."],
    ["Warplans_Helltide","Warplans_Helltide_7","2","Troféus de Chefe (viram itens do baú do chefe no Cubo)."],
-   ["Warplans_BossLair","Warplans_BossLair_3A","2","Baú extra nos Iniciantes = mais Chaves de Covil Maior."],["Warplans_BossLair","Warplans_BossLair_2","j","Chefes Iniciantes no lugar dos Comandantes da Helltide (só no Suplício)."]]},
+   ["Warplans_BossLair","Warplans_BossLair_3A","2","Baú extra nos Iniciantes = mais Chaves de Covil Maior."],["Warplans_BossLair","Warplans_BossLair_2","j","Chefes Iniciantes no lugar dos Comandantes da Maré Infernal (só no Suplício)."]]},
  {k:"mitico",t:"Itens míticos",tac:[["Warplans_General_Activity_LairBoss",3,"2"],["Warplans_General_Rewards_Keys",3,"2"],["Warplans_General_Activity_Helltide",3,"2"],["Warplans_General_Rewards_Talisman",3,"1"]],
   arv:[["Warplans_BossLair","Warplans_BossLair_3A","2","Mais baús por luta."],["Warplans_BossLair","Warplans_BossLair_1","2","Covil de Nêmesis."],["Warplans_BossLair","Warplans_BossLair_1A","2","Covil de Nêmesis Superior."],
    ["Warplans_BossLair","Warplans_BossLair_7","2","Covil Supremo: pede 3 Chaves de Covil Superiores; inimigos +5 de poder."],["Warplans_BossLair","Warplans_BossLair_4","2","Runas para fabricar míticos."],
@@ -990,8 +1001,8 @@ const GF_DROP=[
  {k:"unico",t:"Únicos da build",tac:[["Warplans_General_Activity_LairBoss",3,"2"],["Warplans_General_Rewards_Keys",3,"2"],["Warplans_General_Activity_Helltide",3,"2"]],
   livre:"Sobram 3 pontos: ponha em Recompensas de Armas, de Armadura ou de Joias, conforme o tipo de item que mais falta.",
   arv:[["Warplans_BossLair","Warplans_BossLair_2B","b","Cada baú dá 1 único genérico a mais (melhorado na Temporada 16)."],["Warplans_BossLair","Warplans_BossLair_3A","2","Baú extra."],
-   ["Warplans_BossLair","Warplans_BossLair_9","2","Únicos do baú de Grigoire dentro da Helltide."],["Warplans_BossLair","Warplans_BossLair_10","2","Únicos do baú de Duriel dentro da Helltide."],
-   ["Warplans_BossLair","Warplans_BossLair_13","2","Únicos da Fera no Gelo nas Masmorras Pesadelo."],["Warplans_BossLair","Warplans_BossLair_14","2","Únicos de Astaroth nas Masmorras Pesadelo."],
+   ["Warplans_BossLair","Warplans_BossLair_9","2","Únicos do baú de Grigoire dentro da Maré Infernal."],["Warplans_BossLair","Warplans_BossLair_10","2","Únicos do baú de Duriel dentro da Maré Infernal."],
+   ["Warplans_BossLair","Warplans_BossLair_13","2","Únicos da Fera no Gelo nas Masmorras do Pesadelo."],["Warplans_BossLair","Warplans_BossLair_14","2","Únicos de Astaroth nas Masmorras do Pesadelo."],
    ["Warplans_Helltide","Warplans_Helltide_1A","j","Infernatos com mais chance de único."]]},
  {k:"gemas",t:"Gemas",tac:[["Warplans_General_Rewards_Gems",3,"2"],["Warplans_General_Activity_Helltide",3,"2"],["Warplans_General_Activity_NMD",3,"2"]],livre:"Sobram 3 pontos para o que mais precisar.",
   arv:[["Warplans_InfernalHordes","Warplans_BSK_GemBoost","j","Fragmentos de gema no lugar de Obducita nas Hordas."],["Warplans_Seasonal_General","Warplans_Seasonal_Activity_Leaf2_2B","2","Bênção de Tyrael: mais fragmentos de gema."],["Warplans_Seasonal_General","Warplans_Seasonal_Activity_Leaf2_2C","1","Próximo nó do mesmo caminho."]]},
@@ -1009,33 +1020,53 @@ const GF_DROP=[
 const gfDrop=k=>GF_DROP.find(d=>d.k===k)||GF_DROP[0];
 function gfNo(kit,p){const A=ARV();const T=A&&A.planos&&A.planos[kit];const n=T?T.nodes.find(x=>x.p===p):null;const k=KT(p)||{};return{n,nome:k.n||(n&&n.n)||p,en:n&&n.n||"",d:k.d||(n&&n.d)||""}}
 function gfGuia(){const b=B();if(!b)return null;const e=endSel(b);const pl=e.p.planos||[];if(!pl.some(l=>l&&l.length))return null;
-  return{nome:e.p.name,tem:(kit,p)=>{const ix=PLANOS_KITS.indexOf(kit);const l=pl[ix]||[];const no=gfNo(kit,p).n;if(!no)return 0;return l.filter(i=>i===no.i).length}}}
+  return{nome:e.p.name,geral:(pl[0]||[]).length,tem:(kit,p)=>{const ix=PLANOS_KITS.indexOf(kit);const l=pl[ix]||[];const no=gfNo(kit,p).n;if(!no)return 0;return l.filter(i=>i===no.i).length}}}
 function gfResumo(k){const d=gfDrop(k);const nomes=d.arv.slice(0,3).map(([kit,p])=>gfNo(kit,p).nome);const tac=d.tac.map(([p,n])=>gfNo("Warplans_General",p).nome+" "+n).join(", ");
   return `<span class="mut gfpl">Planos de Guerra: ${esc(nomes.join(" · "))} · Tactics: ${esc(tac)} <button class="btn ghost mini" data-gfdrop="${d.k}">ver</button></span>`}
+function gfPlanosAba(g){
+  const temGuia=!!gfGuia();const sub=g.plsub||(temGuia?"guia":"obj");
+  const tg=`<section class="card" style="padding:10px 14px"><div class="tabs" role="tablist" aria-label="Planos de Guerra"><button class="btn${sub==="guia"?"":" ghost"}" role="tab" aria-selected="${sub==="guia"}" data-gfplsub="guia">Do guia da build</button><button class="btn${sub==="obj"?"":" ghost"}" role="tab" aria-selected="${sub==="obj"}" data-gfplsub="obj">Por objetivo (Drop Geral)</button></div></section>`;
+  return tg+(sub==="guia"?planosGuia():gfPlanos(g));
+}
+/* Caminho na árvore: do nó inicial até cada nó recomendado (o jogo só deixa pegar um nó ligado a outro já pego) */
+function gfCaminho(kit,ps){const A=ARV();const T=A&&A.planos&&A.planos[kit];if(!T)return ps.map(p=>[p,true]);
+  const adj={};T.edges.forEach(([a,b])=>{(adj[a]=adj[a]||[]).push(b);(adj[b]=adj[b]||[]).push(a)});
+  const raiz=(T.nodes.find(n=>n.t==="g")||{}).i;
+  const byP={};T.nodes.forEach(n=>{if(n.p)byP[n.p]=n});const byI={};T.nodes.forEach(n=>byI[n.i]=n);
+  /* para cada nó pedido, o caminho mais curto a partir de qualquer nó já pego (assim um caminho serve para vários) */
+  const pego=new Set([raiz]),out=[];
+  for(const p of ps){const n=byP[p];if(!n){out.push([p,true]);continue}if(pego.has(n.i))continue;
+    const par={};const q=[];pego.forEach(x=>{par[x]=null;q.push(x)});
+    while(q.length&&!(n.i in par)){const u=q.shift();for(const v of adj[u]||[])if(!(v in par)){par[v]=u;q.push(v)}}
+    const cam=[];let u=n.i;while(u!=null&&!pego.has(u)){cam.unshift(u);u=par[u]}
+    for(const i of cam){pego.add(i);out.push([byI[i].p,ps.includes(byI[i].p)])}}
+  return out}
 function gfPlanos(g){
   const d=gfDrop(g.drop);const G=gfGuia();const pd=s=>esc(String(s||"").replace(/ em #%/g,"").replace(/ por #%/g,"").replace(/#%/g,"X%").replace(/#/g,"X").replace(/\s+/g," ").trim());
   const marca=(kit,p,pts)=>{if(!G)return"";const n=G.tem(kit,p);return n?`<span class="gfc ok" title="O guia da sua build também escolheu">✔ guia da build${pts&&n!==pts?" ("+n+")":""}</span>`:""};
   const chips=`<div class="tabs" role="tablist" aria-label="O que você quer farmar">${GF_DROP.map(x=>`<button class="btn${x.k===d.k?"":" ghost"} mini" role="tab" aria-selected="${x.k===d.k}" data-gfdrop="${x.k}">${esc(x.t)}</button>`).join("")}</div>`;
   const tot=d.tac.reduce((s,x)=>s+x[1],0);
-  const tac=d.tac.map(([p,n,c])=>{const o=gfNo("Warplans_General",p);return `<li class="row gfpno"><span class="gfpts">${n}</span><span style="flex:1"><b>${esc(o.nome)}</b>${S.lang!=="enUS"&&o.en&&o.en!==o.nome?`<span class="en">${esc(o.en)}</span>`:""}<span class="pld">${pd(o.d)}</span></span>${marca("Warplans_General",p,n)}${cf(c)}</li>`}).join("");
+  const tac=d.tac.map(([p,n,c],ix)=>{const o=gfNo("Warplans_General",p);return `<li class="row gfpno"><span class="gford">${ix+1}º</span><span class="gfpts" title="pontos">${n}</span><span style="flex:1"><b>${esc(o.nome)}</b>${S.lang!=="enUS"&&o.en&&o.en!==o.nome?`<span class="en">${esc(o.en)}</span>`:""}<span class="pld">${esc(pctTxt(o.d,3))}</span></span>${marca("Warplans_General",p,n)}${cf(c)}</li>`}).join("")+(d.tac.some(x=>x[0]==="Warplans_General_Activity_Helltide")?(()=>{const o=gfNo("Warplans_General","Warplans_General_Activity_Helltide_Long");return `<li class="row gfpno"><span class="gford">+</span><span class="gfpts" title="pontos">1</span><span style="flex:1"><b>${esc(o.nome)}</b> <span class="mut">(opcional)</span>${S.lang!=="enUS"&&o.en&&o.en!==o.nome?`<span class="en">${esc(o.en)}</span>`:""}<span class="gfpor">Libera depois do 1º ponto em Maré Infernal. Mais Marés Infernais Superiores; um guia põe 1 ponto aqui.</span></span>${marca("Warplans_General","Warplans_General_Activity_Helltide_Long",1)}${cf("b")}</li>`})():"");
   const porKit={};d.arv.forEach(a=>{(porKit[a[0]]=porKit[a[0]]||[]).push(a)});
-  const arv=Object.entries(porKit).map(([kit,l])=>`<div class="sec" style="margin-top:10px">${esc(PLANOS_NOME[kit]||kit)}</div><ul class="list">${l.map(([,p,c,por])=>{const o=gfNo(kit,p);
-    return `<li class="row gfpno"><span style="flex:1"><b>${esc(o.nome)}</b>${S.lang!=="enUS"&&o.en&&o.en!==o.nome?`<span class="en">${esc(o.en)}</span>`:""}${por?`<span class="gfpor">${esc(por)}</span>`:""}${o.d?`<span class="pld">No jogo: ${pd(o.d)}</span>`:""}</span>${marca(kit,p)}${cf(c)}</li>`}).join("")}</ul>`).join("");
+  const arv=Object.entries(porKit).map(([kit,l])=>{const info={};l.forEach(([,p,c,por])=>info[p]=[c,por]);const cam=gfCaminho(kit,l.map(x=>x[1]));const extra=cam.filter(x=>!x[1]).length;
+    return `<div class="sec" style="margin-top:12px">${esc(PLANOS_NOME[kit]||kit)} · ${cam.length} ponto(s) nesta árvore${extra?` (${extra} só de caminho)`:""}</div><ul class="list">${cam.map(([p,rec])=>{const o=gfNo(kit,p);const [c,por]=info[p]||["j",""];
+    return `<li class="row gfpno${rec?"":" gfcam"}"><span style="flex:1"><b>${esc(o.nome)}</b>${rec?"":` <span class="tag">caminho</span>`}${S.lang!=="enUS"&&o.en&&o.en!==o.nome?`<span class="en">${esc(o.en)}</span>`:""}${rec&&por?`<span class="gfpor">${esc(por)}</span>`:""}${!rec?`<span class="gfpor">Precisa pegar para chegar ao próximo nó.</span>`:""}${o.d?`<span class="pld">No jogo: ${pd(o.d)}</span>`:""}</span>${marca(kit,p)}${rec?cf(c):cf("j")}</li>`}).join("")}</ul>`}).join("");
   const aviso=d.arv.some(([kit,p])=>/\+1 de poder de monstro/.test(gfNo(kit,p).d))?`<p class="msg" style="margin-top:8px">Alguns nós deixam os chefes mais fortes (+1 de poder de monstro). Se a luta ficar lenta demais, tire um deles.</p>`:"";
   const guia=G?`<p class="msg">Comparando com os Planos de Guerra do guia da sua build (${esc(G.nome.trim())}): o selo <span class="gfc ok">✔ guia da build</span> mostra o que ele também escolheu.</p>`:`<p class="msg">A sua build não traz os Planos de Guerra do guia. Use a escolha abaixo para montar os seus.</p>`;
   return `<section class="card gfdoc"><h2>Planos de Guerra para farmar</h2><p class="msg" style="margin-bottom:8px">Escolha o que você quer que caia mais. Os nomes e descrições são os do jogo.</p>${chips}${guia}
-   <div class="sec" style="margin-top:12px">Tactics · ${tot} de 12 pontos (até 3 por nó)</div><ul class="list">${tac}</ul>${d.livre?`<p class="msg" style="margin-top:6px">${esc(d.livre)}</p>`:""}
+   <div class="sec" style="margin-top:12px">Tactics (árvore Geral) · distribuição sugerida: ${tot} ponto(s), até 3 por nó</div>
+   <p class="msg" style="margin:0 0 6px">Coloque os pontos na ordem 1º, 2º, 3º… Tem menos pontos? Siga a ordem e pare onde acabar. A Blizzard não informa o total de pontos de Tactics; os guias usam 12${G&&G.geral?` e o guia da sua build usa ${G.geral}`:""}. ${cf("x")}</p><ul class="list">${tac}</ul>${d.livre?`<p class="msg" style="margin-top:6px">${esc(d.livre)}</p>`:""}
    ${arv}${aviso}
-   <p class="msg" style="margin-top:10px">Cada ponto em um nó de Tactics aumenta a chance daquela atividade ou recompensa aparecer (+200%, +400%, +600%). Para trocar os pontos das árvores, use Marcas da Sabedoria (máximo 20). ${cf("b")}</p>
+   <p class="msg" style="margin-top:10px">Cada ponto em um nó de Tactics aumenta a chance daquela atividade ou recompensa aparecer (+200%, +400%, +600%). O jogo só deixa pegar um nó ligado a outro já pego: por isso aparecem os nós de <b>caminho</b>. Os pontos de cada árvore crescem com o uso daquela atividade nos Planos de Guerra: se ainda não tiver todos, pegue de cima para baixo. Para trocar os pontos das árvores, use Marcas da Sabedoria (máximo 20). ${cf("b")}</p>
    <details class="gffon"><summary class="mut">Fontes (conferido em 22/12/2026)</summary><p class="msg">Nomes e descrições: texto do jogo 3.3.1 · Tactics: artigo da Blizzard da Temporada 16 · Escolhas: Icy Veins (melhores Planos de Guerra da Temporada 16), AOEAH, PlayerAuctions, Mobalytics, u4gm, timesaver.gg.</p></details></section>`;
 }
 
 function vGuiaFarm(){
   const g=gfS();const an=gfAnalise();
-  const abas=[["sit","Minha situação"],["crux","Crux do Mefisto"],["selo","Selo Mítico"],["planos","Planos de Guerra"],["build","Minha build"]];
-  const tabs=`<div class="tabs" role="tablist" aria-label="Guia de Farm">${abas.map(([k,t])=>`<button class="btn${g.aba===k?"":" ghost"}" role="tab" aria-selected="${g.aba===k}" data-gfaba="${k}">${t}</button>`).join("")}</div>`;
-  const corpo=g.aba==="crux"?gfCrux():g.aba==="selo"?gfSelo():g.aba==="build"?gfBuild(an,g):g.aba==="planos"?gfPlanos(g):gfSituacao(g,an);
-  return `${header(an?an.e.sel:"")}<section class="card" style="padding:12px 14px"><h2 style="margin:0 0 8px">Guia de Farm · Temporada 16</h2><p class="msg" style="margin:-4px 0 8px">Suplício = Torment no jogo em inglês.</p>${tabs}</section>${corpo}`;
+  const abas=[["sit","Minha situação"],["crux","Crux do Mefisto"],["selo","Selo Mítico"],["planos","Planos de Guerra"],["ativ","Atividades"],["build","Minha build"]];
+  const tabs=`<div class="tabs" role="tablist" aria-label="Farm">${abas.map(([k,t])=>`<button class="btn${g.aba===k?"":" ghost"}" role="tab" aria-selected="${g.aba===k}" data-gfaba="${k}">${t}</button>`).join("")}</div>`;
+  const corpo=g.aba==="crux"?gfCrux():g.aba==="selo"?gfSelo():g.aba==="build"?gfBuild(an,g):g.aba==="planos"?gfPlanosAba(g):g.aba==="ativ"?farmAtiv():gfSituacao(g,an);
+  return `${header(an?an.e.sel:"")}<section class="card" style="padding:12px 14px"><h2 style="margin:0 0 8px">Farm · Temporada 16</h2><p class="msg" style="margin:-4px 0 8px">Suplício = Torment no jogo em inglês.</p>${tabs}</section>${corpo}`;
 }
 
 function vCfg(){
@@ -1338,10 +1369,13 @@ function bossLine(it){
 }
 
 /* ================= Render ================= */
-const VIEWS={builds:vBuilds,lev:vLev,hab:vHab,par:vPar,itens:vItens,chefes:vChefes,farm:vFarm,guiafarm:vGuiaFarm,planos:vPlanos,cfg:vCfg};
+const VIEWS={builds:vBuilds,lev:vLev,hab:vHab,par:vPar,itens:vItens,chefes:vChefes,farm:vGuiaFarm,guiafarm:vGuiaFarm,planos:vGuiaFarm,cfg:vCfg};
 const AFTER={hab:treeAfter,lev:treeAfter,par:parAfter};
 async function render(){
   try{await Promise.all([loadLang(S.lang),loadLang("enUS"),loadExtra("arvores"),loadExtra("chefes")])}catch(e){}
+  if(S.view==="guiafarm"||S.view==="planos"){const g=gfS();if(S.view==="planos"){g.aba="planos";g.plsub="guia"}gfSave();S.view="farm";save()}
+  TR.avisoUsado=false;
+  const semB=!B();document.querySelectorAll("nav button[data-v]").forEach(x=>{const pede=["lev","hab","par","itens"].includes(x.dataset.v);x.classList.toggle("off",semB&&pede);if(semB&&pede)x.title="Importe uma build para usar";else x.removeAttribute("title")});
   document.querySelectorAll("nav button[data-v]").forEach(x=>{if(x.dataset.v===S.view)x.setAttribute("aria-current","page");else x.removeAttribute("aria-current")});
   $("#main").innerHTML=(VIEWS[S.view]||vBuilds)();
   if(AFTER[S.view])try{AFTER[S.view]()}catch(e){console.error(e)}
@@ -1358,7 +1392,8 @@ document.addEventListener("click",async ev=>{
   if(t.dataset.v){S.view=t.dataset.v;save();render();return}
   if(t.dataset.go){S.view=t.dataset.go;save();render();return}
   if(t.dataset.gfaba){gfS().aba=t.dataset.gfaba;gfSave();render();return}
-  if(t.dataset.gfdrop){const g=gfS();g.drop=t.dataset.gfdrop;g.aba="planos";gfSave();render();return}
+  if(t.dataset.gfdrop){const g=gfS();g.drop=t.dataset.gfdrop;g.aba="planos";g.plsub="obj";gfSave();render();return}
+  if(t.dataset.gfplsub){const g=gfS();g.plsub=t.dataset.gfplsub;g.aba="planos";gfSave();render();return}
   if(t.dataset.tnode){const b=B();const e=endSel(b);TREE_SEL[b.id+"|"+e.i]=+t.dataset.tnode;render();return}
   if(t.id==="chefCls"){S.chefAll=false;render();return}
   if(t.id==="chefTodas"){S.chefAll=true;render();return}
@@ -1407,6 +1442,7 @@ document.addEventListener("click",async ev=>{
       S.view=isLev(b.profiles[followIdx(b)])?"lev":"itens";save();render();
     }catch(e){msg.textContent="Não consegui importar: "+e.message+". Confira o link e a internet.";msg.className="msg err";t.disabled=false}
     return}
+  if(t.dataset.trretry){ev.preventDefault();TR.erro="";render();return}
   if(t.dataset.trmodo!=null){ev.preventDefault();S.notaOrig=t.dataset.trmodo==="1";if(!S.notaOrig)TR.erro="";save();render();return}
   if(t.dataset.filtro!=null){const b=B();const f=(b.filtros||[])[+t.dataset.filtro];if(f){const cod=filtroCodigo(f);try{await navigator.clipboard.writeText(cod);t.textContent="Copiado"}catch(e){prompt("Copie o código do filtro:",cod)}}return}
   if(t.id==="copyNames"){const txt=namesOfCurrent();try{await navigator.clipboard.writeText(txt);t.textContent="Nomes copiados"}catch(e){prompt("Copie os nomes:",txt)}return}
