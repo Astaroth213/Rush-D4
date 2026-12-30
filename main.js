@@ -121,6 +121,34 @@ ipcMain.handle('install-update', async (e) => {
   }
 });
 
+/* ===== Ligação com a Aurora Voz (só neste PC) =====
+   A Aurora manda pedidos para http://127.0.0.1:47614/aurora?acao=... e o app troca de aba ou responde o próximo passo.
+   Só aceita conexões do próprio computador e só uma lista fixa de ações. Não mexe no jogo. */
+const AURORA_ACOES = ['proximo', 'mostrar', 'agora', 'builds', 'lev', 'hab', 'par', 'itens', 'filtros', 'craft', 'meu', 'chefes', 'farm', 'farmagora', 'cfg'];
+let auroraN = 0;
+const auroraEspera = new Map();
+ipcMain.on('aurora-resp', (_e, d) => { const f = auroraEspera.get(d && d.id); if (f) { auroraEspera.delete(d.id); f(String(d.texto || '')); } });
+function iniciarAurora() {
+  const http = require('http');
+  const srv = http.createServer((req, res) => {
+    const fim = (cod, obj) => { res.writeHead(cod, { 'Content-Type': 'application/json; charset=utf-8' }); res.end(JSON.stringify(obj)); };
+    const ip = req.socket.remoteAddress || '';
+    if (!['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(ip) || req.headers.origin) return fim(403, { erro: 'só deste PC' });
+    const u = new URL(req.url, 'http://127.0.0.1');
+    if (u.pathname !== '/aurora') return fim(404, { erro: 'não existe' });
+    const acao = u.searchParams.get('acao') || '';
+    if (!AURORA_ACOES.includes(acao)) return fim(400, { erro: 'ação desconhecida' });
+    if (!janela || janela.isDestroyed()) return fim(503, { erro: 'sem janela' });
+    if (acao === 'mostrar' || (acao !== 'proximo' && acao !== 'farmagora')) { if (janela.isMinimized()) janela.restore(); janela.show(); janela.focus(); }
+    const id = ++auroraN;
+    const t = setTimeout(() => { auroraEspera.delete(id); fim(200, { texto: '' }); }, 3000);
+    auroraEspera.set(id, (texto) => { clearTimeout(t); fim(200, { texto }); });
+    janela.webContents.send('aurora', { id, acao });
+  });
+  srv.on('error', () => {});
+  srv.listen(47614, '127.0.0.1');
+}
+
 function criarJanela() {
   janela = new BrowserWindow({
     width: 1360, height: 860, minWidth: 900, minHeight: 600, backgroundColor: '#110d0d',
@@ -136,5 +164,5 @@ function criarJanela() {
 }
 ipcMain.handle('reload-page', () => { if (janela && !janela.isDestroyed()) janela.loadFile(paginaAtual()); return true; });
 
-app.whenReady().then(criarJanela);
+app.whenReady().then(() => { criarJanela(); iniciarAurora(); });
 app.on('window-all-closed', () => app.quit());

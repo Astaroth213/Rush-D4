@@ -1925,6 +1925,17 @@ function onUpdate(r){
   if(parts.length)banner(parts.join(" "),r.nova?"":"warn");
   else banner(`Você já está na versão mais nova (${esc(r.atual||PAGE_VER)}).`,"");
 }
+/* Aurora Voz: comandos de voz vindos do programa Aurora (só deste PC). Só troca de aba e lê o próximo passo. */
+if(window.d4App&&window.d4App.onAurora)window.d4App.onAurora(acao=>{
+  const limpa=t=>String(t||"").replace(/<[^>]+>/g,"").replace(/\s+/g," ").trim();
+  if(acao==="proximo"){const b=B();if(!b)return "Nenhuma build escolhida no Rush D4.";const e=endSel(b);const P=agProgresso(b,e);const L2=agPassos(b,e,P);
+    return L2.length?"Próximo passo: "+limpa(L2[0].t)+(L2[0].d?". "+limpa(L2[0].d):""):"Tudo marcado nesta versão. Agora é melhorar os itens no Craft."}
+  if(acao==="farmagora"){const P=gfPlano(gfS(),gfAnalise());return P.length?"Farm agora: "+limpa(P[0].t)+". "+limpa(P[0].por):"Preencha Minha situação na aba Farm."}
+  if(acao==="mostrar")return "";
+  if(acao==="farm"){const g=gfS();g.aba="sit";gfSave()}
+  if(VIEWS[acao]){S.view=acao;save();render()}
+  return "";
+});
 if(window.d4App&&window.d4App.onUpdated)window.d4App.onUpdated(onUpdate);
 document.addEventListener("click",async ev=>{
   const t=ev.target.closest("button");if(!t)return;

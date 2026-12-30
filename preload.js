@@ -8,5 +8,6 @@ contextBridge.exposeInMainWorld('d4App', {
   appVersion: () => ipcRenderer.sendSync('app-version'),
   openReleases: () => ipcRenderer.invoke('open-releases'),
   installUpdate: () => ipcRenderer.invoke('install-update'),
+  onAurora: (cb) => { ipcRenderer.removeAllListeners('aurora'); ipcRenderer.on('aurora', (_e, d) => Promise.resolve().then(() => cb(d.acao)).catch(() => '').then((texto) => ipcRenderer.send('aurora-resp', { id: d.id, texto }))); },
   onInstProg: (cb) => { ipcRenderer.removeAllListeners('inst-prog'); ipcRenderer.on('inst-prog', (_e, d) => cb(d)); }
 });
